@@ -57,13 +57,6 @@ def parse_for_object(
     if filename is None and isinstance(source, str):
         config['filename'] = source
 
-    with iterparser.get_xml_iterator(
-            source,
-            _debug_python_based_parser=_debug_python_based_parser
-    ) as iterator:
-        return object_type(
-            config=config, pos=(1, 1)).parse(iterator, config)
-
 
 class xmlattribute(property):
     def __init__(self, fget=None, fset=None, fdel=None, doc=None, name=None):
