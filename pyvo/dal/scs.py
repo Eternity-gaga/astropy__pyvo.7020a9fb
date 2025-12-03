@@ -490,10 +490,7 @@ class SCSResults(DatalinkResultsMixin, DALResults):
         return ("OK", "Successful Response")
 
     def _findstatusinfo(self, infos):
-        # this can be overridden to specialize for a particular DAL protocol
-        for info in infos:
-            if info.name == "Error":
-                return info
+        pass
 
     def getrecord(self, index):
         """
