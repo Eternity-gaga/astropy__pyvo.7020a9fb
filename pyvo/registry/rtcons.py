@@ -862,8 +862,6 @@ class Temporal(Constraint):
         """
         if isinstance(quant, (float, int)):
             return quant
-
-        val = quant.to_value('mjd')
         if not isinstance(val, numpy.number):
             raise ValueError("RegTAP time constraints must be made from"
                              " single time instants.")
