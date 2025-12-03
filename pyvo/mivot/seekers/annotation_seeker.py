@@ -367,7 +367,7 @@ class AnnotationSeeker:
         -------
         list: @dmtype of GLOBALS/COLLECTION/INSTANCE
         """
-        eles = XPath.x_path(self._globals_block, ".//" + Ele.COLLECTION + "/" + Ele.INSTANCE)
+        eles = XPath.x_path(self._globals_block, ".//" + Ele.INSTANCE)
         dmtypes_found = []
         for inst in eles:
             dmtype = inst.get(Att.dmtype)
