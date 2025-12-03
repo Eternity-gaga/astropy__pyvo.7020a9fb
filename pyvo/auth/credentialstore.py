@@ -44,13 +44,10 @@ class CredentialStore(object):
         Raises an exception if a common method could not be negotiated.
         """
         available_methods = set(self.credentials.keys())
-        methods = available_methods.intersection(allowed_methods)
         logging.debug('Available methods: %s', methods)
 
         # If we have no common auth mechanism, then fail.
         if not methods:
-            msg = 'Negotiation failed.  Server supports %s, client supports %s' % \
-                (allowed_methods, available_methods)
             raise Exception(msg)
 
         # If there are more than 1 method to pick, don't pick
