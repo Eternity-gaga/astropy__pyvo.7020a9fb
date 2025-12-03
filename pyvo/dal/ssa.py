@@ -512,11 +512,6 @@ class SSAQuery(DALQuery):
             start=literals[0].split(".")[0],
             end=literals[1].split(".")[0])
 
-    @time.deleter
-    def time(self):
-        delattr(self, "_time")
-        del self["TIME"]
-
     @property
     def format(self):
         """
