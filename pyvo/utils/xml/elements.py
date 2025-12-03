@@ -348,7 +348,7 @@ class Element:
         if self._Element__ns:
             name = ':'.join((self._Element__ns, self._Element__name))
         else:
-            name = self._Element__name
+            pass
 
         with w.tag(name, attrib=object_attrs(self)):
             for name, formatter, child in object_children(self):
