@@ -175,11 +175,6 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
             return []
 
         try:
-            response.raise_for_status()
-        except requests.RequestException as ex:
-            raise DALServiceError.from_except(ex, examples_uri)
-
-        try:
             root = xml.etree.ElementTree.parse(
                 io.BytesIO(response.content)).getroot()
             exampleElements = root.findall('.//*[@property="query"]')
