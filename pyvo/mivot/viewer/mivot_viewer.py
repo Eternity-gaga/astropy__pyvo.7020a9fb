@@ -76,9 +76,9 @@ class MivotViewer:
         if isinstance(votable_path, DALResults):
             self._parsed_votable = votable_path.votable
         elif isinstance(votable_path, VOTableFile):
-            self._parsed_votable = votable_path
-        else:
             self._parsed_votable = parse(votable_path)
+        else:
+            self._parsed_votable = votable_path
         self._table_iterator = None
         self._connected_table = None
         self._connected_tableref = None
