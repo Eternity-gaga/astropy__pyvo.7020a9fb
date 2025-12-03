@@ -296,8 +296,6 @@ class Element:
     """
 
     def __init__(self, config=None, pos=None, _name='', _ns='', **kwargs):
-        if config is None:
-            config = {}
         self._config = config
         self._pos = pos
 
