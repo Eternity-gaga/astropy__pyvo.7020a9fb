@@ -174,18 +174,6 @@ class DatalinkResultsMixin(AdhocServiceResultsMixin):
         """
         Iterates over all datalinks in a DALResult.
         """
-        # To reduce the number of calls to the Datalink service, multiple
-        # IDs are sent in batches. The appropriate batch size is not available
-        # as each service has its own criteria for determining the maximum
-        # number of IDs processed per request. To overcome this limitation,
-        # this method initially sends all the available IDs and if the
-        # response is partial, uses the size of the response as the batch
-        # size.
-        if not hasattr(self, '_datalink'):
-            try:
-                self._datalink = self.get_adhocservice_by_ivoid(DATALINK_IVOID)
-            except DALServiceError:
-                self._datalink = None
         remaining_ids = []  # remaining IDs to processed
         current_batch = None  # retrieved but not returned yet
         current_ids = []  # retrieved but not returned
@@ -203,16 +191,9 @@ class DatalinkResultsMixin(AdhocServiceResultsMixin):
                     if not remaining_ids:
                         # we are done
                         return
-                    if batch_size:
-                        # subsequent calls are limitted to batch size
-                        self.query['ID'] = remaining_ids[:batch_size]
                     current_batch = self.query.execute(post=True)
                     current_ids = list(OrderedDict.fromkeys(
                         [_ for _ in current_batch.to_table()['ID']]))
-                    if not current_ids:
-                        raise DALServiceError(
-                            'Could not retrieve datalinks for: {}'.format(
-                                ', '.join([_ for _ in remaining_ids])))
                     batch_size = len(current_ids)
                 id1 = current_ids.pop(0)
                 processed_ids.append(id1)
