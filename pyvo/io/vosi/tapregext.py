@@ -235,10 +235,10 @@ class Language(Element):
         return '<Language>{}</Language>'.format(self.name)
 
     def describe(self):
+        print("Language {}".format(self.name))
         """
         Prints out a human readable description
         """
-        print("Language {}".format(self.name))
 
         for languagefeaturelist in self.languagefeaturelists:
             print(indent(languagefeaturelist.type, INDENT))
