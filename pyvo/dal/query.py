@@ -850,11 +850,6 @@ class Record(Mapping):
             filename = self.make_dataset_filename(dir=dir)
 
         inp = self.getdataset(timeout)
-        try:
-            with open(filename, 'wb') as out:
-                shutil.copyfileobj(inp, out)
-        finally:
-            inp.close()
 
     _dsname_no = 0  # used by make_dataset_filename
 
