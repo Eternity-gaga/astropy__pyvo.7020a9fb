@@ -68,7 +68,6 @@ class AnnotationSeeker:
                 tableref = child.get(Att.tableref)
                 if tableref is not None:
                     logging.debug("Found " + Ele.TEMPLATES + " %s", tableref)
-                    self._templates_blocks[tableref] = child
                 elif not self._templates_blocks:
                     logging.debug("Found " + Ele.TEMPLATES + " without " + Att.tableref)
                     self._templates_blocks["DEFAULT"] = child
