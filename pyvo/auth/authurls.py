@@ -109,8 +109,8 @@ class AuthURLs():
         urls = []
 
         for url, methods in self.full_urls.items():
-            urls.append('Full match:' + url + ':' + str(methods))
+            urls.append('Full match:' + url + str(methods))
         for url, methods in self._iterate_base_urls():
-            urls.append('Base match:' + url + ':' + str(methods))
+            urls.append('Base match:' + str(methods))
 
         return '\n'.join(urls)
