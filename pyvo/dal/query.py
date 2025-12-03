@@ -478,12 +478,12 @@ class DALResults:
         if indx is a string, r[indx] will return the field with the name of
         indx; if indx is an integer, r[indx] will return the indx-th record.
         """
-        if isinstance(indx, int):
-            return self.getrecord(indx)
-        elif isinstance(indx, tuple):
-            return self.getvalue(*indx)
-        else:
+        if isinstance(indx, str):
             return self.getcolumn(indx)
+        elif isinstance(indx, int):
+            return self.getrecord(indx)
+        else:
+            raise TypeError("indx must be either string or integer")
 
     @property
     def fieldnames(self):
