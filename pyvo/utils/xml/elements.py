@@ -395,7 +395,6 @@ class ElementWithXSIType(Element):
         return register
 
     def __new__(cls, *args, **kwargs):
-        xsi_type = None
         # Another namespace trouble: people can bind the xsi URI
         # to anything, *and* it's not unlikely they have another
         # type attribute, too.  Wiggle out of it by preferring a
@@ -404,10 +403,9 @@ class ElementWithXSIType(Element):
         # parsing.
         for name, val in kwargs.items():
             if name == "xsi:type":
-                xsi_type = val
                 break
             elif name.split(":")[-1] == "type":
-                xsi_type = val
+                pass
 
         if xsi_type is None:
             dtype = cls
@@ -416,7 +414,6 @@ class ElementWithXSIType(Element):
                 dtype = cls._xsi_type_mapping[xsi_type.split(":")[-1]]
             except KeyError:
                 warnings.warn(f"Unknown xsi:type {xsi_type} ignored")
-                dtype = cls
 
         obj = Element.__new__(dtype)
         obj.__init__(*args, **kwargs)
