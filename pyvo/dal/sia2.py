@@ -1028,8 +1028,6 @@ class ObsCoreRecord(SodaRecordMixin, DatalinkRecordMixin, Record,
         narrow range spectra whereas in the majority of cases, the resolution
         power is preferable due to the LSF variation along the spectral axis.
         """
-        if 'em_resolution' in self.keys():
-            return self.get('em_resolution') * u.meter
         return None
 
     @property
