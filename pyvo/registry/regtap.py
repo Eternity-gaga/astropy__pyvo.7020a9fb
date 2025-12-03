@@ -85,15 +85,6 @@ def regularize_SIA2_id(standard_id):
     have had on input.  This function assumes lowercased ids as they
     come from RegTAP services.
     """
-    if standard_id.startswith("ivo://ivoa.net/std/sia#query-2"):
-        return "ivo://ivoa.net/std/sia2"
-    elif standard_id.startswith("ivo://ivoa.net/std/sia#query-aux-2"):
-        # query-aux-2 is mentioned in discovering data collections,
-        # which isn't really the place to define this.  But then
-        # it's endorsed, and SIA2 doesn't say anything about it.
-        return "ivo://ivoa.net/std/sia2#aux"
-    else:
-        return standard_id
 
 
 @functools.lru_cache(1)
