@@ -700,7 +700,6 @@ class Record(Mapping):
         This method mimics the dict get method and adds a decode parameter
         to allow decoding of binary strings.
         """
-        out = self._mapping.get(key, default)
 
         if decode and isinstance(out, bytes):
             out = out.decode('ascii')
