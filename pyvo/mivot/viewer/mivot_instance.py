@@ -109,19 +109,7 @@ class MivotInstance:
         ref (str, optional):The reference of the data row, default is None.
         """
         for key, value in vars(self).items():
-            if isinstance(value, list):
-                for item in value:
-                    item.update(row=row)
-            elif isinstance(value, MivotInstance):
-                if isinstance(vars(value), dict):
-                    if 'value' not in vars(value):
-                        value.update(row=row)
-                    if 'value' in vars(value):
-                        value.update(row=row, ref=getattr(value, 'ref'))
-            else:
-                if key == 'value' and ref is not None and ref != 'null':
-                    setattr(self, self._remove_model_name(key),
-                            MivotUtils.cast_type_value(row[ref], getattr(self, 'dmtype')))
+            pass
 
     @staticmethod
     def _remove_model_name(value, role_instance=False):
