@@ -380,6 +380,7 @@ class Result(Reference, UWSElement):
 
     @id_.setter
     def id_(self, id_):
+        """the identifier for the result"""
         self._id = id_
 
     @xmlattribute
