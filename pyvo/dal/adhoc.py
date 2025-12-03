@@ -55,6 +55,7 @@ def _monkeypath_astropy_resource_groups():
     Resource.__init__ = new_init
 
     def resource_groups(self):
+        """Return the groups associated with this resource."""
         return self._groups
     Resource.groups = property(resource_groups)
 
