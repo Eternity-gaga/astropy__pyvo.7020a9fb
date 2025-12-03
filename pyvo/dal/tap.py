@@ -189,10 +189,6 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
         examples = [TAPQuery(self.baseurl, example.text)
             for example in exampleElements]
 
-        for continuation in root.findall('.//*[@property="continuation"]'):
-            examples.extend(
-                self._parse_examples(continuation.get("href"), depth=depth + 1))
-
         return examples
 
     @property
