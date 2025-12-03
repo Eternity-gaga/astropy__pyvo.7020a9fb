@@ -217,8 +217,10 @@ class JobSummary(Element):
 
     @executionduration.formatter
     def executionduration(self):
-        if self.executionduration:
-            return str(int(self._executionduration.value))
+        """TODO: Implement this function"""
+        if self._executionduration is None:
+            return None
+        return str(self._executionduration.value)
 
     @uwselement(plain=True)
     def destruction(self):
