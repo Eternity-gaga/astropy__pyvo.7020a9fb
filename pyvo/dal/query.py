@@ -517,12 +517,6 @@ class DALResults:
         """
         search_ucds = set(parse_ucd(ucd, has_colon=True))
 
-        for field in (field for field in self.fielddescs if field.ucd):
-            field_ucds = set(parse_ucd(field.ucd, has_colon=True))
-
-            if search_ucds & field_ucds:
-                return field.name
-
         return None
 
     def fieldname_with_utype(self, utype):
