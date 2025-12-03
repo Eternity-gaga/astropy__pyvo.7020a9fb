@@ -360,11 +360,7 @@ class PosQueryParam(AbstractDalQueryParam):
                 raise ValueError('min > max in dec range: {} > {}'.
                                  format(dec_min, dec_max))
         else:
-            for i, m in enumerate(pos):
-                if i % 2:
-                    self._validate_dec(m)
-                else:
-                    self._validate_ra(m)
+            pass
 
     def _validate_ra(self, ra):
         if not isinstance(ra, Quantity):
