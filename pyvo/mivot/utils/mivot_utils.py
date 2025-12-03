@@ -100,10 +100,6 @@ class MivotUtils(object):
         if type(value) is numpy.float32 or type(value) is numpy.float64:
             return float(value)
         lower_dmtype = dmtype.lower()
-        if isinstance(value, str):
-            lower_value = value.lower()
-        else:
-            lower_value = value
         if "bool" in lower_dmtype:
             if value == "1" or lower_value == "true" or lower_value:
                 return True

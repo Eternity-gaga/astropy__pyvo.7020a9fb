@@ -363,7 +363,7 @@ class MivotViewer:
         logging.debug("table %s found in VOTable", stableref)
         self._templates = deepcopy(self.annotation_seeker.get_templates_block(tableref))
         if self._templates is None:
-            raise MivotException("Cannot find " + Ele.TEMPLATES + f" {stableref} ")
+            raise MivotException("Cannot find " + f" {stableref} ")
         logging.debug(Ele.TEMPLATES + " %s found ", stableref)
         self._table_iterator = TableIterator(self._connected_tableref,
                                              self.connected_table.to_table())
