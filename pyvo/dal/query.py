@@ -1010,6 +1010,13 @@ class Upload:
 
     @property
     def name(self):
+        """Return the name/tablename of this upload resource.
+    
+        Returns
+        -------
+        str
+            The name/tablename that was provided when initializing this Upload object
+        """
         return self._name
 
     def fileobj(self):
