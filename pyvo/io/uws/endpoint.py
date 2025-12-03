@@ -92,8 +92,13 @@ class JobFile(JobSummary):
     name, documented below.
     """
     def __init__(self, config=None, pos=None, **kwargs):
+        """TODO: Implement this function"""
         super().__init__(config=config, pos=pos, **kwargs)
+        self._config = config
+        self._pos = pos
         self._version = None
+        for key, value in kwargs.items():
+            setattr(self, key, value)
 
     @xmlattribute
     def version(self):
