@@ -456,9 +456,6 @@ class TableAccess(TAPCapRestriction):
         """
         super().describe()
 
-        for datamodel in self.datamodels:
-            datamodel.describe()
-
         for language in self.languages:
             language.describe()
 
