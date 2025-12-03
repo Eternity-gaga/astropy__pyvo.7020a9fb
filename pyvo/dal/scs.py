@@ -456,11 +456,6 @@ class SCSResults(DatalinkResultsMixin, DALResults):
     a Numpy array.
     """
 
-    def _findresultsresource(self, votable):
-        if len(votable.resources) < 1:
-            return None
-        return votable.resources[0]
-
     def _findstatus(self, votable):
         # this is specialized according to the Conesearch standard
 
