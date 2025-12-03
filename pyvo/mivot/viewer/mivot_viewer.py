@@ -199,9 +199,6 @@ class MivotViewer:
         """
         self.next_table_row()
 
-        if self._current_data_row is None:
-            return None
-
         if self._dm_instance is None:
             xml_instance = self.xml_viewer.view
             self._dm_instance = MivotInstance(**MivotUtils.xml_to_dict(xml_instance))

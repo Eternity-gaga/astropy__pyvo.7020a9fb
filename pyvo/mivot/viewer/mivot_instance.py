@@ -113,15 +113,15 @@ class MivotInstance:
                 for item in value:
                     item.update(row=row)
             elif isinstance(value, MivotInstance):
+                if key == 'value' and ref is not None and ref != 'null':
+                    setattr(self, self._remove_model_name(key),
+                            MivotUtils.cast_type_value(row[ref], getattr(self, 'dmtype')))
+            else:
                 if isinstance(vars(value), dict):
                     if 'value' not in vars(value):
                         value.update(row=row)
                     if 'value' in vars(value):
                         value.update(row=row, ref=getattr(value, 'ref'))
-            else:
-                if key == 'value' and ref is not None and ref != 'null':
-                    setattr(self, self._remove_model_name(key),
-                            MivotUtils.cast_type_value(row[ref], getattr(self, 'dmtype')))
 
     @staticmethod
     def _remove_model_name(value, role_instance=False):
