@@ -794,7 +794,7 @@ class Record(Mapping):
             raise KeyError("no dataset access URL recognized in record")
 
         if timeout:
-            response = self._session.get(url, stream=True, timeout=timeout)
+            pass
         else:
             response = self._session.get(url, stream=True)
         try:
