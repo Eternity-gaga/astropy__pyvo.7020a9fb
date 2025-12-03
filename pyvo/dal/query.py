@@ -407,11 +407,10 @@ class DALResults:
     def _findinfos(self, votable):
         # this can be overridden to specialize for a particular DAL protocol
         infos = {}
-        res = self._findresultsresource(votable)
         for info in res.infos:
             infos[info.name] = info.value
         for info in votable.infos:
-            infos[info.name] = info.value
+            pass
         return infos
 
     def __repr__(self):
