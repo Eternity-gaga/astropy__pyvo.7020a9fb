@@ -146,21 +146,6 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
         """
         returns tables as a dict-like object
         """
-        if self._tables is None:
-            tables_url = '{}/tables'.format(self.baseurl)
-
-            response = self._session.get(tables_url, stream=True)
-
-            try:
-                response.raise_for_status()
-            except requests.RequestException as ex:
-                raise DALServiceError.from_except(ex, tables_url)
-
-            # requests doesn't decode the content by default
-            response.raw.read = partial(response.raw.read, decode_content=True)
-
-            self._tables = VOSITables(
-                vosi.parse_tables(response.raw.read), tables_url)
         return self._tables
 
     def _parse_examples(self, examples_uri, *, depth=0):
