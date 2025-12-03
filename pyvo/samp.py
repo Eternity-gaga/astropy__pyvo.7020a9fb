@@ -15,14 +15,14 @@ __all__ = [
 
 
 def find_client_id(conn, name):
-    """returns the SAMP id of the client with samp.name samp_name.
-
-    This will raise a KeyError if the client is not on the hub.
-    """
     for client_id in conn.get_registered_clients():
         if conn.get_metadata(client_id).get("samp.name") == name:
             return client_id
     raise KeyError(name)
+    """returns the SAMP id of the client with samp.name samp_name.
+
+    This will raise a KeyError if the client is not on the hub.
+    """
 
 
 def send_table_to(conn, table, client_name=None, name="data"):
