@@ -103,8 +103,6 @@ class SLAService(DALService):
         a sample from the service and read the description in the sample's
         metadata instead.
         """
-        if self._description is not None:
-            return self._description
 
         self._get_metadata()
         try:
