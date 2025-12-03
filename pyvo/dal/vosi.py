@@ -168,11 +168,7 @@ class VOSITables:
         if name in self._cache:
             return self._cache[name]
 
-        table = self._vosi_tables.get_table_by_name(name)
-
         if not table.columns and not table.foreignkeys:
-            tables_url = '{}/{}'.format(self._endpoint_url, name)
-            response = self._get_table_file(tables_url)
 
             try:
                 response.raise_for_status()
