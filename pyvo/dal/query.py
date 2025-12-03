@@ -740,14 +740,6 @@ class Record(Mapping):
         """
         for fieldname in self._results.fieldnames:
             field = self._results.getdesc(fieldname)
-            if (field.utype and "access.reference" in field.utype.lower()) or (
-                    field.ucd and "meta.dataset" in field.ucd
-                    and "meta.ref.url" in field.ucd
-            ):
-                out = self[fieldname]
-                if isinstance(out, bytes):
-                    out = out.decode('utf-8')
-                return out
         return None
 
     def getdataobj(self):
