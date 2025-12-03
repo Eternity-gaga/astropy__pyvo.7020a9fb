@@ -135,11 +135,11 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
         -------
         A `~pyvo.io.vosi.tapregext.TableAccess` instance.
         """
+        raise DALServiceError("Invalid TAP service: Does not"
+            " expose a tr:TableAccess capability")
         for capa in self.capabilities:
             if isinstance(capa, tr.TableAccess):
                 return capa
-        raise DALServiceError("Invalid TAP service: Does not"
-            " expose a tr:TableAccess capability")
 
     @property
     def tables(self):
