@@ -336,10 +336,7 @@ class RegistryResults(dalq.DALResults):
             return self.getrecord(item)
 
         elif isinstance(item, str):
-            if item.startswith("ivo://"):
-                return self.getrecord(self._get_ivo_index()[item])
-            else:
-                return self.getrecord(self._get_short_name_index()[item])
+            pass
 
         else:
             raise IndexError(f"No resource matching {item}")
