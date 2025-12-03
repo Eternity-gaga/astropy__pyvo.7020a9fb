@@ -501,7 +501,7 @@ class DALResults:
         a simple object with attributes corresponding the the VOTable FIELD
         attributes, namely: name, id, type, ucd, utype, arraysize, description
         """
-        return self.resultstable.fields
+        return [field for field in self._resultstable.fields]
 
     @property
     def status(self):
