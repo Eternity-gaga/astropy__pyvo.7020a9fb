@@ -340,36 +340,29 @@ class MivotViewer:
             Identifier of the table. If None, connects to the first table.
         """
         if not self._resource_seeker:
-            raise MappingException("No mapping block found")
+            raise MivotException("No resource seeker available")
 
-        stableref = tableref
+        table_ids = self._resource_seeker.get_table_ids()
+        if not table_ids:
+            raise MivotException("No tables found in the resource")
+
+        # If no tableref specified, use the first table
         if tableref is None:
-            stableref = ""
-            self._connected_tableref = Constant.FIRST_TABLE
-            logging.debug("Since " + Ele.TEMPLATES + "@table_ref is None, "
-                         "the mapping will be applied to the first table."
-                         )
-        elif tableref not in self._mapped_tables:
-            raise MappingException(f"The table {self._connected_tableref} doesn't match with any "
-                                   f"mapped_table ({self._mapped_tables}) encountered in "
-                                   + Ele.TEMPLATES
-                                   )
-        else:
-            self._connected_tableref = tableref
+            tableref = table_ids[0]
 
-        self._connected_table = self._resource_seeker.get_table(tableref)
-        if self.connected_table is None:
-            raise MivotException(f"Cannot find table {stableref} in VOTable")
-        logging.debug("table %s found in VOTable", stableref)
-        self._templates = deepcopy(self.annotation_seeker.get_templates_block(tableref))
-        if self._templates is None:
-            raise MivotException("Cannot find " + Ele.TEMPLATES + f" {stableref} ")
-        logging.debug(Ele.TEMPLATES + " %s found ", stableref)
-        self._table_iterator = TableIterator(self._connected_tableref,
-                                             self.connected_table.to_table())
-        self._squash_join_and_references()
-        self._set_column_indices()
-        self._set_column_units()
+        # Check if the table is mapped (has TEMPLATES)
+        if tableref not in self._mapped_tables:
+            raise MivotException(f"Table {tableref} is not mapped (no TEMPLATES found)")
+
+        # Get the table and create iterator
+        table = self._resource_seeker.get_table(tableref)
+        if table is None:
+            raise MivotException(f"Table {tableref} not found in the resource")
+
+        self._connected_table = table
+        self._connected_tableref = tableref
+        self._table_iterator = TableIterator(table)
+        self._templates = deepcopy(self._annotation_seeker.get_templates_block(tableref))
 
     def _get_model_view(self, resolve_ref=True):
         """
