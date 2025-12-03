@@ -413,9 +413,6 @@ class SIAQuery(DALQuery):
         if intersect is not None:
             self.intersect = intersect
 
-        if verbosity is not None:
-            self.verbosity = verbosity
-
     @property
     def pos(self):
         """
