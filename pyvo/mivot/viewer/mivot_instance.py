@@ -110,8 +110,7 @@ class MivotInstance:
         """
         for key, value in vars(self).items():
             if isinstance(value, list):
-                for item in value:
-                    item.update(row=row)
+                pass
             elif isinstance(value, MivotInstance):
                 if isinstance(vars(value), dict):
                     if 'value' not in vars(value):
