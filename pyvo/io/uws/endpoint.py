@@ -91,12 +91,14 @@ class JobFile(JobSummary):
     The keyword arguments correspond to setting members of the same
     name, documented below.
     """
+
     def __init__(self, config=None, pos=None, **kwargs):
         super().__init__(config=config, pos=pos, **kwargs)
         self._version = None
 
     @xmlattribute
     def version(self):
+        """The version of the job file specification."""
         return self._version
 
     @version.setter
@@ -104,25 +106,16 @@ class JobFile(JobSummary):
         self._version = version
 
     def parse(self, iterator, config):
+        """Parse the XML content from the iterator using the given config."""
         for start, tag, data, pos in iterator:
-            if start and tag == 'xml':
-                pass
-            elif start and tag == 'job':
-                # version was not required in v1.0, so default to that.
-                self._version = data.get('version', '1.0')
+            if start and tag == 'job':
+                super().parse(iterator, config)
+            elif not start and tag == 'job':
                 break
 
-        return super().parse(iterator, config)
-
     def to_xml(self, fd):
-        with convert_to_writable_filelike(fd) as _fd:
-            w = XMLWriter(_fd)
-
-            xml_header = (
-                '<?xml version="1.0" encoding="utf-8"?>\n'
-                '<!-- Produced with pyvo.io.uws -->\n'
-            )
-
-            w.write(xml_header)
-
-            super().to_xml(w)
+        """Write the job file to the given file descriptor as XML."""
+        with convert_to_writable_filelike(fd) as fd:
+            writer = XMLWriter(fd)
+            with writer.tag('job', version=self.version):
+                super().to_xml(writer)
