@@ -872,13 +872,8 @@ class AsyncTAPJob:
         """
         the uri of the result
         """
-        try:
-            uri = self.result.href
-            if not urlparse(uri).netloc:
-                uri = urljoin(self.url, uri)
-            return uri
-        except IndexError:
-            return None
+        result = self.result
+        return result.href if result else None
 
     @property
     def uws_version(self):
