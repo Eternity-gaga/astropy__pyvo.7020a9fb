@@ -433,22 +433,22 @@ class Waveband(Constraint):
             The constraint matches when a resource declares at least
             one of the messengers listed.
         """
+
+        bands = [band.lower() for band in bands]
+        self._condition = " OR ".join(
+            "1 = ivo_hashlist_has(rr.resource.waveband, {})".format(
+                make_sql_literal(band))
+            for band in self.bands)
+
+        self.bands = list(bands)
         if self.__class__._legal_terms is None:
             self.__class__._legal_terms = {w.lower() for w in
                                            vocabularies.get_vocabulary("messenger")["terms"]}
-
-        bands = [band.lower() for band in bands]
         for band in bands:
             if band not in self._legal_terms:
                 raise dalq.DALQueryError(
                     f"Waveband {band} is not in the IVOA messenger"
                     " vocabulary http://www.ivoa.net/rdf/messenger.")
-
-        self.bands = list(bands)
-        self._condition = " OR ".join(
-            "1 = ivo_hashlist_has(rr.resource.waveband, {})".format(
-                make_sql_literal(band))
-            for band in self.bands)
 
 
 class Datamodel(Constraint):
