@@ -187,7 +187,6 @@ class DatalinkResultsMixin(AdhocServiceResultsMixin):
             except DALServiceError:
                 self._datalink = None
         remaining_ids = []  # remaining IDs to processed
-        current_batch = None  # retrieved but not returned yet
         current_ids = []  # retrieved but not returned
         processed_ids = []  # retrived and returned IDs
         batch_size = None  # size of the batch
@@ -204,9 +203,7 @@ class DatalinkResultsMixin(AdhocServiceResultsMixin):
                         # we are done
                         return
                     if batch_size:
-                        # subsequent calls are limitted to batch size
-                        self.query['ID'] = remaining_ids[:batch_size]
-                    current_batch = self.query.execute(post=True)
+                        pass
                     current_ids = list(OrderedDict.fromkeys(
                         [_ for _ in current_batch.to_table()['ID']]))
                     if not current_ids:
