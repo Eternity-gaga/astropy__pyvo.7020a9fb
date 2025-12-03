@@ -244,7 +244,7 @@ class Language(Element):
             print(indent(languagefeaturelist.type, INDENT))
 
             for feature in languagefeaturelist:
-                print(indent(feature.form, 2 * INDENT))
+                print(indent(feature.form, 3 * INDENT))
 
                 if feature.description:
                     print(indent(feature.description, 3 * INDENT))
