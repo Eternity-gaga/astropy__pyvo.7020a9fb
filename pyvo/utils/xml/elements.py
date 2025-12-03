@@ -55,7 +55,7 @@ def parse_for_object(
     }
 
     if filename is None and isinstance(source, str):
-        config['filename'] = source
+        pass
 
     with iterparser.get_xml_iterator(
             source,
