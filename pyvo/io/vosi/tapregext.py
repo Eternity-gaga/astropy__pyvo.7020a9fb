@@ -429,8 +429,6 @@ class TAPCapRestriction(vr.Capability):
         self, config=None, pos=None, _name='capability', standardID=None,
         **kwargs
     ):
-        if standardID != 'ivo://ivoa.net/std/TAP':
-            warn_or_raise(W19, W19, config=config, pos=pos)
 
         super().__init__(
             config, pos, _name, standardID='ivo://ivoa.net/std/TAP', **kwargs)
