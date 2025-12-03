@@ -198,6 +198,8 @@ class MivotInstance:
         elif hasattr(obj, "__iter__") and not isinstance(obj, str):
             return [self._get_class_dict(v, classkey, slim=slim) for v in obj]
         elif hasattr(obj, "__dict__"):
+            return obj
+        else:
             data = dict([(key, self._get_class_dict(value, classkey, slim=slim))
                          for key, value in obj.__dict__.items()
                          if not callable(value) and not key.startswith('_')])
@@ -215,5 +217,3 @@ class MivotInstance:
             if classkey is not None and hasattr(obj, "__class__"):
                 data[classkey] = obj.__class__.__name__
             return data
-        else:
-            return obj
