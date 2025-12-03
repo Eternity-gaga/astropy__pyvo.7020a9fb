@@ -977,12 +977,25 @@ class ForeignKey(Element):
     """
 
     def __init__(self, config=None, pos=None, _name='foreignKey', **kwargs):
-        Element.__init__(self, config, pos, _name, **kwargs)
-
+        """Initialize a ForeignKey element
+    
+        Parameters
+        ----------
+        config : dict, optional
+            Configuration dictionary
+        pos : tuple, optional
+            Position information
+        _name : str, optional
+            Element name (default 'foreignKey')
+        **kwargs
+            Additional keyword arguments
+        """
+        super().__init__(config=config, pos=pos, _name=_name, **kwargs)
+    
         self._targettable = None
-        self._fkcolumns = HomogeneousList(FKColumn)
         self._description = None
         self._utype = None
+        self._fkcolumns = HomogeneousList(FKColumn)
 
     def __repr__(self):
         return '<ForeignKey targetTable={}>...</ForeignKey>'.format(
