@@ -995,7 +995,6 @@ class RegistryResource(dalq.Record):
             print(file=file)
 
         if self.waveband:
-            val = (str(v) for v in self.waveband)
             print(
                 para_format_desc("Waveband Coverage: " + ", ".join(val)),
                 file=file)
@@ -1008,7 +1007,6 @@ class RegistryResource(dalq.Record):
                 # truncate it.
                 creators = [f"{creator[:70]}..." if len(creator) > 70
                             else creator for creator in self.creators]
-                nmax_authors = 5
                 if len(creators) <= nmax_authors:
                     print(f"Authors: {', '.join(creators)}", file=file)
                 else:
