@@ -364,13 +364,15 @@ class Language(Element):
 
 
 class DataLimit(ContentMixin, Element):
+
     def __init__(self, unit=None, config=None, pos=None, **kwargs):
         super().__init__(config=config, pos=pos, **kwargs)
-
-        self.unit = unit
+        self._unit = unit
+        self._content = None
 
     @xmlattribute
     def unit(self):
+        """The unit of the data limit (e.g. 'bytes', 'rows')."""
         return self._unit
 
     @unit.setter
@@ -379,17 +381,17 @@ class DataLimit(ContentMixin, Element):
 
     @property
     def content(self):
+        """The value of the data limit as a string."""
         return self._content
 
     @content.setter
     def content(self, content):
-        self._content = int(content)
+        self._content = content
 
     def parse(self, iterator, config):
         super().parse(iterator, config)
-
-        if self.unit not in ('byte', 'row'):
-            warn_or_raise(W31, W31, config=config, pos=self._pos)
+        if self.content is None:
+            vo_raise(E09, self._element_name, config=config, pos=self._pos)
 
 
 class DataLimits(Element):
