@@ -54,9 +54,6 @@ def parse_for_object(
         'filename': filename
     }
 
-    if filename is None and isinstance(source, str):
-        config['filename'] = source
-
     with iterparser.get_xml_iterator(
             source,
             _debug_python_based_parser=_debug_python_based_parser
