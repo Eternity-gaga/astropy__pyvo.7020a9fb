@@ -907,13 +907,6 @@ def build_regtap_query(constraints, service):
             "No search parameters passed to registry search")
 
     serialized, extra_tables = [], set()
-    for constraint in constraints:
-        if isinstance(constraint, str):
-            constraint = Freetext(constraint)
-
-        serialized.append(
-            "(" + constraint.get_search_condition(service) + ")")
-        extra_tables |= set(constraint._extra_tables)
 
     joined_tables = ["rr.resource", "rr.capability", "rr.interface"
                      ] + list(extra_tables)
