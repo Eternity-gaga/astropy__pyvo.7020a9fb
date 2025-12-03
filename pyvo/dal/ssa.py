@@ -50,9 +50,8 @@ from .. import samp
 __all__ = ["search", "SSAService", "SSAQuery", "SSAResults", "SSARecord"]
 
 
-def search(
-        baseurl, pos=None, *, diameter=None, band=None, time=None, format=None,
-        **keywords):
+def search(baseurl, pos=None, *, diameter=None, band=None, time=None,
+    format=None, **keywords):
     """
     submit a simple SSA query that requests spectra overlapping a given region
 
@@ -102,8 +101,9 @@ def search(
     pyvo.dal.DALServiceError
     pyvo.dal.DALQueryError
     """
-    return SSAService(baseurl).search(
-        pos=pos, diameter=diameter, band=band, time=time, format=format, **keywords)
+    service = SSAService(baseurl)
+    return service.search(pos=pos, diameter=diameter, band=band, time=time, 
+                         format=format, **keywords)
 
 
 class SSAService(DALService):
