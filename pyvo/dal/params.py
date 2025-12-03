@@ -270,6 +270,7 @@ class AbstractDalQueryParam(MutableSet, metaclass=abc.ABCMeta):
         self.dal.pop(index)
 
     def __iter__(self):
+        """Return an iterator over the parameter values."""
         return iter(self._data)
 
     def __len__(self):
