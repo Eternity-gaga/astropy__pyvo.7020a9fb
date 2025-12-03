@@ -438,11 +438,11 @@ class TimeQueryParam(AbstractDalQueryParam):
             if len(val) == 1:
                 max_time = min_time = val[0]
             elif len(val) == 2:
-                min_time = val[0]
-                max_time = val[1]
-            else:
                 raise ValueError('Too few/many members in time attribute: {}'.
                                  format(val))
+            else:
+                min_time = val[0]
+                max_time = val[1]
         else:
             max_time = min_time = val
 
