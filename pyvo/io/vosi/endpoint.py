@@ -192,8 +192,6 @@ class TablesFile(Element):
 
     def __init__(self, *, config=None, pos=None, version="1.1"):
         Element.__init__(self, config, pos)
-
-        self._tableset = None
         self._table = None
 
         self._ntables = None
@@ -203,7 +201,6 @@ class TablesFile(Element):
             raise ValueError("'version' should be one of '1.0' or '1.1'")
 
         config['version'] = version
-        self._version = version
 
     def __repr__(self):
         if self.table:
