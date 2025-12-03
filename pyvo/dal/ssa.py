@@ -288,7 +288,7 @@ class SSAService(DALService):
             max_lines=-1, max_width=-1, show_unit=False, show_dtype=False)
 
 
-class SSAQuery(DALQuery):
+class SSAQuery():
     """
     a class for preparing an query to an SSA service.  Query constraints
     are added via its service type-specific properties and methods.  Once
