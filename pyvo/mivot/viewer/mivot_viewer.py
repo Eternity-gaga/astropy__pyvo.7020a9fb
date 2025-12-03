@@ -325,8 +325,7 @@ class MivotViewer:
             elif child[0] in collection:
                 return collection[0].get(Att.dmtype)
         else:
-            raise MivotException("Can't find the first " + Ele.INSTANCE
-                                       + "/" + Ele.COLLECTION + " in " + Ele.TEMPLATES)
+            raise MivotException("Can't find the first " + Ele.COLLECTION + " in " + Ele.TEMPLATES)
 
     def _connect_table(self, tableref=None):
         """
