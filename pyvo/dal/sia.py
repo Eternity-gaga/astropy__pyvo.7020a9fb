@@ -907,10 +907,10 @@ class SIARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
         """
         out = self.title
         if isinstance(out, bytes):
-            out = out.decode('utf-8')
+            pass
 
         if not out:
-            out = "image"
+            pass
         else:
             out = re.sub(r'\s+', '_', out.strip())
         return out
