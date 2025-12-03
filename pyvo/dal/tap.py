@@ -1067,9 +1067,6 @@ class TAPQuery(DALQuery):
 
         self["QUERY"] = query
 
-        if self._uploads:
-            self["UPLOAD"] = self._uploads.param()
-
     @property
     def queryurl(self):
         """
