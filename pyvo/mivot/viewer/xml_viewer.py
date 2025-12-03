@@ -135,10 +135,6 @@ class XMLViewer:
             "dmrole",
             dmrole)
 
-        if len(collections) == 0:
-            raise MivotException(
-                f"Cannot find dmrole {dmrole} in any collections of the VOTable")
-
         if all_instances is False:
             return collections[0]
         else:

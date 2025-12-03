@@ -273,8 +273,6 @@ class MivotViewer:
         Returns:
              numpy row: the current table row of None if the end of the table has been reached
         """
-        if self._table_iterator is None:
-            return None
         self._current_data_row = self._table_iterator.get_next_row()
         return self._current_data_row
 
