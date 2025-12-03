@@ -371,8 +371,6 @@ class AnnotationSeeker:
         dmtypes_found = []
         for inst in eles:
             dmtype = inst.get(Att.dmtype)
-            if dmtype not in dmtypes_found:
-                dmtypes_found.append(dmtype)
         return dmtypes_found
 
     def get_collection_item_by_primarykey(self, coll_dmid, key_value):

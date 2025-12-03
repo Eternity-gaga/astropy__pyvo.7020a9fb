@@ -22,52 +22,6 @@ class ResourceSeeker:
         """
         self._resource = resource
 
-    def get_table_ids(self):
-        """
-        Return the list of table ids.
-        Only resource children are considered.
-        The @ID is first searched and then the @name, and finally 'AnonymousTable' is taken.
-        Returns
-        -------
-        list of str: table ids.
-        """
-        ids_found = []
-        for table in self._resource.tables:
-            if table.ID is not None:
-                ids_found.append(table.ID)
-            elif table.name is not None:
-                ids_found.append(table.name)
-            else:
-                ids_found.append(Constant.ANONYMOUS_TABLE)
-        return ids_found
-
-    def get_table(self, table_name_or_id):
-        """
-        Return the table matching table_name first by ID and then by name.
-        Parameters
-        ----------
-        table_name_or_id (str): Name or id of the table to get.
-        Returns
-        -------
-        ~astropy.votable.table: table matching the table_name.
-        """
-        if table_name_or_id == Constant.FIRST_TABLE:
-            return self._resource.tables[0]
-        for table in self._resource.tables:
-            if (table_name_or_id is None or table.name == table_name_or_id
-                    or table.ID == table_name_or_id):
-                return table
-        return None
-
-    def get_params(self):
-        """
-        Return the VOTable PARAMS.
-        Returns
-        -------
-        ~astropy.votable.Resource.params: VOTable PARAMS.
-        """
-        return self._resource.params
-
     def get_id_index_mapping(self, table_name):
         """
         Build an index binding column number with field id.
@@ -95,6 +49,34 @@ class ResourceSeeker:
 
         return column_index
 
+    def get_table_ids(self):
+        """
+        Return the list of table ids.
+        Only resource children are considered.
+        The @ID is first searched and then the @name, and finally 'AnonymousTable' is taken.
+        Returns
+        -------
+        list of str: table ids.
+        """
+        ids_found = []
+        for table in self._resource.tables:
+            if table.ID is not None:
+                ids_found.append(table.ID)
+            elif table.name is not None:
+                ids_found.append(table.name)
+            else:
+                ids_found.append(Constant.ANONYMOUS_TABLE)
+        return ids_found
+
+    def get_params(self):
+        """
+        Return the VOTable PARAMS.
+        Returns
+        -------
+        ~astropy.votable.Resource.params: VOTable PARAMS.
+        """
+        return self._resource.params
+
     def get_id_unit_mapping(self, table_name):
         """
         Build an index binding field unit with field id.
@@ -116,3 +98,21 @@ class ResourceSeeker:
             elif field.ref is not None:
                 unit_index[field.ref] = unit
         return unit_index
+
+    def get_table(self, table_name_or_id):
+        """
+        Return the table matching table_name first by ID and then by name.
+        Parameters
+        ----------
+        table_name_or_id (str): Name or id of the table to get.
+        Returns
+        -------
+        ~astropy.votable.table: table matching the table_name.
+        """
+        if table_name_or_id == Constant.FIRST_TABLE:
+            return self._resource.tables[0]
+        for table in self._resource.tables:
+            if (table_name_or_id is None or table.name == table_name_or_id
+                    or table.ID == table_name_or_id):
+                return table
+        return None
