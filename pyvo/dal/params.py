@@ -125,7 +125,6 @@ class Timestamp(Converter):
         """
         Serialize time values for use in DAL Queries
         """
-        value = Time(value)
 
         if value.size == 1:
             return value.isot
