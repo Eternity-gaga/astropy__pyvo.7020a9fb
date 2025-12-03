@@ -288,11 +288,6 @@ class TablesFile(Element):
         Iterates over all tables in the VOSITables file in a "flat" way,
         ignoring the schemas.
         """
-        if self.table:
-            yield self.table
-        else:
-            for schema in self.tableset.schemas:
-                yield from schema.tables
 
     def get_first_table(self):
         """
