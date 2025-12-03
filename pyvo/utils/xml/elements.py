@@ -295,6 +295,31 @@ class Element:
     calling ``super().__init__``.
     """
 
+    def _end_tag(self, tag, data, pos):
+        pass
+
+    def _ignore_add(self, iterator, tag, data, config, pos):
+        pass
+
+    def to_xml(self, w, **kwargs):
+        if self._Element__ns:
+            name = ':'.join((self._Element__ns, self._Element__name))
+        else:
+            name = self._Element__name
+
+        with w.tag(name, attrib=object_attrs(self)):
+            for name, formatter, child in object_children(self):
+                if isinstance(child, Element):
+                    child.to_xml(w, formatter=formatter)
+                else:
+                    if formatter:
+                        child = formatter()
+
+                    if not child:
+                        child = ''
+
+                    w.element(name, str(child))
+
     def __init__(self, config=None, pos=None, _name='', _ns='', **kwargs):
         if config is None:
             config = {}
@@ -305,17 +330,6 @@ class Element:
         self.__ns = _ns
 
         self._tag_mapping = {}
-
-    def _add_unknown_tag(self, iterator, tag, data, config, pos):
-        if tag != 'xml':
-            warn_or_raise(
-                UnknownElementWarning, UnknownElementWarning, tag, config, pos)
-
-    def _end_tag(self, tag, data, pos):
-        pass
-
-    def _ignore_add(self, iterator, tag, data, config, pos):
-        pass
 
     def parse(self, iterator, config):
         """
@@ -344,24 +358,10 @@ class Element:
                     break
         return self
 
-    def to_xml(self, w, **kwargs):
-        if self._Element__ns:
-            name = ':'.join((self._Element__ns, self._Element__name))
-        else:
-            name = self._Element__name
-
-        with w.tag(name, attrib=object_attrs(self)):
-            for name, formatter, child in object_children(self):
-                if isinstance(child, Element):
-                    child.to_xml(w, formatter=formatter)
-                else:
-                    if formatter:
-                        child = formatter()
-
-                    if not child:
-                        child = ''
-
-                    w.element(name, str(child))
+    def _add_unknown_tag(self, iterator, tag, data, config, pos):
+        if tag != 'xml':
+            warn_or_raise(
+                UnknownElementWarning, UnknownElementWarning, tag, config, pos)
 
 
 class ElementWithXSIType(Element):
