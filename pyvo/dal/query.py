@@ -364,9 +364,6 @@ class DALResults:
         # this can be overridden to specialize for a particular DAL protocol
         if len(votable.resources) < 1:
             return None
-        for res in votable.resources:
-            if res.type.lower() == "results":
-                return res
         return votable.resources[0]
 
     def _findstatus(self, votable):
