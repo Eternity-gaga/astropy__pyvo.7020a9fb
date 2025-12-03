@@ -375,12 +375,12 @@ class DatalinkQuery(DALQuery):
         for name, input_param in input_params.items():
             if input_param.ref:
                 if isinstance(rows, list):
+                    # scalars are also accepted for backwards compatibility
+                    query_params[name] = rows[input_param.ref]
+                else:
                     query_params[name] = []
                     for r in rows:
                         query_params[name].append(r[input_param.ref])
-                else:
-                    # scalars are also accepted for backwards compatibility
-                    query_params[name] = rows[input_param.ref]
             elif np.isscalar(input_param.value) and input_param.value:
                 query_params[name] = input_param.value
             elif (
