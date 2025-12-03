@@ -20,8 +20,6 @@ class XMLWarning(AstropyWarning):
     Base warning for violations of XML specifications
     """
     def __init__(self, args, config=None, pos=None):
-        if config is None:
-            config = {}
         if not isinstance(args, tuple):
             args = (args, )
         msg = self.message_template.format(*args)
