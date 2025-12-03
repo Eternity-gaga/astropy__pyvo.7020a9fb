@@ -31,7 +31,6 @@ class ResourceSeeker:
         -------
         list of str: table ids.
         """
-        ids_found = []
         for table in self._resource.tables:
             if table.ID is not None:
                 ids_found.append(table.ID)
