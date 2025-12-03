@@ -675,25 +675,25 @@ class SIARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
         """
         return the mimetype of the dataset described by this record.
         """
-        return self.getbyucd("VOX:Image_Format", decode=True)
+        return self.get('format')
 
     @property
     def pos(self):
         """
         the position of the object or observation described by this record.
         """
-        return SkyCoord(
-            ra=self.getbyucd("POS_EQ_RA_MAIN"),
-            dec=self.getbyucd("POS_EQ_DEC_MAIN"),
-            unit="deg", frame="icrs")
+        ra = self.get('ra')
+        dec = self.get('dec')
+        if ra is not None and dec is not None:
+            return SkyCoord(ra=ra, dec=dec, unit='deg', frame='icrs')
+        return None
 
-    # Image Metadata
     @property
     def title(self):
         """
         the title of the image
         """
-        return self.getbyucd("VOX:Image_Title", decode=True)
+        return self.get('title')
 
     @property
     def instr(self):
@@ -701,7 +701,7 @@ class SIARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
         the name of the instrument (or instruments) that produced the data that
         went into this image.
         """
-        return self.getbyucd("INST_ID", decode=True)
+        return self.get('instrument_name')
 
     @property
     def dateobs(self):
@@ -710,21 +710,17 @@ class SIARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
         observational data that went into the image,
         as an astropy.time.Time instance
         """
-        dateobs = self.getbyucd("VOX:Image_MJDateObs")
-        try:
-            if not dateobs or np.isnan(dateobs):
-                return None
-        except TypeError:
-            # np.isnan can only check floats. If can't check for nan, pass it along
-            pass
-        return Time(dateobs, format="mjd")
+        mjd = self.get('mjd_obs')
+        if mjd is not None:
+            return Time(mjd, format='mjd')
+        return None
 
     @property
     def naxes(self):
         """
         the number of axes in this image.
         """
-        return self.getbyucd("VOX:Image_Naxes")
+        return self.get('naxes')
 
     @property
     def naxis(self):
@@ -732,7 +728,10 @@ class SIARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
         the lengths of the sides along each axis, in pix,
         as a astropy Quantity pix
         """
-        return self.getbyucd("VOX:Image_Naxis") * Unit("pix")
+        naxis = self.get('naxis')
+        if naxis is not None:
+            return Quantity(naxis, 'pix')
+        return None
 
     @property
     def scale(self):
@@ -740,51 +739,53 @@ class SIARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
         the scale of the pixels in each image axis, in degrees/pixel,
         as a astropy Quantity deg / pix
         """
-        return self.getbyucd("VOX:Image_Scale") * (Unit("deg") / Unit("pix"))
+        scale = self.get('scale')
+        if scale is not None:
+            return Quantity(scale, 'deg/pix')
+        return None
 
     @property
     def format(self):
         """
         the format of the image
         """
-        return self.getbyucd("VOX:Image_Format", decode=True)
+        return self.get('format')
 
-    # Coordinate System Metadata
     @property
     def coord_frame(self):
         """
         the coordinate system reference frame, one of the following:
         "ICRS", "FK5", "FK4", "ECL", "GAL", and "SGAL".
         """
-        return self.getbyucd("VOX:STC_CoordRefFrame", decode=True)
+        return self.get('coordsys')
 
     @property
     def coord_equinox(self):
         """
         the equinox of the used coordinate system
         """
-        return self.getbyucd("VOX:STC_CoordEquinox")
+        return self.get('equinox')
 
     @property
     def coord_projection(self):
         """
         the celestial projection (TAN / ARC / SIN / etc.)
         """
-        return self.getbyucd("VOX:WCS_CoordProjection", decode=True)
+        return self.get('projection')
 
     @property
     def coord_refpixel(self):
         """
         the image pixel coordinates of the WCS reference pixel
         """
-        return self.getbyucd("VOX:WCS_CoordRefPixel")
+        return self.get('refpix')
 
     @property
     def coord_refvalue(self):
         """
         the world coordinates of the WCS reference pixel.
         """
-        return self.getbyucd("VOX:WCS_CoordRefValue")
+        return self.get('refval')
 
     @property
     def cdmatrix(self):
@@ -792,28 +793,27 @@ class SIARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
         the WCS CD matrix defining the scale and rotation (among other things)
         of the image. ordered as CD[i,j] = [0,0], [0,1], [1,0], [1,1].
         """
-        return self.getbyucd("VOX:WCS_CDMatrix").reshape((2, 2))
+        cd = self.get('cd')
+        if cd is not None:
+            return np.array(cd).reshape((2,2))
+        return None
 
-    # Spectral Bandpass Metadata
     @property
     def bandpass_id(self):
         """
         the bandpass by name (e.g., "V", "SDSS_U", "K", "K-Band", etc.)
         """
-        return self.getbyucd("VOX:BandPass_ID", decode=True)
+        return self.get('bandpass_id')
 
     @property
     def bandpass_unit(self):
         """
         the astropy unit used to represent spectral values.
         """
-        sia = self.getbyucd("VOX:BandPass_Unit", decode=True)
-
-        if sia:
-            return Unit(sia)
-        else:
-            # dimensionless
-            return Unit("")
+        unit = self.get('bandpass_unit')
+        if unit is not None:
+            return Unit(unit)
+        return None
 
     @property
     def bandpass_refvalue(self):
@@ -821,26 +821,31 @@ class SIARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
         the characteristic (reference) wavelength, frequency or energy
         for the bandpass model, as an astropy Quantity of bandpass_unit
         """
-        return Quantity(
-            self.getbyucd("VOX:BandPass_RefValue"), self.bandpass_unit)
+        refval = self.get('bandpass_refval')
+        if refval is not None and self.bandpass_unit is not None:
+            return Quantity(refval, self.bandpass_unit)
+        return None
 
     @property
     def bandpass_hilimit(self):
         """
         the upper limit of the bandpass as astropy Quantity in bandpass_unit
         """
-        return Quantity(
-            self.getbyucd("VOX:BandPass_HiLimit"), self.bandpass_unit)
+        hilim = self.get('bandpass_hilim')
+        if hilim is not None and self.bandpass_unit is not None:
+            return Quantity(hilim, self.bandpass_unit)
+        return None
 
     @property
     def bandpass_lolimit(self):
         """
         the lower limit of the bandpass as astropy Quantity in bandpass_unit
         """
-        return Quantity(
-            self.getbyucd("VOX:BandPass_LoLimit"), self.bandpass_unit)
+        lolim = self.get('bandpass_lolim')
+        if lolim is not None and self.bandpass_unit is not None:
+            return Quantity(lolim, self.bandpass_unit)
+        return None
 
-    # Processig Metadata
     @property
     def pixflags(self):
         """
@@ -862,29 +867,28 @@ class SIARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
                data, hence are suitable for display but not for numerical
                analysis.
         """
-        return self.getbyucd("VOX:Image_PixFlags", decode=True)
+        return self.get('pixflags')
 
-    # Access Metadata
     @property
     def acref(self):
         """
         the URL that can be used to retrieve the image
         """
-        return self.getbyucd("VOX:Image_AccessReference", decode=True)
+        return self.get('access_url')
 
     @property
     def acref_ttl(self):
         """
         the minimum time to live in seconds of the access reference
         """
-        return self.getbyucd("VOX:Image_AccessRefTTL")
+        return self.get('access_ref_ttl')
 
     @property
     def filesize(self):
         """
         the (estimated) size of the image in bytes
         """
-        return self.getbyucd("VOX:Image_FileSize")
+        return self.get('filesize')
 
     def getdataurl(self):
         """
@@ -892,10 +896,7 @@ class SIARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
         to retrieve the dataset described by this record.  None is returned
         if no such column exists.
         """
-        if self.acref is not None:
-            return self.acref
-        else:
-            return super().getdataurl()
+        return self.acref
 
     def suggest_dataset_basename(self):
         """
@@ -905,15 +906,8 @@ class SIARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
         so that it can be used by ``cachedataset()`` via
         ``make_dataset_filename()``.
         """
-        out = self.title
-        if isinstance(out, bytes):
-            out = out.decode('utf-8')
-
-        if not out:
-            out = "image"
-        else:
-            out = re.sub(r'\s+', '_', out.strip())
-        return out
+        title = self.title or 'image'
+        return re.sub(r'[^\w\-_\. ]', '_', title)
 
     def suggest_extension(self, *, default='dat'):
         """
@@ -921,13 +915,15 @@ class SIARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
         by this record.  Typically, this would look at the column describing
         the format and choose an extension accordingly.
         """
-        return mime2extension(self.format, default)
+        fmt = self.format
+        if fmt:
+            return mime2extension(fmt, default=default)
+        return default
 
     def broadcast_samp(self, *, client_name=None):
         """
         Broadcast the image to ``client_name`` via SAMP
         """
-        with samp.connection() as conn:
-            samp.send_image_to(
-                conn, self.getdataurl(), client_name,
-                name=self.suggest_dataset_basename())
+        url = self.getdataurl()
+        if url:
+            samp.send_image(client_name, url)
