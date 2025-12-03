@@ -445,7 +445,7 @@ class DatalinkQuery(DALQuery):
                                url=self.queryurl, session=self._session)
 
 
-class DatalinkResults(DatalinkResultsMixin, DALResults):
+class DatalinkResults(DALResults):
     """
     The list of matching records resulting from an datalink query.
     Each record contains a set of metadata that describes an available
