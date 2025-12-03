@@ -410,7 +410,7 @@ class SCSQuery(DALQuery):
         DALFormatError
            for errors parsing the VOTable response
         """
-        return SCSResults(self.execute_votable(), url=self.queryurl, session=self._session)
+        return SCSResults(self.execute_votable(), session=self._session)
 
 
 class SCSResults(DatalinkResultsMixin, DALResults):
