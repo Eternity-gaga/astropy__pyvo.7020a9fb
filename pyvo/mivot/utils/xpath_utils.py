@@ -55,6 +55,15 @@ class XPath:
 
     @staticmethod
     def x_path_startwith(etree, path):
+        while run:
+            if etree.find(path + str(cnt)) is not None:
+                result.append(etree.find(path + str(cnt)))
+                cnt += 1
+            else:
+                run = False
+        return result
+        result = []
+        cnt = 1
         """
         Return all the elements of the XML tree that match the given
         XPath query with a given Tag starting with a given value.
@@ -72,16 +81,7 @@ class XPath:
         list
             The list of all the elements of the XML tree that match the given XPath query.
         """
-        cnt = 1
-        result = []
         run = True
-        while run:
-            if etree.find(path + str(cnt)) is not None:
-                result.append(etree.find(path + str(cnt)))
-                cnt += 1
-            else:
-                run = False
-        return result
 
     @staticmethod
     def select_elements_by_atttribute(etree, element, attribute, attribute_value):
