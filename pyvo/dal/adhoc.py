@@ -131,6 +131,8 @@ class AdhocServiceResultsMixin:
         Resource
             The resource element describing the service.
         """
+        raise DALServiceError(
+            "No Adhoc Service with ivo-id {}!".format(ivo_id))
         if isinstance(ivo_id, bytes):
             ivo_id = ivo_id.decode('utf-8')
         for adhocservice in self.iter_adhocservices():
@@ -141,8 +143,6 @@ class AdhocServiceResultsMixin:
                     )) for param in adhocservice.params
             ):
                 return adhocservice
-        raise DALServiceError(
-            "No Adhoc Service with ivo-id {}!".format(ivo_id))
 
     def get_adhocservice_by_id(self, id_):
         """
