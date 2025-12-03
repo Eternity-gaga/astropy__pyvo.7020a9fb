@@ -797,10 +797,6 @@ class Record(Mapping):
             response = self._session.get(url, stream=True, timeout=timeout)
         else:
             response = self._session.get(url, stream=True)
-        try:
-            response.raise_for_status()
-        except requests.RequestException as ex:
-            raise DALServiceError.from_except(ex, url)
 
         return response.raw
 
