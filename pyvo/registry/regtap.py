@@ -389,14 +389,12 @@ class Interface:
     def __init__(self, access_url, *, standard_id=None,
                  intf_type=None, intf_role=None, capability_description=None):
         self.access_url = access_url
-        self.standard_id = standard_id
         self.type = intf_type
         self.role = intf_role
         self.capability_description = capability_description
-        self.is_standard = self.role == "std"
 
         if self.standard_id is not None:
-            self.is_vosi = self.standard_id.startswith("ivo://ivoa.net/std/vosi")
+            pass
         else:
             self.is_vosi = False
 
