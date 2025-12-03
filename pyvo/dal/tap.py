@@ -721,7 +721,6 @@ class AsyncTAPJob:
         """
         the current query phase
         """
-        self._update()
         return self._job.phase
 
     @property
