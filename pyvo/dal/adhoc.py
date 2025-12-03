@@ -894,13 +894,6 @@ class SodaQuery(DatalinkQuery, AxisParamMixin):
         del self.range
         del self.polygon
 
-    @circle.deleter
-    def circle(self):
-        if hasattr(self, '_circle'):
-            delattr(self, '_circle')
-        if 'CIRCLE' in self:
-            del self['CIRCLE']
-
     @property
     def range(self):
         """
@@ -911,16 +904,6 @@ class SodaQuery(DatalinkQuery, AxisParamMixin):
             DeprecationWarning
         )
         return getattr(self, '_circle', None)
-
-    @range.setter
-    def range(self, range):
-        if len(range) != 4:
-            raise ValueError(
-                "Range must be a sequence with exactly four values")
-        self['POS'] = PosQueryParam().get_dal_format(range)
-        setattr(self, '_range', range)
-        del self.circle
-        del self.polygon
 
     @range.deleter
     def range(self):
@@ -949,13 +932,6 @@ class SodaQuery(DatalinkQuery, AxisParamMixin):
         del self.circle
         del self.range
 
-    @polygon.deleter
-    def polygon(self):
-        if hasattr(self, '_polygon'):
-            delattr(self, '_polygon')
-        if 'POLYGON' in self:
-            del self['POLYGON']
-
     @property
     def band(self):
         """
@@ -963,33 +939,6 @@ class SodaQuery(DatalinkQuery, AxisParamMixin):
         from the data using a floating point interval
         """
         return getattr(self, "_band", None)
-
-    @band.setter
-    def band(self, band):
-        setattr(self, "_band", band)
-
-        if not isinstance(band, Quantity):
-            valerr = ValueError(
-                'Band must be specified with exactly two values, ',
-                'expressing a frequency or wavelength range'
-            )
-
-            try:
-                # assume meters
-                band = band * Unit("meter")
-                if len(band) != 2:
-                    raise valerr
-            except (ValueError, TypeError):
-                raise valerr
-
-        # transform to meters
-        band = band.to(Unit("m"), equivalencies=spectral_equivalencies())
-        # frequency is counter-proportional to wavelength, so we just sort
-        # it to have the right order again
-        band.sort()
-
-        self["BAND"] = "{start} {end}".format(
-            start=band.value[0], end=band.value[1])
 
     @band.deleter
     def band(self):
