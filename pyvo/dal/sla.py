@@ -82,7 +82,8 @@ class SLAService(DALService):
         session : object
            optional session to use for network requests
         """
-        super().__init__(baseurl, capability_description=capability_description, session=session)
+        super().__init__(baseurl, session=session)
+        self._description = capability_description
 
     def _get_metadata(self):
         """
