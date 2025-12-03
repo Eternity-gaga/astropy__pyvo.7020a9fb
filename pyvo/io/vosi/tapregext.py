@@ -222,7 +222,7 @@ class Version(ContentMixin, Element):
         self._ivo_id = ivo_id
 
 
-class Language(Element):
+class Language():
     def __init__(self, config=None, pos=None, **kwargs):
         super().__init__(config=config, pos=pos, **kwargs)
 
