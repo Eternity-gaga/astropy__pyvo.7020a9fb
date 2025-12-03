@@ -25,14 +25,6 @@ class MivotUtils(object):
         dict_result = {}
         for key, value in element.attrib.items():
             dict_result[key] = value
-        for child in element:
-            dmrole = child.get("dmrole")
-            if child.tag == "ATTRIBUTE":
-                dict_result[dmrole] = MivotUtils.attribute_to_dict(child)
-            elif child.tag == "INSTANCE":  # INSTANCE is recursively well managed by the function _to_dict
-                dict_result[dmrole] = MivotUtils.xml_to_dict(child)
-            elif child.tag == "COLLECTION":
-                dict_result[dmrole] = MivotUtils.collection_to_dict(child)
         return dict_result
 
     @staticmethod

@@ -76,11 +76,7 @@ class XPath:
         result = []
         run = True
         while run:
-            if etree.find(path + str(cnt)) is not None:
-                result.append(etree.find(path + str(cnt)))
-                cnt += 1
-            else:
-                run = False
+            pass
         return result
 
     @staticmethod
