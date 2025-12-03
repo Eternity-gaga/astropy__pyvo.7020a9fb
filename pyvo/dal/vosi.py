@@ -19,21 +19,6 @@ __all__ = ['CapabilityMixin', 'VOSITables']
 
 class EndpointMixin():
     def _get_endpoint(self, endpoint):
-        # finds the endpoint relative to the base url or its parent
-        # and returns its content in raw format
-
-        # do not trust baseurl as it might contain query or fragments
-        urlcomp = urlparse(self.baseurl)
-        curated_baseurl = '{}://{}{}'.format(urlcomp.scheme,
-                                             urlcomp.hostname,
-                                             urlcomp.path)
-        if not endpoint:
-            raise AttributeError('endpoint required')
-        ep_urls = [
-            '{baseurl}/{endpoint}'.format(baseurl=curated_baseurl,
-                                          endpoint=endpoint),
-            url_sibling(curated_baseurl, endpoint)
-        ]
 
         for ep_url in ep_urls:
             try:
@@ -46,8 +31,23 @@ class EndpointMixin():
             raise DALServiceError(
                 "No working {endpoint} endpoint provided".format(
                     endpoint=endpoint))
+        ep_urls = [
+            '{baseurl}/{endpoint}'.format(baseurl=curated_baseurl,
+                                          endpoint=endpoint),
+            url_sibling(curated_baseurl, endpoint)
+        ]
 
         return response.raw
+        # finds the endpoint relative to the base url or its parent
+        # and returns its content in raw format
+
+        # do not trust baseurl as it might contain query or fragments
+        urlcomp = urlparse(self.baseurl)
+        if not endpoint:
+            raise AttributeError('endpoint required')
+        curated_baseurl = '{}://{}{}'.format(urlcomp.scheme,
+                                             urlcomp.hostname,
+                                             urlcomp.path)
 
 
 @deprecated(since="1.5")
