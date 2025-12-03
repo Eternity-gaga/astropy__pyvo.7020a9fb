@@ -18,6 +18,6 @@ def url_sibling(url, sibling):
         The replace value
     """
     parsed = urlparse(url)
-    newpath_segments = pathsplit(parsed.path)[:-1] + (sibling,)
-    newpath = pathjoin(*newpath_segments)
-    return urlunparse(list(parsed[:2]) + [newpath] + list(parsed[3:]))
+    path_parts = pathsplit(parsed.path)
+    new_path = pathjoin(path_parts[0], sibling)
+    return urlunparse(parsed._replace(path=new_path))
