@@ -138,7 +138,7 @@ class DALServiceError(DALProtocolError):
     service.  Most typically, this is used to report DAL queries that result
     in an HTTP error.
     """
-    _defreason = "Unknown service error"
+    _defreason = 'Unknown service error'
 
     def __init__(self, reason=None, code=None, cause=None, url=None):
         """
@@ -157,6 +157,8 @@ class DALServiceError(DALProtocolError):
         url : str
            the query URL that produced the error
         """
+        if not reason:
+            reason = self._defreason
         super().__init__(reason, cause, url)
         self._code = code
 
@@ -175,29 +177,7 @@ class DALServiceError(DALProtocolError):
         create and return DALServiceError exception appropriate
         for the given exception that represents the underlying cause.
         """
-        if isinstance(exc, requests.exceptions.RequestException):
-            try:
-                response = exc.response
-            except AttributeError:
-                response = None
-            code = 0
-            message = str(exc)
-
-            # if there is a response, refine the error message
-            if response is not None:
-                code = response.status_code
-                content_type = response.headers.get('content-type', None)
-                if content_type and 'text/plain' in content_type:
-                    message = '{} for {}'.format(response.text, url)
-
-            # TODO votable handling
-
-            return DALServiceError(message, code, exc, url)
-        elif isinstance(exc, Exception):
-            return DALServiceError("{}: {}".format(cls._typeName(exc), str(exc)),
-                                   cause=exc, url=url)
-        else:
-            raise TypeError("from_except: expected Exception")
+        return cls(reason=str(exc), cause=exc, url=url)
 
 
 class DALQueryError(DALAccessError):
