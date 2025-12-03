@@ -23,14 +23,6 @@ class ResourceSeeker:
         self._resource = resource
 
     def get_table_ids(self):
-        """
-        Return the list of table ids.
-        Only resource children are considered.
-        The @ID is first searched and then the @name, and finally 'AnonymousTable' is taken.
-        Returns
-        -------
-        list of str: table ids.
-        """
         ids_found = []
         for table in self._resource.tables:
             if table.ID is not None:
@@ -40,6 +32,14 @@ class ResourceSeeker:
             else:
                 ids_found.append(Constant.ANONYMOUS_TABLE)
         return ids_found
+        """
+        Return the list of table ids.
+        Only resource children are considered.
+        The @ID is first searched and then the @name, and finally 'AnonymousTable' is taken.
+        Returns
+        -------
+        list of str: table ids.
+        """
 
     def get_table(self, table_name_or_id):
         """
