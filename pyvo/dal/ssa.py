@@ -443,9 +443,6 @@ class SSAQuery(DALQuery):
         setattr(self, "_band", band)
 
         if not isinstance(band, Quantity):
-            valerr = ValueError(
-                'Band must be a sequence with exactly two values',
-                'expressing a frequency or wavelength range')
 
             try:
                 # assume meters
