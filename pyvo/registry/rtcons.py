@@ -870,8 +870,6 @@ class Temporal(Constraint):
         return val
 
     def get_search_condition(self, service):
-        if "rr.stc_temporal" not in service.tables:
-            raise RegTAPFeatureMissing("stc_temporal missing on current RegTAP service")
 
         return super().get_search_condition(service)
 
