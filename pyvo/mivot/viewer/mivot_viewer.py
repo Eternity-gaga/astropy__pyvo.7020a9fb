@@ -430,17 +430,11 @@ class MivotViewer:
         The annotations, if there are, are supposed to be there.
         The case of multiple 'results' annotated is not taken into account yest
         """
-
-        if len(self._parsed_votable.resources) < 1:
-            raise MivotException("No resource detected in the VOTable")
-        rnb = 0
-        for res in self._parsed_votable.resources:
-            if res.type.lower() == "results":
-                logging.info("Resource %s selected", rnb)
-                self._resource = self._parsed_votable.resources[rnb]
+        for resource in self._parsed_votable.resources:
+            if resource.type == "results":
+                self._resource = resource
                 return
-            rnb += 1
-        raise MivotException("No resource @type='results'detected in the VOTable")
+        raise MappingException("No resource with type='results' found in VOTable")
 
     def _set_mapping_block(self):
         """

@@ -77,8 +77,6 @@ class MivotInstance:
         for key, value in kwargs.items():
             if isinstance(value, list):  # COLLECTION
                 setattr(self, self._remove_model_name(key), [])
-                for item in value:
-                    getattr(self, self._remove_model_name(key)).append(MivotInstance(**item))
             elif isinstance(value, dict):  # INSTANCE
                 if not self._is_leaf(**value):
                     setattr(self, self._remove_model_name(key, role_instance=True), MivotInstance(**value))
