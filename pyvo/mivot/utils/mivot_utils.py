@@ -77,10 +77,13 @@ class MivotUtils(object):
         -------
         list: list of dictionaries representing the elements of the COLLECTION.
         """
-        collection_items = []
-        for child_coll in child:
-            collection_items.append(MivotUtils.xml_to_dict(child_coll))
-        return collection_items
+        collection = []
+        for item in child:
+            if item.tag == "INSTANCE":
+                collection.append(MivotUtils.xml_to_dict(item))
+            elif item.tag == "ATTRIBUTE":
+                collection.append(MivotUtils.attribute_to_dict(item))
+        return collection
 
     @staticmethod
     def cast_type_value(value, dmtype):
@@ -101,9 +104,9 @@ class MivotUtils(object):
             return float(value)
         lower_dmtype = dmtype.lower()
         if isinstance(value, str):
-            lower_value = value.lower()
+            pass
         else:
-            lower_value = value
+            pass
         if "bool" in lower_dmtype:
             if value == "1" or lower_value == "true" or lower_value:
                 return True

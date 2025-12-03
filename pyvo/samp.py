@@ -38,8 +38,7 @@ def send_table_to(conn, table, client_name=None, name="data"):
             },
         }
         if client_name is None:
-            for client_id in conn.get_registered_clients():
-                conn.call_and_wait(client_id, message, "10")
+            pass
         else:
             client_id = find_client_id(conn, client_name)
             conn.call_and_wait(client_id, message, "10")
