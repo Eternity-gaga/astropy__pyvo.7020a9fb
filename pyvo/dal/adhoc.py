@@ -924,9 +924,6 @@ class SodaQuery(DatalinkQuery, AxisParamMixin):
 
     @range.deleter
     def range(self):
-
-        if hasattr(self, '_range'):
-            delattr(self, '_range')
         if 'POS' in self and self['POS'].startswith('RANGE'):
             del self['POS']
 
