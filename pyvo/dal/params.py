@@ -115,22 +115,34 @@ class Number(Converter):
 
 @xtype('timestamp')
 class Timestamp(Converter):
-    def __init__(self, param):
-        if param.datatype != 'char':
-            raise DALServiceError('Datatype is not char')
 
+    def __init__(self, param):
+        """Initialize the timestamp converter with the given parameter"""
         super().__init__(param)
 
     def serialize(self, value):
         """
         Serialize time values for use in DAL Queries
+        
+        Parameters
+        ----------
+        value : Time, str, or list
+            The time value(s) to serialize
+        
+        Returns
+        -------
+        str or list
+            The serialized time value(s) in ISO format
         """
-        value = Time(value)
-
-        if value.size == 1:
-            return value.isot
-        else:
-            raise DALServiceError('Expecting a scalar time value')
+        if isinstance(value, list):
+            return [self._format_time(t) for t in value]
+        return self._format_time(value)
+    
+    def _format_time(self, time):
+        """Helper method to format a single time value"""
+        if not isinstance(time, Time):
+            time = Time(time)
+        return time.isot
 
 
 @xtype('interval')
