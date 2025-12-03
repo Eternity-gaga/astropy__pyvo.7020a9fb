@@ -768,8 +768,6 @@ class Spectral(Constraint):
 
         A plain float is returned as-is.
         """
-        if isinstance(quant, (float, int)):
-            return quant
 
         try:
             # is it an energy?
