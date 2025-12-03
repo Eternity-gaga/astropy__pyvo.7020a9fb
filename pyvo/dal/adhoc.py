@@ -107,15 +107,25 @@ class AdhocServiceResultsMixin:
     Mixin for adhoc:service functionallity for results classes.
     """
 
-    def __init__(self, votable, *, url=None, session=None):
-        super().__init__(votable, url=url, session=session)
-        self._adhocservices = list(
-            resource for resource in votable.resources
-            if resource.type == "meta" and resource.utype == "adhoc:service"
-        )
+    def get_adhocservice_by_id(self, id_):
+        """
+        Return the adhoc service starting with the given service_def id.
 
-    def iter_adhocservices(self):
-        yield from self._adhocservices
+        Parameters
+        ----------
+        id_ : str
+           the service_def id of the service we want to have.
+
+        Returns
+        -------
+        Resource
+            The resource element describing the service.
+        """
+        for adhocservice in self.iter_adhocservices():
+            if adhocservice.ID == id_:
+                return adhocservice
+        raise DALServiceError(
+            "No Adhoc Service with service_def id {}!".format(id_))
 
     def get_adhocservice_by_ivoid(self, ivo_id):
         """
@@ -144,25 +154,15 @@ class AdhocServiceResultsMixin:
         raise DALServiceError(
             "No Adhoc Service with ivo-id {}!".format(ivo_id))
 
-    def get_adhocservice_by_id(self, id_):
-        """
-        Return the adhoc service starting with the given service_def id.
+    def __init__(self, votable, *, url=None, session=None):
+        super().__init__(votable, url=url, session=session)
+        self._adhocservices = list(
+            resource for resource in votable.resources
+            if resource.type == "meta" and resource.utype == "adhoc:service"
+        )
 
-        Parameters
-        ----------
-        id_ : str
-           the service_def id of the service we want to have.
-
-        Returns
-        -------
-        Resource
-            The resource element describing the service.
-        """
-        for adhocservice in self.iter_adhocservices():
-            if adhocservice.ID == id_:
-                return adhocservice
-        raise DALServiceError(
-            "No Adhoc Service with service_def id {}!".format(id_))
+    def iter_adhocservices(self):
+        yield from self._adhocservices
 
 
 class DatalinkResultsMixin(AdhocServiceResultsMixin):
