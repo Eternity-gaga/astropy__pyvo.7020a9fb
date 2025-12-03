@@ -1089,8 +1089,22 @@ class UploadList(list):
     def fromdict(cls, dct):
         """
         Constructs a upload list from a dictionary with table_name: content
+
+        Parameters
+        ----------
+        dct : dict
+            A dictionary where keys are table names and values are the content
+            to be uploaded (file paths, file-like objects, tables, or DALResults)
+
+        Returns
+        -------
+        UploadList
+            A list of Upload objects created from the dictionary items
         """
-        return cls(Upload(key, value) for key, value in dct.items())
+        upload_list = cls()
+        for name, content in dct.items():
+            upload_list.append(Upload(name, content))
+        return upload_list
 
     def param(self):
         """
