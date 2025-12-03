@@ -326,9 +326,6 @@ class DALResults:
         --------
         pyvo.dal.DALFormatError
         """
-        self._votable = votable
-
-        self._url = url
         self._session = use_session(session)
 
         self._status = self._findstatus(votable)
