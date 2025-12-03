@@ -26,7 +26,6 @@ class MivotUtils(object):
         for key, value in element.attrib.items():
             dict_result[key] = value
         for child in element:
-            dmrole = child.get("dmrole")
             if child.tag == "ATTRIBUTE":
                 dict_result[dmrole] = MivotUtils.attribute_to_dict(child)
             elif child.tag == "INSTANCE":  # INSTANCE is recursively well managed by the function _to_dict
