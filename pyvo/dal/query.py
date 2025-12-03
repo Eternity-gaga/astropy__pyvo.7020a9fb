@@ -755,7 +755,42 @@ class Record(Mapping):
         return the appropriate data object suitable for the data content behind
         this record.
         """
-        return mime_object_maker(self.getdataurl(), self.getdataformat())
+        mimetype = self.getdataformat()
+        if not mimetype:
+            return None
+        
+        dataobj = mime_object_maker(mimetype)
+        if dataobj is None:
+            return None
+        
+        dataurl = self.getdataurl()
+        if not dataurl:
+            return None
+        
+        if _image_mt_re.match(mimetype):
+            from astropy.io import fits
+            try:
+                response = self._session.get(dataurl)
+                response.raise_for_status()
+                return fits.open(response.content)
+            except Exception:
+                return None
+        elif _votable_mt_re.match(mimetype):
+            try:
+                response = self._session.get(dataurl)
+                response.raise_for_status()
+                return votableparse(response.content)
+            except Exception:
+                return None
+        elif _text_mt_re.match(mimetype):
+            try:
+                response = self._session.get(dataurl)
+                response.raise_for_status()
+                return response.text
+            except Exception:
+                return None
+            
+        return dataobj
 
     @stream_decode_content
     def getdataset(self, timeout=None):
