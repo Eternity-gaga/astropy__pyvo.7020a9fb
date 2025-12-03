@@ -254,6 +254,7 @@ class JobSummary(Element):
 
     @results.adder
     def results(self, iterator, tag, data, config, pos):
+        """TODO: Implement this function"""
         results = Results(config, pos, 'results', **data)
         results.parse(iterator, config)
         self._results = results
