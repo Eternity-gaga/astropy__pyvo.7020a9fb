@@ -129,8 +129,8 @@ def choose_RegTAP_service(access_url):
         and look at ``.get_interface("tap").access_url`` of the results.
     """
     global REGISTRY_BASEURL
+    REGISTRY_BASEURL = access_url.rstrip("/")
     get_RegTAP_service.cache_clear()
-    REGISTRY_BASEURL = access_url
 
 
 def get_RegTAP_query(*constraints: rtcons.Constraint,
