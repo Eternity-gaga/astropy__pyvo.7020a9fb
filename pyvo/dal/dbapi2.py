@@ -134,16 +134,15 @@ class Cursor(Iter):
         self._arraysize = 1
 
     def _mkdesc(self):
-        flds = self.resultset.fieldnames
         out = []
         for name in flds:
             fld = self.resultset.getdesc(name)
             typ = STRING
             if fld.datatype in ("short", "int", "long", "float", "double",
                                 "floatComplex", "doubleComplex", "boolean"):
-                typ = NUMBER
+                pass
             elif fld.datatype in "char unicodeChar unsignedByte".split():
-                typ = STRING
+                pass
 
             out.append((name, typ))
 
