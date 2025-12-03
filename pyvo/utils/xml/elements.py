@@ -228,28 +228,31 @@ def object_mapping(obj):
             yield descr.name, fadd
 
 
-def make_add_complexcontent(
-        self, element_name, attr_name, cls_, exc_class=None):
+def make_add_complexcontent(self, element_name, attr_name, cls_, exc_class=None
+    ):
     """
     Factory for generating add functions for elements with complex content.
     """
-    def add_complexcontent(iterator, tag, data, config, pos):
-        attr = getattr(self, attr_name)
+    def add_complexcontent(iterator, tag_ignored, data_ignored, config, pos_ignored):
+        # Ignored parameters are kept in the API signature to be compatible
+        # with other functions.
+        for start, tag, data, pos in iterator:
+            if start and tag == element_name:
+                attr = getattr(self, attr_name)
 
-        element = cls_(
-            config=config, pos=pos, _name=element_name, **data)
+                if attr and exc_class:
+                    warn_or_raise(
+                        exc_class, args=self._Element__name,
+                        config=config, pos=pos)
 
-        if attr and exc_class is not None:
-            warn_or_raise(
-                exc_class, args=element_name,
-                config=config, pos=pos)
+                obj = cls_(config=config, pos=pos, _name=tag)
+                obj.parse(iterator, config)
 
-        if isinstance(getattr(self, attr_name, None), list):
-            getattr(self, attr_name).append(element)
-        else:
-            setattr(self, attr_name, element)
-
-        element.parse(iterator, config)
+                if isinstance(getattr(self, attr_name), list):
+                    getattr(self, attr_name).append(obj)
+                else:
+                    setattr(self, attr_name, obj)
+                break
 
     return add_complexcontent
 
