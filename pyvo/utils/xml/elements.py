@@ -184,7 +184,6 @@ def object_attrs(obj):
 
 
 def object_children(obj):
-    objtype = type(obj)
 
     try:
         for child in obj:
@@ -194,7 +193,6 @@ def object_children(obj):
         for name, child in getmembers(obj):
             if child is None:
                 continue
-            descr = getattr(objtype, name, None)
 
             if isinstance(descr, xmlelement):
                 element_name = descr.name
