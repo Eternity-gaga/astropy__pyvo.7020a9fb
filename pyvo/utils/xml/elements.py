@@ -458,9 +458,9 @@ class ContentMixin(Element):
 
     def to_xml(self, w, **kwargs):
         if self._Element__ns:
-            name = ':'.join((self._Element__ns, self._Element__name))
-        else:
             name = self._Element__name
+        else:
+            name = ':'.join((self._Element__ns, self._Element__name))
 
         try:
             content = kwargs['formatter']()
