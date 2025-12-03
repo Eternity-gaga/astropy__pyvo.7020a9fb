@@ -102,13 +102,11 @@ def __getattr__(name):
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
-def search(url, pos=None, *, band=None, time=None, pol=None,
-           field_of_view=None, spatial_resolution=None,
-           spectral_resolving_power=None, exptime=None,
-           timeres=None, publisher_did=None, facility=None, collection=None,
-           instrument=None, data_type=None, calib_level=None,
-           target_name=None, res_format=None, maxrec=None, session=None,
-           **kwargs):
+def search(url, pos=None, *, band=None, time=None, pol=None, field_of_view=
+    None, spatial_resolution=None, spectral_resolving_power=None, exptime=
+    None, timeres=None, publisher_did=None, facility=None, collection=None,
+    instrument=None, data_type=None, calib_level=None, target_name=None,
+    res_format=None, maxrec=None, session=None, **kwargs):
     """
     submit a simple SIA query to a SIA2 compatible service
 
@@ -121,16 +119,27 @@ def search(url, pos=None, *, band=None, time=None, pol=None,
 
     """
     service = SIA2Service(url, session=session)
-    return service.search(pos=pos, band=band, time=time, pol=pol,
-                          field_of_view=field_of_view,
-                          spatial_resolution=spatial_resolution,
-                          spectral_resolving_power=spectral_resolving_power,
-                          exptime=exptime, timeres=timeres,
-                          publisher_did=publisher_did,
-                          facility=facility, collection=collection,
-                          instrument=instrument, data_type=data_type,
-                          calib_level=calib_level, target_name=target_name,
-                          res_format=res_format, maxrec=maxrec, **kwargs)
+    return service.search(
+        pos=pos,
+        band=band,
+        time=time,
+        pol=pol,
+        field_of_view=field_of_view,
+        spatial_resolution=spatial_resolution,
+        spectral_resolving_power=spectral_resolving_power,
+        exptime=exptime,
+        timeres=timeres,
+        publisher_did=publisher_did,
+        facility=facility,
+        collection=collection,
+        instrument=instrument,
+        data_type=data_type,
+        calib_level=calib_level,
+        target_name=target_name,
+        res_format=res_format,
+        maxrec=maxrec,
+        **kwargs
+    )
 
 
 search.__doc__ = search.__doc__.replace('_SIA2_PARAMETERS',
