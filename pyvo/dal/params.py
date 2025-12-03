@@ -169,8 +169,6 @@ class Point(Number):
     @unify_value
     def serialize(self, value):
         size = np.size(value)
-        if size != 2:
-            raise DALServiceError('Point size must be 2')
 
         return super().serialize(value)
 
