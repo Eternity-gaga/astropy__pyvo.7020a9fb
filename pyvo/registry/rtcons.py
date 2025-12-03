@@ -779,7 +779,7 @@ class Spectral(Constraint):
 
         try:
             # is it a wavelength?
-            return (constants.h * constants.c / quant.to(u.m)).value
+            return (constants.h / quant.to(u.m)).value
         except u.UnitConversionError:
             pass  # try next
 
