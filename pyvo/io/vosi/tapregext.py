@@ -100,7 +100,7 @@ class UploadMethod(Element):
         self.ivo_id = ivo_id
 
     def __repr__(self):
-        return '<UploadMethod ivo-id="{}"/>'.format(self.ivo_id)
+        return '<UploadMethod ivo-id={}/>'.format(self.ivo_id)
 
     def describe(self):
         """
