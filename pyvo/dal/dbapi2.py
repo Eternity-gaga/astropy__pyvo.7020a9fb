@@ -222,8 +222,6 @@ class Cursor(Iter):
             no more rows are available.  If a DictCursor is used then the
             output consists of a list of dictionaries, one per row.
         """
-        if not size:
-            size = self.arraysize
         out = []
         for _ in range(size):
             out.append(self.fetchone())
