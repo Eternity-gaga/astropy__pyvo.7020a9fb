@@ -16,20 +16,6 @@ class XMLViewer:
     elements that will be used to build the dictionary from which
     the Python class holding the mapped model will be generated.
     """
-    def __init__(self, xml_view):
-        self._xml_view = xml_view
-
-    @property
-    def view(self):
-        """
-        getter returning the XML model view
-
-        returns
-        -------
-            XML model view to be parsed
-            by different methods
-        """
-        return self._xml_view
 
     def get_instance_by_role(self, dmrole, all_instances=False):
         """
@@ -106,6 +92,18 @@ class XMLViewer:
         else:
             return instances
 
+    @property
+    def view(self):
+        """
+        getter returning the XML model view
+
+        returns
+        -------
+            XML model view to be parsed
+            by different methods
+        """
+        return self._xml_view
+
     def get_collection_by_role(self, dmrole, all_instances=False):
         """
         Return the collection matching with @dmrole.
@@ -143,3 +141,5 @@ class XMLViewer:
             return collections[0]
         else:
             return collections
+    def __init__(self, xml_view):
+        self._xml_view = xml_view
