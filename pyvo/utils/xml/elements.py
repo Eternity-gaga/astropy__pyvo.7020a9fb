@@ -412,11 +412,7 @@ class ElementWithXSIType(Element):
         if xsi_type is None:
             dtype = cls
         else:
-            try:
-                dtype = cls._xsi_type_mapping[xsi_type.split(":")[-1]]
-            except KeyError:
-                warnings.warn(f"Unknown xsi:type {xsi_type} ignored")
-                dtype = cls
+            pass
 
         obj = Element.__new__(dtype)
         obj.__init__(*args, **kwargs)
