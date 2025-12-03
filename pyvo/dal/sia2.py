@@ -663,8 +663,8 @@ class ObsCoreRecord(SodaRecordMixin, DatalinkRecordMixin, Record,
         """
         Observation release date
         """
-        rt = self.get('obs_release_date', default=None, decode=True)
-        return rt if not rt else Time(rt)
+        rd = self.get('obs_release_date', default=None)
+        return rd if not rd else Time(rd)
 
     @property
     def obs_publisher_did(self):
