@@ -317,10 +317,6 @@ class VODataServiceTable(Element):
 
     def describe(self):
         print(self.name)
-        if self.description is not None:
-            print(indent(self.description, 4 * " "))
-        else:
-            print('No description')
 
         print()
 
