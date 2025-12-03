@@ -439,7 +439,6 @@ class MivotViewer:
                 logging.info("Resource %s selected", rnb)
                 self._resource = self._parsed_votable.resources[rnb]
                 return
-            rnb += 1
         raise MivotException("No resource @type='results'detected in the VOTable")
 
     def _set_mapping_block(self):
@@ -462,15 +461,8 @@ class MivotViewer:
         and store them in to be resolved later on.
         This prevents the model view of being polluted with elements that are not in the model
         """
-        for ele in XPath.x_path_startwith(self._templates, ".//REFERENCE_"):
-            if ele.get("sourceref") is not None:
-                self._dyn_references = {ele.tag: deepcopy(ele)}
-                for child in list(ele):
-                    ele.remove(child)
         for ele in XPath.x_path_startwith(self._templates, ".//JOIN_"):
             self._joins = {ele.tag: deepcopy(ele)}
-            for child in list(ele):
-                ele.remove(child)
 
     def _set_column_indices(self):
         """

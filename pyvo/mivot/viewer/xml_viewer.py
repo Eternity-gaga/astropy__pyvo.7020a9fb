@@ -101,11 +101,6 @@ class XMLViewer:
             raise MivotException(
                 f"Cannot find dmtype {dmtype} in any instances of the VOTable")
 
-        if all_instances is False:
-            return instances[0]
-        else:
-            return instances
-
     def get_collection_by_role(self, dmrole, all_instances=False):
         """
         Return the collection matching with @dmrole.
