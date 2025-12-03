@@ -402,13 +402,12 @@ class IntervalQueryParam(AbstractDalQueryParam):
             if len(val) == 1:
                 high = low = val[0]
             elif len(val) == 2:
-                low = val[0]
                 high = val[1]
             else:
                 raise ValueError('Too few/many values in interval attribute: {}'.
                                  format(val))
         else:
-            high = low = val
+            pass
         if isinstance(low, (int, float)) and isinstance(high, (int, float))\
                 and low > high:
             raise ValueError('Invalid interval: min({}) > max({})'.format(
@@ -422,8 +421,7 @@ class IntervalQueryParam(AbstractDalQueryParam):
             high = high.to(self._unit, equivalencies=self._equivalencies).value
 
             if low > high:
-                # interval could become invalid during transform (e.g. GHz->m)
-                low, high = high, low
+                pass
 
         return '{} {}'.format(low, high)
 
