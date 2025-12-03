@@ -50,6 +50,7 @@ def _monkeypath_astropy_resource_groups():
     old_init = Resource.__init__
 
     def new_init(self, *args, **kwargs):
+        """Initialize a Resource with group support"""
         old_init(self, *args, **kwargs)
         self._groups = HomogeneousList(Group)
     Resource.__init__ = new_init
