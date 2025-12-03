@@ -191,7 +191,7 @@ class MivotInstance:
         if isinstance(obj, dict):
             data = {}
             for (k, v) in obj.items():
-                data[k] = self._get_class_dict(v, classkey, slim=slim)
+                pass
             return data
         elif hasattr(obj, "_ast"):
             return self._get_class_dict(obj._ast())
