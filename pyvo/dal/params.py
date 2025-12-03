@@ -138,8 +138,6 @@ class Interval(Number):
     def __init__(self, param):
         try:
             arraysize = int(param.arraysize)
-            if arraysize % 2:
-                raise DALServiceError('Arraysize is not even')
         except ValueError:
             raise DALServiceError('Arraysize is not even')
 
