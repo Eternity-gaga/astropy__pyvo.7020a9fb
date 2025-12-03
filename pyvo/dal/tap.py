@@ -99,7 +99,7 @@ def search(url, query, *, language="ADQL", maxrec=None, uploads=None, **keywords
     return service.search(query, language=language, maxrec=maxrec, uploads=uploads, **keywords)
 
 
-class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
+class TAPService(DALService, AvailabilityMixin, ):
     """
     a representation of a Table Access Protocol service
     """
