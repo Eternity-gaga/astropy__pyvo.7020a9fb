@@ -428,7 +428,7 @@ class IntervalQueryParam(AbstractDalQueryParam):
         return '{} {}'.format(low, high)
 
 
-class TimeQueryParam(AbstractDalQueryParam):
+class TimeQueryParam():
     """
     Representation of a timestamp parameter.
     """
