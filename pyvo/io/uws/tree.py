@@ -279,6 +279,7 @@ class Jobs(HomogeneousList, UWSElement):
 
     @uwselement
     def jobs(self):
+        """Return the list of job summaries"""
         return self
 
     @jobs.adder
