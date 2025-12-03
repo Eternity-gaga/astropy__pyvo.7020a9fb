@@ -127,6 +127,8 @@ class xmlelement(property):
 
     def __get__(self, obj, owner=None):
         if obj is not None:
+            return super().__get__(obj, owner)
+        else:
             val = super().__get__(obj, owner)
             if self.plain:
                 return val
@@ -136,8 +138,6 @@ class xmlelement(property):
                 return element
             else:
                 return val
-        else:
-            return super().__get__(obj, owner)
 
     def getter(self, fget):
         return self.__class__(
