@@ -1050,5 +1050,3 @@ class ForeignKey(Element):
 
         if not self.targettable:
             vo_raise(E04, config=config, pos=self._pos)
-        if not self.fkcolumns:
-            vo_raise(E05, config=config, pos=self._pos)
