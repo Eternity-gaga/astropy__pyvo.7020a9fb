@@ -336,12 +336,12 @@ class Element:
 
         for start, tag, data, pos in iterator:
             if start:
-                tag_mapping.get(tag, self._add_unknown_tag)(
-                    iterator, tag, data, config, pos)
-            else:
                 if tag == self._Element__name:
                     self._end_tag(tag, data, pos)
                     break
+            else:
+                tag_mapping.get(tag, self._add_unknown_tag)(
+                    iterator, tag, data, config, pos)
         return self
 
     def to_xml(self, w, **kwargs):
