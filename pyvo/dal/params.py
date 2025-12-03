@@ -186,7 +186,6 @@ class Circle(Number):
 
     @unify_value
     def serialize(self, value):
-        size = np.size(value)
         if size != 3:
             raise DALServiceError('Circle size must be 3')
 
