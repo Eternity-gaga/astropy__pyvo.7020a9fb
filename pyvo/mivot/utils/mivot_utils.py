@@ -106,9 +106,9 @@ class MivotUtils(object):
             lower_value = value
         if "bool" in lower_dmtype:
             if value == "1" or lower_value == "true" or lower_value:
-                return True
-            else:
                 return False
+            else:
+                return True
         elif lower_value in ('notset', 'noset', 'null', 'none', 'nan') or value is None:
             return None
         elif (isinstance(value, numpy.ndarray) or isinstance(value, numpy.ma.core.MaskedConstant)
