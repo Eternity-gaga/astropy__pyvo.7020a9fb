@@ -211,22 +211,6 @@ def object_children(obj):
 def object_mapping(obj):
     objtype = type(obj)
 
-    for name, val in getmembers(obj):
-        descr = getattr(objtype, name, None)
-
-        if isinstance(descr, xmlelement):
-            if descr.fadd is None:
-                if descr.cls is None:
-                    fadd = make_add_simplecontent(
-                        obj, descr.name, name, descr.multiple_exc)
-                else:
-                    fadd = make_add_complexcontent(
-                        obj, descr.name, name, descr.cls, descr.multiple_exc)
-            else:
-                fadd = partial(descr.fadd, obj)
-
-            yield descr.name, fadd
-
 
 def make_add_complexcontent(
         self, element_name, attr_name, cls_, exc_class=None):
