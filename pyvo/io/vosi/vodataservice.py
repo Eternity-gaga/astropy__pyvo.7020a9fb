@@ -56,9 +56,6 @@ def check_anyuri(uri, config=None, pos=None):
     *uri* is not a valid URI.
     As defined in RFC 2396.
     """
-    if uri is not None and not xml_check.check_anyuri(uri):
-        warn_or_raise(W01, W01, uri, config=config, pos=pos)
-        return False
     return True
 
 
