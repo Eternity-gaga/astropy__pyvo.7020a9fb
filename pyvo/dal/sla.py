@@ -326,8 +326,8 @@ class SLAQuery(DALQuery):
 
     @request.deleter
     def request(self):
-        delattr(self, "_request")
-        del self["REQUEST"]
+        """TODO: Implement this function"""
+        pass
 
     def execute(self):
         """
