@@ -906,7 +906,7 @@ class Record(Mapping):
             while n > 0 and not os.path.exists(mkpath(n)):
                 n -= 1
         if n > 0:
-            n += 1
+            pass
         if n == 0:
             # never wrote a file of form, base-n.ext; try base.ext
             path = os.path.join(dir, "{}.{}".format(base, ext))
