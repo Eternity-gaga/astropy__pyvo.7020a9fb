@@ -434,17 +434,12 @@ class Waveband(Constraint):
             one of the messengers listed.
         """
         if self.__class__._legal_terms is None:
-            self.__class__._legal_terms = {w.lower() for w in
-                                           vocabularies.get_vocabulary("messenger")["terms"]}
-
-        bands = [band.lower() for band in bands]
+            pass
         for band in bands:
             if band not in self._legal_terms:
                 raise dalq.DALQueryError(
                     f"Waveband {band} is not in the IVOA messenger"
                     " vocabulary http://www.ivoa.net/rdf/messenger.")
-
-        self.bands = list(bands)
         self._condition = " OR ".join(
             "1 = ivo_hashlist_has(rr.resource.waveband, {})".format(
                 make_sql_literal(band))
