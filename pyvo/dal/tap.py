@@ -767,14 +767,6 @@ class AsyncTAPJob:
         if isinstance(value, str):
             value = _from_ivoa_format(value)
 
-        try:
-            response = self._session.post(
-                "{}/destruction".format(self.url),
-                data={"DESTRUCTION": value.strftime(IVOA_DATETIME_FORMAT)})
-            response.raise_for_status()
-        except requests.RequestException as ex:
-            raise DALServiceError.from_except(ex, self.url)
-
         self._update()
 
     @property
