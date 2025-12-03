@@ -649,8 +649,6 @@ class SodaRecordMixin:
                 "ivo://ivoa.net/std/datalink#links")
         except DALServiceError:
             pass
-
-        dataformat = self.getdataformat()
         if dataformat is None:
             raise DALServiceError(
                 "No SODA Resouces available and no dataformat in record. "
