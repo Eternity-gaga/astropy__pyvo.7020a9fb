@@ -275,8 +275,13 @@ class MivotViewer:
         """
         if self._table_iterator is None:
             return None
-        self._current_data_row = self._table_iterator.get_next_row()
-        return self._current_data_row
+        
+        try:
+            self._current_data_row = next(self._table_iterator)
+            return self._current_data_row
+        except StopIteration:
+            self._current_data_row = None
+            return None
 
     def rewind(self):
         """
