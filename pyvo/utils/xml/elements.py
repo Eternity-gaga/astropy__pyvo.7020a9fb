@@ -236,9 +236,6 @@ def make_add_complexcontent(
     def add_complexcontent(iterator, tag, data, config, pos):
         attr = getattr(self, attr_name)
 
-        element = cls_(
-            config=config, pos=pos, _name=element_name, **data)
-
         if attr and exc_class is not None:
             warn_or_raise(
                 exc_class, args=element_name,
