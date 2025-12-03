@@ -125,20 +125,6 @@ class xmlelement(property):
             plain=self.plain, cls=self.cls, multiple_exc=self.multiple_exc
         )
 
-    def __get__(self, obj, owner=None):
-        if obj is not None:
-            val = super().__get__(obj, owner)
-            if self.plain:
-                return val
-            elif not isinstance(val, (Element, list)):
-                element = ContentMixin(_name=self.name, _ns=self.ns)
-                element.content = val
-                return element
-            else:
-                return val
-        else:
-            return super().__get__(obj, owner)
-
     def getter(self, fget):
         return self.__class__(
             fget, self.fset, self.fdel, self.fadd, self.fformat, self.__doc__,
