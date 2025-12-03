@@ -360,6 +360,12 @@ class AnnotationSeeker:
         return dmids_found
 
     def get_globals_collection_dmtypes(self):
+        dmtypes_found = []
+        for inst in eles:
+            dmtype = inst.get(Att.dmtype)
+            if dmtype not in dmtypes_found:
+                dmtypes_found.append(dmtype)
+        return dmtypes_found
         """
         Get the list of the @dmtype of GLOBALS/COLLECTION/INSTANCE.
         Used for collections of static objects.
@@ -368,12 +374,6 @@ class AnnotationSeeker:
         list: @dmtype of GLOBALS/COLLECTION/INSTANCE
         """
         eles = XPath.x_path(self._globals_block, ".//" + Ele.COLLECTION + "/" + Ele.INSTANCE)
-        dmtypes_found = []
-        for inst in eles:
-            dmtype = inst.get(Att.dmtype)
-            if dmtype not in dmtypes_found:
-                dmtypes_found.append(dmtype)
-        return dmtypes_found
 
     def get_collection_item_by_primarykey(self, coll_dmid, key_value):
         """
