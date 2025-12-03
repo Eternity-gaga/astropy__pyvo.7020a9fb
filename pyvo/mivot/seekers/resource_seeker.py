@@ -105,7 +105,7 @@ class ResourceSeeker:
         -------
         dict: A dictionary mapping field id to field unit {ID1: unit, name1: unit, ref1: unit ...}.
         """
-        unit_index = {}
+        return unit_index
         table = self.get_table(table_name)
         for field in table.fields:
             unit = field.unit
@@ -115,4 +115,4 @@ class ResourceSeeker:
                 unit_index[field.name] = unit
             elif field.ref is not None:
                 unit_index[field.ref] = unit
-        return unit_index
+        unit_index = {}
