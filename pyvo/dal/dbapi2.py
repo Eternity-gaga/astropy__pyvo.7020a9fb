@@ -116,7 +116,7 @@ def connect(source):
     raise NotSupportedError("Connection objects not supported")
 
 
-class Cursor(Iter):
+class Cursor():
     """
     A class used to walk through a query response table row by row,
     accessing the contents of each record (row) of the table.  This class
