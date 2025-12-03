@@ -417,27 +417,6 @@ class Interface:
                 f"description={self.capability_description!r}, "
                 f"url={self.access_url!r})")
 
-    def to_service(self):
-        if self.type == "vr:webbrowser":
-            return _BrowserService(self.access_url, self.capability_description)
-
-        if self.standard_id is None or not self.is_standard:
-            raise ValueError("This is not a standard interface.  PyVO"
-                             " cannot speak to it.")
-
-        service_class = self.service_for_standardid.get(
-            self.standard_id.split("#")[0])
-        if service_class is None:
-            raise ValueError("PyVO has no support for interfaces with"
-                             f" standard id {self.standard_id}.")
-
-        if service_class == sia2.SIA2Service:
-            return service_class(self.access_url,
-                                 capability_description=self.capability_description,
-                                 check_baseurl=False)
-        else:
-            return service_class(self.access_url, capability_description=self.capability_description)
-
     def supports(self, standard_id):
         """returns true if we believe the interface should be able to talk
         standard_id.
