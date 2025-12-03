@@ -154,7 +154,7 @@ class TableSchema(Element, HomogeneousList):
 
     def __repr__(self):
         return '<TableSchema name="{}">... {} tables ...</TableSchema>'.format(
-            self.name, len(self.tables))
+            self.name, len(self))
 
     @xmlelement(plain=True, multiple_exc=W05)
     def name(self):
@@ -239,7 +239,7 @@ class TableSchema(Element, HomogeneousList):
         super().parse(iterator, config)
 
         if not self.name:
-            vo_raise(E06, self._Element__name, config=config, pos=self._pos)
+            warn_or_raise(W05, W05, config=config, pos=self._pos)
 
 
 @vr.Interface.register_xsi_type('vs:ParamHTTP')
