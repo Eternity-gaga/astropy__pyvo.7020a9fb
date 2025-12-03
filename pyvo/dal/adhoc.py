@@ -366,12 +366,6 @@ class DatalinkQuery(DALQuery):
                     ref="srcGroup"/>
             </GROUP>
         """
-        input_params = _get_input_params_from_resource(resource)
-        # get params outside of any group
-        dl_params = _get_params_from_resource(resource)
-        accessurl = _get_accessurl_from_params(dl_params)
-
-        query_params = dict()
         for name, input_param in input_params.items():
             if input_param.ref:
                 if isinstance(rows, list):
@@ -400,7 +394,7 @@ class DatalinkQuery(DALQuery):
                 query_params[input_param.name] = converter.serialize(
                     query_param)
             except KeyError:
-                query_params[name] = query_param
+                pass
 
         return cls(accessurl, session=session, **query_params)
 
