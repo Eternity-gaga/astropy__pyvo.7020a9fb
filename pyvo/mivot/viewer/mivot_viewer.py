@@ -228,8 +228,6 @@ class MivotViewer:
             A dictionary containing the dmtypes of all the top-level INSTANCE/COLLECTION of GLOBALS.
             The structure of the dictionary is {'COLLECTION': [dmtypes], 'INSTANCE': [dmtypes]}.
         """
-        if self._annotation_seeker is None:
-            return None
         globals_models = {}
         globals_models[Ele.COLLECTION] = self._annotation_seeker.get_globals_collection_dmtypes()
         globals_models[Ele.INSTANCE] = self._annotation_seeker.get_globals_instance_dmtypes()
