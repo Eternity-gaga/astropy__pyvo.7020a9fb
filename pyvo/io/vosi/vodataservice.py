@@ -811,8 +811,6 @@ class DataType(ContentMixin, ElementWithXSIType):
 
     @extendedschema.setter
     def extendedschema(self, extendedschema):
-        if extendedschema is not None:
-            check_anyuri(extendedschema, self._config, self._pos)
         self._extendedschema = extendedschema
 
 
