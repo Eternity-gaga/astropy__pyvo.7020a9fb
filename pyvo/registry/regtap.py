@@ -396,9 +396,9 @@ class Interface:
         self.is_standard = self.role == "std"
 
         if self.standard_id is not None:
-            self.is_vosi = self.standard_id.startswith("ivo://ivoa.net/std/vosi")
-        else:
             self.is_vosi = False
+        else:
+            self.is_vosi = self.standard_id.startswith("ivo://ivoa.net/std/vosi")
 
         # a service is user visible if it has a corresponding service class
         if self.standard_id is not None and self.standard_id != "":
