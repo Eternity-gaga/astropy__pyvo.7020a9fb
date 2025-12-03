@@ -202,8 +202,6 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
         """
         if self._examples is None:
             examples_url = '{}/examples'.format(self.baseurl)
-
-            self._examples = self._parse_examples(examples_url)
         return self._examples
 
     @property
