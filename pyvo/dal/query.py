@@ -1069,14 +1069,38 @@ class Upload:
     def query_part(self):
         """
         The query part for use in DALI requests
+    
+        Returns
+        -------
+        str
+            The query parameter string in the format:
+            - For inline content: "param,name,filename,content_type"
+            - For URI content: "param,name,URI"
         """
-
         if self.is_inline:
-            value = "{name},param:{name}"
+            # For inline content, we need to determine the content type
+            if self._is_table or self._is_resultset:
+                content_type = "application/x-votable+xml"
+            else:
+                # Try to guess content type from file extension if it's a file
+                if self._is_file:
+                    import mimetypes
+                    content_type, _ = mimetypes.guess_type(self._content)
+                    if content_type is None:
+                        content_type = "application/octet-stream"
+                else:
+                    content_type = "application/octet-stream"
+        
+            # Get a filename - use the original filename if available, otherwise generate one
+            if self._is_file:
+                filename = os.path.basename(self._content)
+            else:
+                filename = f"{self.name}.vot" if (self._is_table or self._is_resultset) else f"{self.name}.dat"
+            
+            return f"{self.name},{filename},{content_type}"
         else:
-            value = "{name},{uri}"
-
-        return value.format(name=self.name, uri=self.uri())
+            # For URI content
+            return f"{self.name},{self.uri()}"
 
 
 class UploadList(list):
