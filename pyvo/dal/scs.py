@@ -359,12 +359,6 @@ class SCSQuery(DALQuery):
             valerr = ValueError("Radius must be exactly one value")
 
             try:
-                # assume degrees
-                radius = radius * Unit("deg")
-            except ValueError:
-                raise valerr
-
-            try:
                 if len(radius):
                     raise valerr
             except TypeError:
