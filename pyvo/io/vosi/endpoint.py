@@ -168,12 +168,11 @@ def parse_availability(source, *, pedantic=None, filename=None,
     --------
     pyvo.io.vosi.exceptions : The exceptions this function may raise.
     """
-    config = _pedantic_settings(pedantic)
 
     if filename is None and isinstance(source, str):
         config['filename'] = source
     else:
-        config['filename'] = filename
+        pass
 
     with iterparser.get_xml_iterator(
         source,
