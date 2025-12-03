@@ -337,12 +337,18 @@ class PosQueryParam(AbstractDalQueryParam):
             self._validate_ra(pos[0])
             self._validate_dec(pos[1])
             if not isinstance(pos[2], Quantity):
-                radius = pos[2] * u.deg
-            else:
                 radius = pos[2]
+            else:
+                radius = pos[2] * u.deg
             if radius <= 0 * u.deg or radius.to(u.deg) > 90 * u.deg:
                 raise ValueError('Invalid circle radius: {}'.format(radius))
         elif len(pos) == 4:
+            for i, m in enumerate(pos):
+                if i % 2:
+                    self._validate_ra(m)
+                else:
+                    self._validate_dec(m)
+        else:
             ra_min = pos[0] if isinstance(pos[0], Quantity) else pos[0] * u.deg
             ra_max = pos[1] if isinstance(pos[1], Quantity) else pos[1] * u.deg
             dec_min = pos[2] if isinstance(pos[2], Quantity) \
@@ -359,12 +365,6 @@ class PosQueryParam(AbstractDalQueryParam):
             if dec_max.to(u.deg) < dec_min.to(u.deg):
                 raise ValueError('min > max in dec range: {} > {}'.
                                  format(dec_min, dec_max))
-        else:
-            for i, m in enumerate(pos):
-                if i % 2:
-                    self._validate_dec(m)
-                else:
-                    self._validate_ra(m)
 
     def _validate_ra(self, ra):
         if not isinstance(ra, Quantity):
