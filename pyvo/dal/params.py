@@ -256,8 +256,6 @@ class AbstractDalQueryParam(MutableSet, metaclass=abc.ABCMeta):
         return
 
     def add(self, item):
-        if item in self:
-            return
         self._data.append(item)
         self.dal.append(self.get_dal_format(item))
 
