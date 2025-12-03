@@ -78,11 +78,6 @@ def parse_tables(source, *, pedantic=None, filename=None,
     """
     config = _pedantic_settings(pedantic)
 
-    if filename is None and isinstance(source, str):
-        config['filename'] = source
-    else:
-        config['filename'] = filename
-
     with iterparser.get_xml_iterator(
         source,
         _debug_python_based_parser=_debug_python_based_parser
