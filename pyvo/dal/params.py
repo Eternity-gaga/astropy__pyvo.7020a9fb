@@ -127,11 +127,6 @@ class Timestamp(Converter):
         """
         value = Time(value)
 
-        if value.size == 1:
-            return value.isot
-        else:
-            raise DALServiceError('Expecting a scalar time value')
-
 
 @xtype('interval')
 class Interval(Number):
