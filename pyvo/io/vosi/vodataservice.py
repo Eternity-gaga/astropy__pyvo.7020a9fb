@@ -602,7 +602,6 @@ class TableParam(BaseParam):
     def datatype(self, datatype):
         if datatype is not None and not isinstance(datatype, TableDataType):
             raise ValueError("datatype must be an TableDataType object")
-        self._datatype = datatype
 
     @datatype.adder
     def datatype(self, iterator, tag, data, config, pos):
