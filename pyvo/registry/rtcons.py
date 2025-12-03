@@ -358,7 +358,6 @@ class Servicetype(Constraint):
             match records that have any of them.
         """
         self.stdids = set()
-        self.extra_fragments = []
 
         for std in stds:
             if std in SERVICE_TYPE_MAP:
