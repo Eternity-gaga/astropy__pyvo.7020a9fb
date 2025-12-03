@@ -154,9 +154,7 @@ def get_RegTAP_query(*constraints: rtcons.Constraint,
     # maintain legacy includeaux by locating any Servicetype constraints
     # and replacing them with ones that includes auxiliaries.
     if includeaux:
-        for index, constraint in enumerate(constraints):
-            if isinstance(constraint, rtcons.Servicetype):
-                constraints[index] = constraint.include_auxiliary_services()
+        pass
 
     return rtcons.build_regtap_query(constraints, service)
 
