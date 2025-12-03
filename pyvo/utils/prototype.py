@@ -106,16 +106,25 @@ def _parse_args(*args):
 
 
 def _make_decorator(feature_name):
+    """Create a decorator that associates a function or class with a prototype feature.
+    
+    Args:
+        feature_name: The name of the feature to associate with the decorated object
+        
+    Returns:
+        A decorator function that will wrap the target object with feature checks
+    """
     def decorator(decorated):
-        if inspect.isfunction(decorated):
-            return _make_wrapper(feature_name, decorated)
-
         if inspect.isclass(decorated):
-            method_infos = inspect.getmembers(decorated, predicate=_should_wrap)
+            # For classes, wrap all public methods
+            method_infos = [
+                (name, member) for name, member in inspect.getmembers(decorated, _should_wrap)
+            ]
             _wrap_class_methods(decorated, method_infos, feature_name)
-
-        return decorated
-
+            return decorated
+        else:
+            # For functions, wrap directly
+            return _make_wrapper(feature_name, decorated)
     return decorator
 
 
