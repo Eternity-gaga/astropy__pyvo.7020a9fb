@@ -179,7 +179,16 @@ class DALQuery(dict):
         DALFormatError
            for errors parsing the VOTable response
         """
-        return DALResults(self.execute_votable(), url=self.queryurl, session=self._session)
+        try:
+            votable = self.execute_votable()
+            return DALResults(votable, url=self.queryurl, session=self._session)
+        except requests.RequestException as ex:
+            raise DALServiceError.from_except(ex, self.queryurl)
+        except DALFormatError:
+            raise
+        except Exception as ex:
+            self.raise_if_error()
+            raise DALQueryError(str(ex), None, self.queryurl)
 
     def execute_raw(self):
         """
