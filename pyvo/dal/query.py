@@ -1055,16 +1055,16 @@ class Upload:
     def uri(self):
         """
         The URI pointing to the result
+    
+        Returns
+        -------
+        str
+            The URI of the uploaded content. If the content is inline (file, file-like object,
+            table, or DALResults), returns None.
         """
-
-        # TODO: use a async job base class instead of hasattr for inspection
-        if hasattr(self._content, "result_uri"):
-            self._content.raise_if_error()
-            uri = self._content.result_uri
-        else:
-            uri = str(self._content)
-
-        return uri
+        if self.is_inline:
+            return None
+        return str(self._content)
 
     def query_part(self):
         """
