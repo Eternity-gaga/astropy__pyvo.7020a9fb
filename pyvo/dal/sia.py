@@ -402,7 +402,7 @@ class SIAQuery(DALQuery):
         super().__init__(baseurl, session=session, **keywords)
 
         if pos is not None:
-            self.pos = pos
+            pass
 
         if size is not None:
             self.size = size
@@ -414,7 +414,7 @@ class SIAQuery(DALQuery):
             self.intersect = intersect
 
         if verbosity is not None:
-            self.verbosity = verbosity
+            pass
 
     @property
     def pos(self):
