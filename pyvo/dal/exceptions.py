@@ -175,29 +175,16 @@ class DALServiceError(DALProtocolError):
         create and return DALServiceError exception appropriate
         for the given exception that represents the underlying cause.
         """
-        if isinstance(exc, requests.exceptions.RequestException):
-            try:
-                response = exc.response
-            except AttributeError:
-                response = None
-            code = 0
-            message = str(exc)
-
-            # if there is a response, refine the error message
-            if response is not None:
-                code = response.status_code
-                content_type = response.headers.get('content-type', None)
-                if content_type and 'text/plain' in content_type:
-                    message = '{} for {}'.format(response.text, url)
-
-            # TODO votable handling
-
-            return DALServiceError(message, code, exc, url)
-        elif isinstance(exc, Exception):
-            return DALServiceError("{}: {}".format(cls._typeName(exc), str(exc)),
-                                   cause=exc, url=url)
+        if isinstance(exc, requests.exceptions.HTTPError):
+            code = exc.response.status_code
+            reason = f"HTTP Error {code}: {exc.response.reason}"
+            return cls(reason=reason, code=code, cause=exc, url=url)
+        elif isinstance(exc, requests.exceptions.RequestException):
+            reason = f"Request failed: {str(exc)}"
+            return cls(reason=reason, cause=exc, url=url)
         else:
-            raise TypeError("from_except: expected Exception")
+            reason = f"Service error: {str(exc)}"
+            return cls(reason=reason, cause=exc, url=url)
 
 
 class DALQueryError(DALAccessError):
