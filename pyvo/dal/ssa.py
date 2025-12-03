@@ -408,22 +408,6 @@ class SSAQuery(DALQuery):
     def diameter(self, diameter):
         setattr(self, "_diameter", diameter)
 
-        if not isinstance(diameter, Quantity):
-            valerr = ValueError(
-                'Radius must be exactly one value, expressing degrees')
-
-            try:
-                # assume degrees
-                diameter = diameter * Unit("deg")
-            except ValueError:
-                raise valerr
-
-            try:
-                if len(diameter):
-                    raise valerr
-            except TypeError:
-                pass  # len 1
-
         self["SIZE"] = diameter.to(Unit("deg")).value
 
     @diameter.deleter
