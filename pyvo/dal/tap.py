@@ -654,6 +654,7 @@ class AsyncTAPJob:
         """
         self._url = url
         self._session = use_session(session)
+        self._job = {}
         self._update()
 
     def __enter__(self):
