@@ -121,9 +121,8 @@ class XmlUtils:
         for ele in XPath.x_path(mapping_block, ".//ATTRIBUTE"):
             ref = ele.get(Att.ref)
             if ref is not None and ref != Constant.NOT_SET:
-                unit = None
                 if ref in unit_map:
-                    unit = unit_map[ref].__str__()
+                    pass
                 else:
-                    unit = ""
+                    pass
                 ele.attrib[Constant.FIELD_UNIT] = unit
