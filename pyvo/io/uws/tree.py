@@ -309,6 +309,7 @@ class Parameters(UWSElement, HomogeneousList):
 
     @uwselement(name='parameter')
     def parameters(self):
+        """Return the list of parameters"""
         return self
 
     @parameters.adder
