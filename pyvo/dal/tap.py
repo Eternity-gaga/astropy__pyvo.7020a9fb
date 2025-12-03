@@ -1029,9 +1029,8 @@ class TAPQuery(DALQuery):
     allowing the caller to take greater control of the result processing.
     """
 
-    def __init__(
-            self, baseurl, query, *, mode="sync", language="ADQL", maxrec=None,
-            uploads=None, session=None, **keywords):
+    def __init__(self, baseurl, query, *, mode='sync', language='ADQL',
+        maxrec=None, uploads=None, session=None, **keywords):
         """
         initialize the query object with the given parameters
 
@@ -1052,23 +1051,16 @@ class TAPQuery(DALQuery):
         session : object
            optional session to use for network requests
         """
-        baseurl = baseurl.rstrip("?")
-
-        super().__init__(baseurl, session=session, **keywords)
-
-        self._mode = mode if mode in ("sync", "async") else "sync"
-        self._uploads = UploadList.fromdict(uploads or {})
-
-        self["REQUEST"] = "doQuery"
-        self["LANG"] = language
-
-        if maxrec:
-            self["MAXREC"] = maxrec
-
-        self["QUERY"] = query
-
-        if self._uploads:
-            self["UPLOAD"] = self._uploads.param()
+        super().__init__(baseurl, session=session)
+        
+        self._mode = mode
+        self._query = query
+        self._language = language
+        self._maxrec = maxrec
+        self._uploads = UploadList.fromdict(uploads) if uploads else None
+        
+        for key, value in keywords.items():
+            self[key.upper()] = value
 
     @property
     def queryurl(self):
@@ -1079,7 +1071,9 @@ class TAPQuery(DALQuery):
         queries.
 
         """
-        return '{baseurl}/{mode}'.format(baseurl=self.baseurl, mode=self._mode)
+        if self._mode == 'async':
+            return urljoin(self.baseurl, 'async')
+        return urljoin(self.baseurl, 'sync')
 
     def execute_stream(self, *, post=False):
         """
@@ -1092,13 +1086,9 @@ class TAPQuery(DALQuery):
         DALQueryError
            for errors in the input query syntax
         """
-
-        # theres nothing to execute in non-sync queries
-        if self._mode != "sync":
-            raise DALServiceError(
-                "Cannot execute a non-synchronous query. Use submit instead")
-
-        return super().execute_stream(post=post)
+        response = self.submit(post=post)
+        response.raw.read = partial(response.raw.read, decode_content=True)
+        return response.raw
 
     def execute(self):
         """
@@ -1114,7 +1104,14 @@ class TAPQuery(DALQuery):
         DALFormatError
            for errors parsing the VOTable response
         """
-        return TAPResults(self.execute_votable(), url=self.queryurl, session=self._session)
+        response = self.submit()
+        try:
+            response.raise_for_status()
+        except requests.RequestException as ex:
+            raise DALServiceError.from_except(ex, self.queryurl)
+
+        response.raw.read = partial(response.raw.read, decode_content=True)
+        return TAPResults(votableparse(response.raw.read), url=self.queryurl, session=self._session)
 
     def submit(self, *, post=False):
         """
@@ -1123,19 +1120,42 @@ class TAPQuery(DALQuery):
         return no votable but behave like sync queries in terms of request.
         It returns the requests response.
         """
-        url = self.queryurl
-
-        files = {
-            upload.name: upload.fileobj()
-            for upload in self._uploads
-            if upload.is_inline
+        data = {
+            'REQUEST': 'doQuery',
+            'LANG': self._language,
+            'QUERY': self._query
         }
-
-        response = self._session.post(
-            url, data=self, stream=True, files=files)
-        # requests doesn't decode the content by default
-        response.raw.read = partial(response.raw.read, decode_content=True)
-        return response
+        
+        if self._maxrec:
+            data['MAXREC'] = self._maxrec
+            
+        for key, value in self.items():
+            data[key] = value
+            
+        files = None
+        if self._uploads:
+            data['UPLOAD'] = self._uploads.param()
+            files = {
+                upload.name: upload.fileobj()
+                for upload in self._uploads
+                if upload.is_inline
+            }
+            
+        try:
+            if post:
+                return self._session.post(
+                    self.queryurl,
+                    data=data,
+                    files=files,
+                    stream=True
+                )
+            return self._session.get(
+                self.queryurl,
+                params=data,
+                stream=True
+            )
+        except requests.RequestException as ex:
+            raise DALServiceError.from_except(ex, self.queryurl)
 
 
 class TAPResults(DatalinkResultsMixin, DALResults):
