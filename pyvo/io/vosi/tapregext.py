@@ -231,9 +231,6 @@ class Language(Element):
         self.description = None
         self._languagefeaturelists = HomogeneousList(LanguageFeatureList)
 
-    def __repr__(self):
-        return '<Language>{}</Language>'.format(self.name)
-
     def describe(self):
         """
         Prints out a human readable description
@@ -253,6 +250,26 @@ class Language(Element):
 
             print()
 
+    @xmlelement(plain=True, multiple_exc=W05)
+    def name(self):
+        return self._name
+
+    @name.setter
+    def name(self, name):
+        self._name = name
+
+    @xmlelement(name='version', cls=Version)
+    def versions(self):
+        return self._versions
+
+    @xmlelement(plain=True, multiple_exc=W06)
+    def description(self):
+        return self._description
+
+    @xmlelement(name='languageFeatures', cls=LanguageFeatureList)
+    def languagefeaturelists(self):
+        return self._languagefeaturelists
+
     def get_feature_list(self, ivoid):
         """
         returns a list of features groupd with the features id ivoid.
@@ -271,6 +288,10 @@ class Language(Element):
             if features.type.lower() == ivoid:
                 return features
         return []
+
+    @description.setter
+    def description(self, description):
+        self._description = description
 
     def get_feature(self, ivoid, form):
         """
@@ -303,6 +324,18 @@ class Language(Element):
 
         return None
 
+    def __repr__(self):
+        return '<Language>{}</Language>'.format(self.name)
+
+    def parse(self, iterator, config):
+        super().parse(iterator, config)
+
+        if not self.name:
+            vo_raise(E06, self._element_name, config=config, pos=self._pos)
+
+        if not self.versions:
+            vo_raise(E08, self._element_name, config=config, pos=self._pos)
+
     def get_udf(self, function_name):
         """
         returns a `~pyvo.io.vosi.tapregext.LanguageFeature` corresponding to an ADQL user defined
@@ -328,39 +361,6 @@ class Language(Element):
                 return udf
 
         return None
-
-    @xmlelement(plain=True, multiple_exc=W05)
-    def name(self):
-        return self._name
-
-    @name.setter
-    def name(self, name):
-        self._name = name
-
-    @xmlelement(name='version', cls=Version)
-    def versions(self):
-        return self._versions
-
-    @xmlelement(plain=True, multiple_exc=W06)
-    def description(self):
-        return self._description
-
-    @description.setter
-    def description(self, description):
-        self._description = description
-
-    @xmlelement(name='languageFeatures', cls=LanguageFeatureList)
-    def languagefeaturelists(self):
-        return self._languagefeaturelists
-
-    def parse(self, iterator, config):
-        super().parse(iterator, config)
-
-        if not self.name:
-            vo_raise(E06, self._element_name, config=config, pos=self._pos)
-
-        if not self.versions:
-            vo_raise(E08, self._element_name, config=config, pos=self._pos)
 
 
 class DataLimit(ContentMixin, Element):
