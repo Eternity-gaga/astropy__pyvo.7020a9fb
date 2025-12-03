@@ -885,12 +885,36 @@ class SodaQuery(DatalinkQuery, AxisParamMixin):
 
     @circle.setter
     def circle(self, circle):
+        """
+        Set a circular region for spatial filtering.
+
+        Parameters
+        ----------
+        circle : `astropy.units.Quantity`
+            A quantity containing exactly three values: latitude, longitude (both in 
+            angular units), and radius (in angular units). The radius must be positive.
+        """
+        if not isinstance(circle, Quantity):
+            raise ValueError("Circle must be an astropy Quantity")
+    
         if len(circle) != 3:
-            raise ValueError(
-                "Range must be a sequence with exactly three values")
-        self['CIRCLE'] = PosQueryParam().get_dal_format(circle).\
-            replace('CIRCLE ', '')
+            raise ValueError("Circle must contain exactly three values: lat, lon, radius")
+    
+        if circle[2] <= 0:
+            raise ValueError("Radius must be positive")
+    
+        # Convert all values to degrees
+        circle_deg = circle.to(u.deg)
+    
+        # Format as "CIRCLE lon lat radius" with values in degrees
+        self['CIRCLE'] = "{lon} {lat} {radius}".format(
+            lon=circle_deg[1].value,
+            lat=circle_deg[0].value,
+            radius=circle_deg[2].value
+        )
+    
         setattr(self, '_circle', circle)
+        # Clear other spatial parameters
         del self.range
         del self.polygon
 
