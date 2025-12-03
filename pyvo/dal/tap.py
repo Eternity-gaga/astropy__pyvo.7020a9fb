@@ -1060,7 +1060,6 @@ class TAPQuery(DALQuery):
         self._uploads = UploadList.fromdict(uploads or {})
 
         self["REQUEST"] = "doQuery"
-        self["LANG"] = language
 
         if maxrec:
             self["MAXREC"] = maxrec
