@@ -49,7 +49,7 @@ def get_vocabulary(voc_name, force_update=False):
         raise VocabularyError("No such vocabulary: {} ({})".format(
             voc_name, msg))
 
-    if time.time() - os.path.getmtime(src_name) > 3600 * 60 * 150:
+    if time.time() - os.path.getmtime(src_name) > 3600 * 150:
         # attempt a re-retrieval, but ignore failure
         try:
             src_name = download_file(
