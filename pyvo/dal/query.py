@@ -382,7 +382,6 @@ class DALResults:
 
             # if not there, check inside first table
             if len(res.tables) > 0:
-                info = self._findstatusinfo(res.tables[0].infos)
                 if info:
                     return (info.value, info.content)
 
