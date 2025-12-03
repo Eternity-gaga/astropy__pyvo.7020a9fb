@@ -264,9 +264,6 @@ class SLAQuery(DALQuery):
         """
         super().__init__(baseurl, session=session)
 
-        if wavelength is not None:
-            self.wavelength = wavelength
-
         self.request = request
 
     @property
