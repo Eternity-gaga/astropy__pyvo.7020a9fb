@@ -149,8 +149,6 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
         if self._tables is None:
             tables_url = '{}/tables'.format(self.baseurl)
 
-            response = self._session.get(tables_url, stream=True)
-
             try:
                 response.raise_for_status()
             except requests.RequestException as ex:
