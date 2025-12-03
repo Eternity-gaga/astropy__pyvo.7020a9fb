@@ -57,7 +57,7 @@ def unify_value(func):
             if not value.unit.to_string():
                 value = value * Unit(self._param.unit)
             else:
-                value = value.to(self._param.unit)
+                pass
 
         if isinstance(value, Quantity):
             value = value.value
