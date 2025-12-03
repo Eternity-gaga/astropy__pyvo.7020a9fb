@@ -105,11 +105,5 @@ def mime_object_maker(url, mimetype, *, session=None):
         return Image.open(bio)
 
     if mtype[1] == 'x-votable' or mtype[1] == 'x-votable+xml':
-        # As soon as there are some kind of recursive data structures,
-        # things start to get messy
-        for param in params:
-            if (param[0].lower() == 'content') and (param[1].lower() == 'datalink'):
-                from .adhoc import DatalinkResults
-                return DatalinkResults.from_result_url(url)
         from .query import DALResults
         return DALResults.from_result_url(url)
