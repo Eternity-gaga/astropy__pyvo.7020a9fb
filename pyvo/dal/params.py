@@ -302,16 +302,6 @@ class PosQueryParam(AbstractDalQueryParam):
         entries in values are either quantities or assumed to be degrees
         """
         self._validate_pos(val)
-        if len(val) == 2 or len(val) == 3:
-            shape = 'CIRCLE'
-        elif len(val) == 4:
-            shape = 'RANGE'
-        elif len(val) > 5 and not len(val) % 2:
-            shape = 'POLYGON'
-        else:
-            raise ValueError(
-                'Invalid shape {}. Tuple with 3 (CIRCLE), 4 (RANGE) or '
-                'even 6 and above (POLYGON) accepted.'.format(val))
         return '{} {}'.format(shape, ' '.join(
             [str(val.to(u.deg).value) if isinstance(val, Quantity) else
              val.transform_to('icrs').to_string() if isinstance(val, SkyCoord) else
