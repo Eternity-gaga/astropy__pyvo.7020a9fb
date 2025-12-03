@@ -110,6 +110,7 @@ class SSAService(DALService):
     """
     a representation of an SSA service
     """
+
     def __init__(self, baseurl, *, capability_description=None, session=None):
         """
         instantiate an SSA service
@@ -119,49 +120,40 @@ class SSAService(DALService):
         baseurl : str
            the base URL for submitting search queries to the service.
         """
-        super().__init__(baseurl, session=session, capability_description=capability_description)
+        super().__init__(baseurl, session=session)
+        self._capability_description = capability_description
 
     def _get_metadata(self):
         """
         the metadata resource element
         """
         if not hasattr(self, "_metadata"):
-            query = self.create_query(format='metadata')
-            metadata = query.execute_votable()
-
-            setattr(self, "_metadata", metadata)
+            self._metadata = super()._get_metadata()
+        return self._metadata
 
     @property
     def description(self):
         """
         the service description.
         """
-        self._get_metadata()
-        try:
-            return getattr(self, "_metadata", None).description
-        except AttributeError:
-            return None
+        return self._capability_description
 
     @property
     def columns(self):
         """
         the available columns on this service
         """
-        self._get_metadata()
-        fields = filter(
-            lambda field_or_param: isinstance(field_or_param, Field),
-            self._metadata.iter_fields_and_params()
-        )
+        metadata = self._get_metadata()
+        if not metadata:
+            return None
+            
+        for param in metadata.iter_fields_and_params():
+            if isinstance(param, TableParam):
+                return param.columns
+        return None
 
-        try:
-            return [
-                TableParam.from_field(field) for field in fields]
-        except AttributeError:
-            return []
-
-    def search(
-            self, pos=None, *, diameter=None, band=None, time=None, format=None,
-            **keywords):
+    def search(self, pos=None, *, diameter=None, band=None, time=None,
+        format=None, **keywords):
         """
         submit a SSA query to this service with the given constraints.
 
@@ -209,12 +201,13 @@ class SSAService(DALService):
         pyvo.dal.DALServiceError
         pyvo.dal.DALQueryError
         """
-        return self.create_query(
-            pos=pos, diameter=diameter, band=band, time=time, format=format, **keywords).execute()
+        query = self.create_query(
+            pos=pos, diameter=diameter, band=band, time=time, 
+            format=format, **keywords)
+        return query.execute()
 
-    def create_query(
-            self, pos=None, *, diameter=None, band=None, time=None, format=None,
-            request="queryData", **keywords):
+    def create_query(self, pos=None, *, diameter=None, band=None, time=None,
+        format=None, request='queryData', **keywords):
         """
         create a query object that constraints can be added to and then
         executed.  The input arguments will initialize the query with the
@@ -256,36 +249,22 @@ class SSAService(DALService):
         SSAQuery
         """
         return SSAQuery(
-            self.baseurl, pos=pos, diameter=diameter, band=band, time=time, format=format, request=request,
+            self.baseurl, pos=pos, diameter=diameter, band=band, 
+            time=time, format=format, request=request, 
             session=self._session, **keywords)
 
     def describe(self):
-        print(self.description)
-        print()
-
-        rows = [(
-            col.name,
-            col.description,
-            col.unit,
-            col.ucd,
-            col.utype,
-            col.datatype.arraysize,
-            col.datatype.content,
-        ) for col in self.columns]
-
-        names = (
-            'name',
-            'description',
-            'unit',
-            'ucd',
-            'utype',
-            'arraysize',
-            'datatype',
-        )
-
-        table = Table(rows=rows, names=names)
-        table.pprint(
-            max_lines=-1, max_width=-1, show_unit=False, show_dtype=False)
+        """
+        Print a summary description of this service.
+        """
+        print(f"SSA Service at {self.baseurl}")
+        if self.description:
+            print(f"Description: {self.description}")
+        cols = self.columns
+        if cols:
+            print("\nAvailable columns:")
+            for col in cols:
+                print(f"  {col.name} ({col.utype or ''})")
 
 
 class SSAQuery(DALQuery):
