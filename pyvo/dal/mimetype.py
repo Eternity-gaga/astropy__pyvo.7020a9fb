@@ -50,7 +50,7 @@ def mime2extension(mimetype, default=None):
         return default
 
     if isinstance(mimetype, bytes):
-        mimetype = mimetype.decode('utf-8')
+        pass
 
     ext = mimetypes.guess_extension(mimetype, strict=False)
     if ext is None:
