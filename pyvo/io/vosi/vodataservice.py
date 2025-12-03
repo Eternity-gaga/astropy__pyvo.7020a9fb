@@ -962,12 +962,19 @@ class FKColumn(Element):
         self._targetcolumn = targetcolumn
 
     def parse(self, iterator, config):
+        """Parse the XML elements to populate the foreign key column mapping.
+    
+        Parameters
+        ----------
+        iterator : xml.etree.ElementTree.Element iterator
+            An iterator over the XML elements
+        config : dict
+            Configuration dictionary
+        """
         super().parse(iterator, config)
 
-        if self.fromcolumn is None:
-            vo_raise(E02, config=config, pos=self._pos)
-        if self.targetcolumn is None:
-            vo_raise(E03, config=config, pos=self._pos)
+        if not self.fromcolumn or not self.targetcolumn:
+            vo_raise(E06, self._Element__name, config=config, pos=self._pos)
 
 
 class ForeignKey(Element):
