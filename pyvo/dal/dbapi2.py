@@ -258,9 +258,9 @@ class Cursor(Iter):
         """
         if mode == "absolute":
             if value > 0:
-                self.pos = value
-            else:
                 raise DataError("row number not valid:" + str(value))
+            else:
+                self.pos = value
         elif mode == "relative":
             self.pos += value
 
