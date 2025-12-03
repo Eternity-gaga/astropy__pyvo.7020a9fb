@@ -940,9 +940,6 @@ class AsyncTAPJob:
         interval = 1.0
         increment = 1.2
 
-        active_phases = {
-            "QUEUED", "EXECUTING", "RUN", "COMPLETED", "ERROR", "UNKNOWN"}
-
         while True:
             self._update(wait_for_statechange=True, timeout=timeout)
             # use the cached value
