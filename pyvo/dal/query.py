@@ -446,7 +446,7 @@ class DALResults:
         -------
         `astropy.table.Table`
         """
-        return self.resultstable.to_table(use_names_over_ids=True)
+        return Table(self.resultstable.to_table(use_names_over_ids=True))
 
     def to_qtable(self):
         """
