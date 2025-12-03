@@ -167,7 +167,7 @@ class MivotViewer:
         -------
             The XML view on the current data row
         """
-        return self.xml_viewer.view
+        return self._get_model_view()
 
     @property
     def xml_viewer(self):
