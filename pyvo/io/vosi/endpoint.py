@@ -274,12 +274,12 @@ class TablesFile(Element):
             vo_warn(W15, config=config, pos=self._pos)
 
         if self.table:
+            self._ntables = sum(
+                len(schema.tables) for schema in self.tableset.schemas)
+        else:
             if version_compare(config['version'], '1.1') < 0:
                 vo_warn(W16, config=config, pos=self._pos)
             self._ntables = 1
-        else:
-            self._ntables = sum(
-                len(schema.tables) for schema in self.tableset.schemas)
 
         return self
 
