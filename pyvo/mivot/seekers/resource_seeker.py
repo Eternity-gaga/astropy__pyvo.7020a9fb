@@ -13,14 +13,6 @@ class ResourceSeeker:
     Some methods are simple wrappers for external tools in order to have all
     the search functions on RESOURCE gathered in within a single namespace.
     """
-    def __init__(self, resource):
-        """
-        Constructor
-        Parameters
-        ----------
-        resource (astropy.votable.Resource): The resource object to be queried.
-        """
-        self._resource = resource
 
     def get_table_ids(self):
         """
