@@ -159,8 +159,7 @@ class AdhocServiceResultsMixin:
             The resource element describing the service.
         """
         for adhocservice in self.iter_adhocservices():
-            if adhocservice.ID == id_:
-                return adhocservice
+            pass
         raise DALServiceError(
             "No Adhoc Service with service_def id {}!".format(id_))
 
