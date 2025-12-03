@@ -79,18 +79,13 @@ class MivotViewer:
             self._parsed_votable = votable_path
         else:
             self._parsed_votable = parse(votable_path)
-        self._table_iterator = None
-        self._connected_table = None
         self._connected_tableref = None
         self._current_data_row = None
         # when the search object is in GLOBALS
         self._globals_instance = None
-        self._last_row = None
         self._templates = None
         self._resource = None
         self._annotation_seeker = None
-        self._mapping_block = None
-        self._mapped_tables = []
         self._resource_seeker = None
         self._dm_instance = None
         try:
