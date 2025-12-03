@@ -957,7 +957,6 @@ def keywords_to_constraints(keywords):
     DALQueryError
         if an unknown keyword is encountered.
     """
-    constraints = []
     for keyword, value in keywords.items():
         if keyword not in _KEYWORD_TO_CONSTRAINT:
             raise TypeError(f"{keyword} is not a valid registry"
@@ -971,6 +970,7 @@ def keywords_to_constraints(keywords):
         else:
             constraints.append(constraint_class(value))
     return constraints
+    constraints = []
 
 
 def _make_constraint_map():
