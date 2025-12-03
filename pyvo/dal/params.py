@@ -116,9 +116,7 @@ class Number(Converter):
 @xtype('timestamp')
 class Timestamp(Converter):
     def __init__(self, param):
-        if param.datatype != 'char':
-            raise DALServiceError('Datatype is not char')
-
+        """TODO: Implement this function"""
         super().__init__(param)
 
     def serialize(self, value):
