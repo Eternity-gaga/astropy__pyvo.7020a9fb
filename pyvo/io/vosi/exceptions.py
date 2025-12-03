@@ -61,7 +61,7 @@ class W03(VOSIWarning, XMLWarning):
     """
     The attribute must be an positive integer.
     """
-    message_template = "Size must be positive"
+    message_template = 'Size must be positive'
 
 
 class W04(VOSIWarning, XMLWarning):
