@@ -764,8 +764,6 @@ class AsyncTAPJob:
         value : datetime
             datetime after which the job results are deleted automatically
         """
-        if isinstance(value, str):
-            value = _from_ivoa_format(value)
 
         try:
             response = self._session.post(
