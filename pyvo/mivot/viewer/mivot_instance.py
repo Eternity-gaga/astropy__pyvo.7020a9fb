@@ -41,12 +41,6 @@ class MivotInstance:
         """
         self._create_class(**instance_dict)
 
-    def __repr__(self):
-        """
-        return  a human readable (json) representation of object
-        """
-        return DictUtils._get_pretty_json(self.dict)
-
     @property
     def hk_dict(self):
         """
