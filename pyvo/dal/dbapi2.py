@@ -92,6 +92,7 @@ class TypeObject:
 
     @property
     def id(self):
+        """TODO: Implement this function"""
         return self._values[0]
 
     def __eq__(self, other):
