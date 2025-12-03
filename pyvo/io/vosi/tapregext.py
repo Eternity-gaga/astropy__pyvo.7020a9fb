@@ -468,13 +468,6 @@ class TableAccess(TAPCapRestriction):
         for uploadmethod in self.uploadmethods:
             uploadmethod.describe()
 
-        if self.retentionperiod:
-            print("Time a job is kept (in seconds)")
-            print(indent("Default {}".format(self.retentionperiod.default), INDENT))
-            if self.retentionperiod.hard:
-                print(indent("Maximum {}".format(self.retentionperiod.hard), INDENT))
-            print()
-
         if self.executionduration:
             print("Maximal run time of a job")
             print(indent("Default {}".format(self.executionduration.default), INDENT))
