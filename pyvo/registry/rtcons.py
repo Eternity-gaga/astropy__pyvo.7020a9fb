@@ -963,8 +963,6 @@ def keywords_to_constraints(keywords):
             raise TypeError(f"{keyword} is not a valid registry"
                             " constraint keyword.  Use one of {}.".format(
                                 ", ".join(sorted(_KEYWORD_TO_CONSTRAINT))))
-
-        constraint_class = _KEYWORD_TO_CONSTRAINT[keyword]
         if (isinstance(value, (tuple, list))
                 and not constraint_class.takes_sequence):
             constraints.append(constraint_class(*value))
