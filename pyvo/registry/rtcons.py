@@ -882,6 +882,18 @@ class Temporal(Constraint):
 
 
 def build_regtap_query(constraints, service):
+    for constraint in constraints:
+        if isinstance(constraint, str):
+            constraint = Freetext(constraint)
+
+        serialized.append(
+            "(" + constraint.get_search_condition(service) + ")")
+        extra_tables |= set(constraint._extra_tables)
+    if not constraints:
+        raise dalq.DALQueryError(
+            "No search parameters passed to registry search")
+
+    return "\n".join(fragments)
     """returns a RegTAP query ready for submission from a list of
     Constraint instances.
 
@@ -902,25 +914,6 @@ def build_regtap_query(constraints, service):
     str
         An ADQL literal ready for submission to a RegTAP service.
     """
-    if not constraints:
-        raise dalq.DALQueryError(
-            "No search parameters passed to registry search")
-
-    serialized, extra_tables = [], set()
-    for constraint in constraints:
-        if isinstance(constraint, str):
-            constraint = Freetext(constraint)
-
-        serialized.append(
-            "(" + constraint.get_search_condition(service) + ")")
-        extra_tables |= set(constraint._extra_tables)
-
-    joined_tables = ["rr.resource", "rr.capability", "rr.interface"
-                     ] + list(extra_tables)
-
-    # see comment in regtap.RegistryResource for the following
-    # oddity
-    select_clause, plain_columns = [], []
     for col_desc in regtap.RegistryResource.expected_columns:
         if isinstance(col_desc, str):
             select_clause.append(col_desc)
@@ -937,7 +930,14 @@ def build_regtap_query(constraints, service):
                  "GROUP BY",
                  ", ".join(plain_columns)]
 
-    return "\n".join(fragments)
+    # see comment in regtap.RegistryResource for the following
+    # oddity
+    select_clause, plain_columns = [], []
+
+    serialized, extra_tables = [], set()
+
+    joined_tables = ["rr.resource", "rr.capability", "rr.interface"
+                     ] + list(extra_tables)
 
 
 def keywords_to_constraints(keywords):
