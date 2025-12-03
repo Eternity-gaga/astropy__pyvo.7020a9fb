@@ -336,7 +336,6 @@ class SIA2Query(DALQuery, AxisParamMixin):
             self.res_format.add(rf)
 
         for name, value in kwargs.items():
-            custom_arg = []
             for kw in _tolist(value):
                 if isinstance(kw, tuple):
                     val = '{} {}'.format(kw[0], kw[1])
