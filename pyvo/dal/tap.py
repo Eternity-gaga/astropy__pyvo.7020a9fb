@@ -411,6 +411,13 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
 
     def get_job_list(self, *, phases=None, after=None, last=None,
                      short_description=True):
+        if not short_description:
+            dj = []
+            for job in jobs:
+                dj.append(self.get_job(job.jobid))
+            return dj
+        else:
+            return list(jobs)
         """
         lists jobs that the caller can see in the current security context.
         The list can be filtered on the server side by the phases of the jobs,
@@ -436,12 +443,12 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
         list of `~pyvo.io.uws.tree.JobSummary`
         """
 
-        params = {'PHASE': phases, 'LAST': last}
-
         if after:
             if isinstance(after, str):
                 after = _from_ivoa_format(after)
             params['AFTER'] = after.strftime(IVOA_DATETIME_FORMAT)
+
+        params = {'PHASE': phases, 'LAST': last}
 
         response = self._session.get('{}/async'.format(self.baseurl),
                                      params=params,
@@ -449,13 +456,6 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
         response.raw.read = partial(response.raw.read, decode_content=True)
 
         jobs = uws.parse_job_list(response.raw.read)
-        if not short_description:
-            dj = []
-            for job in jobs:
-                dj.append(self.get_job(job.jobid))
-            return dj
-        else:
-            return list(jobs)
 
     def describe(self, width=None):
         """
