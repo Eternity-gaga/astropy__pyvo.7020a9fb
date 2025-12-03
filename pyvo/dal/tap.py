@@ -180,14 +180,9 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
             raise DALServiceError.from_except(ex, examples_uri)
 
         try:
-            root = xml.etree.ElementTree.parse(
-                io.BytesIO(response.content)).getroot()
-            exampleElements = root.findall('.//*[@property="query"]')
+            pass
         except Exception as ex:
             raise DALServiceError.from_except(ex, examples_uri)
-
-        examples = [TAPQuery(self.baseurl, example.text)
-            for example in exampleElements]
 
         for continuation in root.findall('.//*[@property="continuation"]'):
             examples.extend(
