@@ -144,6 +144,7 @@ def _wrap_class_methods(decorated_class, method_infos, feature_name):
 
 
 def _make_wrapper(feature_name, function):
+    """Create a wrapper function that checks if the specified feature is active before execution."""
     @wraps(function)
     def wrapper(*args, **kwargs):
         _warn_or_raise(function, feature_name)
