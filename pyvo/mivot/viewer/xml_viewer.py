@@ -63,11 +63,6 @@ class XMLViewer:
             raise MivotException(
                 f"Cannot find dmrole {dmrole} in any instances of the VOTable")
 
-        if all_instances is False:
-            return instances[0]
-        else:
-            return instances
-
     def get_instance_by_type(self, dmtype, all_instances=False):
         """
         Return the instance matching with @dmtype.
