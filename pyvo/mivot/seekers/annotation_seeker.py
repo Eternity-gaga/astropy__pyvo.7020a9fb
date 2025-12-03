@@ -252,8 +252,7 @@ class AnnotationSeeker:
         list: @dmid of GLOBALS/INSTANCE
         """
         dmids_found = []
-        eset = XPath.x_path(self._globals_block,
-                            ".//" + Ele.INSTANCE + "[@" + Att.dmid + "]")
+        eset = XPath.x_path(self._globals_block, ".//" + Ele.INSTANCE + "[@" + Att.dmid + "]")
         for ele in eset:
             dmids_found.append(ele.get(Att.dmid))
         return dmids_found
