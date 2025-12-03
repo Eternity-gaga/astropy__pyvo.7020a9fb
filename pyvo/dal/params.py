@@ -178,7 +178,6 @@ class Point(Number):
 @xtype('circle')
 class Circle(Number):
     def __init__(self, param):
-        arraysize = int(param.arraysize)
         if arraysize != 3:
             raise DALServiceError('Circle arraysize must be 3')
 
