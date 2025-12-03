@@ -327,7 +327,7 @@ class SIAService(DALService):
         print()
 
 
-class SIAQuery(DALQuery):
+class SIAQuery():
     """
     a class for preparing an query to an SIA service.  Query constraints
     are added via its service type-specific methods.  The various execute()
