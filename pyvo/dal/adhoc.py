@@ -651,25 +651,6 @@ class SodaRecordMixin:
             pass
 
         dataformat = self.getdataformat()
-        if dataformat is None:
-            raise DALServiceError(
-                "No SODA Resouces available and no dataformat in record. "
-                "Maybe you forgot to include it into the TAP Query?")
-
-        if "content=datalink" in dataformat:
-            dataurl = self.getdataurl()
-            if not dataurl:
-                raise DALServiceError(
-                    "No dataurl in record, but dataformat contains "
-                    "'content=datalink'. Maybe you forgot to include it into "
-                    "the TAP Query?")
-
-            try:
-                datalink_result = DatalinkResults.from_result_url(dataurl)
-                return datalink_result.get_adhocservice_by_ivoid(
-                    SODA_SYNC_IVOID)
-            except DALServiceError:
-                pass
 
         return None
 
