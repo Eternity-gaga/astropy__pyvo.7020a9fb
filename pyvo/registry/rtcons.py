@@ -263,24 +263,27 @@ class Freetext(Constraint):
         return super().get_search_condition(service)
 
     def _get_or_condition(self, service):
-        base_queries = [
-            " 1=ivo_hasword(res_description, {{{parname}}})",
-            " 1=ivo_hasword(res_title, {{{parname}}})",
-            " rr.res_subject.res_subject ILIKE {{{parpatname}}}"]
-        self._fillers, conditions = {}, []
-
+        """Create a SQL condition with ORs to search for words across multiple fields.
+    
+        This is used when the service doesn't support UNION operations.
+        """
+        conditions = []
+        self._fillers = {}
+    
         for index, word in enumerate(self.words):
             parname = "fulltext{}".format(index)
             parpatname = "fulltextpar{}".format(index)
             self._fillers[parname] = word
             self._fillers[parpatname] = '%' + word + '%'
-            args = locals()
-            conditions.append(" OR ".join(
-                q.format(**args) for q in base_queries))
-
-        self._condition = " AND ".join(f"({part})"
-            for part in conditions)
-
+        
+            word_conditions = [
+                "1=ivo_hasword(res_description, {{{}}})".format(parname),
+                "1=ivo_hasword(res_title, {{{}}})".format(parname),
+                "rr.res_subject.res_subject ILIKE {{{}}}".format(parpatname)
+            ]
+            conditions.append("(" + " OR ".join(word_conditions) + ")")
+    
+        self._condition = " AND ".join(conditions)
         return super().get_search_condition(service)
 
 
