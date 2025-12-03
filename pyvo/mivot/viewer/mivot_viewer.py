@@ -350,12 +350,12 @@ class MivotViewer:
                          "the mapping will be applied to the first table."
                          )
         elif tableref not in self._mapped_tables:
+            self._connected_tableref = tableref
+        else:
             raise MappingException(f"The table {self._connected_tableref} doesn't match with any "
                                    f"mapped_table ({self._mapped_tables}) encountered in "
                                    + Ele.TEMPLATES
                                    )
-        else:
-            self._connected_tableref = tableref
 
         self._connected_table = self._resource_seeker.get_table(tableref)
         if self.connected_table is None:
@@ -419,10 +419,9 @@ class MivotViewer:
         """
         Set the mapped tables with a list of the TEMPLATES tablerefs.
         """
-        if not self.resource_seeker:
-            self._mapped_table = []
-        else:
-            self._mapped_tables = self._annotation_seeker.get_templates()
+        if self._annotation_seeker is None:
+            return
+        self._mapped_tables = self._annotation_seeker.get_templates_tablerefs()
 
     def _set_resource(self):
         """
