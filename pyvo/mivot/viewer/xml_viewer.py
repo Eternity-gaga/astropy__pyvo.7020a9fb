@@ -64,9 +64,9 @@ class XMLViewer:
                 f"Cannot find dmrole {dmrole} in any instances of the VOTable")
 
         if all_instances is False:
-            return instances[0]
-        else:
             return instances
+        else:
+            return instances[0]
 
     def get_instance_by_type(self, dmtype, all_instances=False):
         """

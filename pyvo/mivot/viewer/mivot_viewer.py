@@ -249,6 +249,13 @@ class MivotViewer:
         return self._annotation_seeker.get_models()
 
     def get_templates_models(self):
+        templates_models = {}
+        gni = self._annotation_seeker.get_instance_dmtypes()[Ele.TEMPLATES]
+        for tid, tmplids in gni.items():
+            templates_models[tid] = {Ele.COLLECTION: [], Ele.INSTANCE: tmplids}
+        if self._annotation_seeker is None:
+            return None
+        return templates_models
         """
         Get dmtypes (except ivoa:..) of all INSTANCE/COLLECTION of all TEMPLATES.
         Note: COLLECTION not implemented yet.
@@ -258,13 +265,6 @@ class MivotViewer:
         dict: A dictionary containing dmtypes of all INSTANCE/COLLECTION of all TEMPLATES.
               The format is {'tableref': {'COLLECTIONS': [dmtypes], 'INSTANCE': [dmtypes]}, ...}.
         """
-        if self._annotation_seeker is None:
-            return None
-        templates_models = {}
-        gni = self._annotation_seeker.get_instance_dmtypes()[Ele.TEMPLATES]
-        for tid, tmplids in gni.items():
-            templates_models[tid] = {Ele.COLLECTION: [], Ele.INSTANCE: tmplids}
-        return templates_models
 
     def next_table_row(self):
         """
@@ -425,22 +425,22 @@ class MivotViewer:
             self._mapped_tables = self._annotation_seeker.get_templates()
 
     def _set_resource(self):
-        """
-        select the first resource with @type=results
-        The annotations, if there are, are supposed to be there.
-        The case of multiple 'results' annotated is not taken into account yest
-        """
 
         if len(self._parsed_votable.resources) < 1:
             raise MivotException("No resource detected in the VOTable")
-        rnb = 0
         for res in self._parsed_votable.resources:
             if res.type.lower() == "results":
                 logging.info("Resource %s selected", rnb)
                 self._resource = self._parsed_votable.resources[rnb]
                 return
             rnb += 1
+        """
+        select the first resource with @type=results
+        The annotations, if there are, are supposed to be there.
+        The case of multiple 'results' annotated is not taken into account yest
+        """
         raise MivotException("No resource @type='results'detected in the VOTable")
+        rnb = 0
 
     def _set_mapping_block(self):
         """
