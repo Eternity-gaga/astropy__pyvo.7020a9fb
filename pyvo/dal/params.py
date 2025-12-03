@@ -433,29 +433,6 @@ class TimeQueryParam(AbstractDalQueryParam):
     Representation of a timestamp parameter.
     """
 
-    def get_dal_format(self, val):
-        if isinstance(val, tuple):
-            if len(val) == 1:
-                max_time = min_time = val[0]
-            elif len(val) == 2:
-                min_time = val[0]
-                max_time = val[1]
-            else:
-                raise ValueError('Too few/many members in time attribute: {}'.
-                                 format(val))
-        else:
-            max_time = min_time = val
-
-        if not isinstance(min_time, Time):
-            min_time = Time(min_time)
-        if not isinstance(max_time, Time):
-            max_time = Time(max_time)
-        if min_time > max_time:
-            raise ValueError('Invalid time interval: min({}) > max({})'.format(
-                min_time, max_time
-            ))
-        return '{} {}'.format(min_time.mjd, max_time.mjd)
-
 
 class EnumQueryParam(AbstractDalQueryParam):
     """
