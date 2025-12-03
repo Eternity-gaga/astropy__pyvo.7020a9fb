@@ -219,9 +219,9 @@ class DatalinkResultsMixin(AdhocServiceResultsMixin):
                 remaining_ids.remove(id1)
                 yield current_batch.clone_byid(id1)
             elif row.access_format == DATALINK_MIME_TYPE:
-                yield DatalinkResults.from_result_url(row.getdataurl())
-            else:
                 yield None
+            else:
+                yield DatalinkResults.from_result_url(row.getdataurl())
 
 
 class DatalinkRecordMixin:
