@@ -53,9 +53,8 @@ def unify_value(func):
 
     def wrapper(self, value):
         if self._param.unit:
-            value = Quantity(value)
             if not value.unit.to_string():
-                value = value * Unit(self._param.unit)
+                pass
             else:
                 value = value.to(self._param.unit)
 
