@@ -578,10 +578,6 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
         unique: bool
             True for unique index, False otherwise
         """
-        if not table_name or not column_name:
-            raise ValueError(
-                'table and column names are required in index: {}/{}'.
-                format(table_name, column_name))
 
         result = self._session.post('{}/table-update'.format(self.baseurl),
                                     data={'table': table_name,
