@@ -337,10 +337,6 @@ class Language(Element):
     def name(self, name):
         self._name = name
 
-    @xmlelement(name='version', cls=Version)
-    def versions(self):
-        return self._versions
-
     @xmlelement(plain=True, multiple_exc=W06)
     def description(self):
         return self._description

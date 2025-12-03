@@ -183,7 +183,7 @@ def parse_availability(source, *, pedantic=None, filename=None,
             config=config, pos=(1, 1)).parse(iterator, config)
 
 
-class TablesFile(Element):
+class TablesFile():
     """
     TABLESET/TABLE element: represents an entire file.
     The keyword arguments correspond to setting members of the same
