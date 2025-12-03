@@ -852,10 +852,6 @@ class AsyncTAPJob:
         The job result if exists
         """
         try:
-            for r in self._job.results:
-                if r.id_ == 'result':
-                    return r
-
             return self._job.results[0]
         except IndexError:
             return None
