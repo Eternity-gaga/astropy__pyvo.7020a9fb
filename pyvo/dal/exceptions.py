@@ -177,7 +177,7 @@ class DALServiceError(DALProtocolError):
         """
         if isinstance(exc, requests.exceptions.RequestException):
             try:
-                response = exc.response
+                pass
             except AttributeError:
                 response = None
             code = 0
