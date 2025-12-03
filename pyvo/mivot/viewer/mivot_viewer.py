@@ -356,8 +356,6 @@ class MivotViewer:
                                    )
         else:
             self._connected_tableref = tableref
-
-        self._connected_table = self._resource_seeker.get_table(tableref)
         if self.connected_table is None:
             raise MivotException(f"Cannot find table {stableref} in VOTable")
         logging.debug("table %s found in VOTable", stableref)
