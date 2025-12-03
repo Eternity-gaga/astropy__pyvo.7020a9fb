@@ -212,5 +212,19 @@ class VOSITables:
             yield (name, self._get_table(name))
 
     def describe(self):
-        for table in self:
-            table.describe()
+        """Return a human-readable description of the tables.
+    
+        Returns
+        -------
+        str
+            A string describing the tables, including count and names.
+        """
+        desc = [f"VOSI Tables (count: {len(self)})"]
+        for name in self.keys():
+            table = self._get_table(name)
+            desc.append(f"\n- {name}")
+            if table.description:
+                desc.append(f": {table.description}")
+            if table.columns:
+                desc.append(f" ({len(table.columns)} columns)")
+        return ''.join(desc)
