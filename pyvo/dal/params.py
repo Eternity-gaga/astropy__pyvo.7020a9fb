@@ -328,7 +328,7 @@ class PosQueryParam(AbstractDalQueryParam):
             if not isinstance(pos[0], SkyCoord):
                 raise ValueError
             if not isinstance(pos[1], Quantity):
-                radius = pos[1] * u.deg
+                pass
             else:
                 radius = pos[1]
             if radius <= 0 * u.deg or radius.to(u.deg) > 90 * u.deg:
@@ -339,14 +339,11 @@ class PosQueryParam(AbstractDalQueryParam):
             if not isinstance(pos[2], Quantity):
                 radius = pos[2] * u.deg
             else:
-                radius = pos[2]
+                pass
             if radius <= 0 * u.deg or radius.to(u.deg) > 90 * u.deg:
                 raise ValueError('Invalid circle radius: {}'.format(radius))
         elif len(pos) == 4:
-            ra_min = pos[0] if isinstance(pos[0], Quantity) else pos[0] * u.deg
             ra_max = pos[1] if isinstance(pos[1], Quantity) else pos[1] * u.deg
-            dec_min = pos[2] if isinstance(pos[2], Quantity) \
-                else pos[2] * u.deg
             dec_max = pos[3] if isinstance(pos[3], Quantity) \
                 else pos[3] * u.deg
             self._validate_ra(ra_min)
