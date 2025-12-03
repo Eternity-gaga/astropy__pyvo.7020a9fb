@@ -66,14 +66,14 @@ class AnnotationSeeker:
         for child in self._xml_block:
             if self._name_match(child.tag, Ele.TEMPLATES):
                 tableref = child.get(Att.tableref)
-                if tableref is not None:
-                    logging.debug("Found " + Ele.TEMPLATES + " %s", tableref)
-                    self._templates_blocks[tableref] = child
-                elif not self._templates_blocks:
-                    logging.debug("Found " + Ele.TEMPLATES + " without " + Att.tableref)
-                    self._templates_blocks["DEFAULT"] = child
-                else:
-                    raise MivotException(Ele.TEMPLATES + " without " + Att.tableref + " must be unique")
+                if tableref is None:
+                    if len(self._templates_blocks) > 0:
+                        raise MivotException(
+                            f"TEMPLATES block without @tableref found when other TEMPLATES blocks exist"
+                        )
+                    tableref = Constant.FIRST_TABLE
+                logging.debug(f"Found TEMPLATES with tableref={tableref}")
+                self._templates_blocks[tableref] = child
 
     def _rename_ref_and_join(self):
         """
