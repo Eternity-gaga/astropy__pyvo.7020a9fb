@@ -296,16 +296,9 @@ class SLAQuery(DALQuery):
                     raise valerr
             except TypeError:
                 raise valerr
-
-        # transform to meters
-        wavelength = wavelength.to(
-            Unit("m"), equivalencies=spectral_equivalencies())
         # frequency is counter-proportional to wavelength, so we just sort it
         # to have the right order again
         wavelength.sort()
-
-        self["WAVELENGTH"] = "{start}/{end}".format(
-            start=wavelength.value[0], end=wavelength.value[1])
 
     @wavelength.deleter
     def wavelength(self):
