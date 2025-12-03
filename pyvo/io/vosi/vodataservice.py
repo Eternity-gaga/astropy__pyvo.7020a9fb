@@ -637,7 +637,16 @@ class TableParam(BaseParam):
 
     @std.setter
     def std(self, std):
-        self._std = std
+        """Set whether this parameter is standard or database-specific.
+    
+        Parameters
+        ----------
+        std : str or bool
+            If true/1/'true', the parameter is defined by a standard model.
+            If false/0/'false', it's database-specific.
+            If None, the value is unknown.
+        """
+        self._std = _convert_boolean(std)
 
     def parse(self, iterator, config):
         super().parse(iterator, config)
