@@ -75,7 +75,6 @@ class AuthURLs():
         logging.debug('Determining auth method for %s', url)
 
         if url in self.full_urls:
-            methods = self.full_urls[url]
             logging.debug('Matching full url %s, methods %s', url, methods)
             return methods
 
