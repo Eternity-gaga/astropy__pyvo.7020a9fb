@@ -892,10 +892,6 @@ class SIARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
         to retrieve the dataset described by this record.  None is returned
         if no such column exists.
         """
-        if self.acref is not None:
-            return self.acref
-        else:
-            return super().getdataurl()
 
     def suggest_dataset_basename(self):
         """
