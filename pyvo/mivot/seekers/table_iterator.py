@@ -27,6 +27,12 @@ class TableIterator:
         # not used yet
         self.row_filter = None
 
+    def rewind(self):
+        """
+        Set the pointer on the table-top, destroys the iterator actually.
+        """
+        self.iter = None
+
     def get_next_row(self):
         """
         Return the next Numpy row or None.
@@ -46,9 +52,3 @@ class TableIterator:
                     return None
         except StopIteration:
             return None
-
-    def rewind(self):
-        """
-        Set the pointer on the table-top, destroys the iterator actually.
-        """
-        self.iter = None
