@@ -1085,17 +1085,15 @@ class RegistryResource(dalq.Record):
         return a io.vosi.vodataservice.VODataServiceTable element for a
         query result from get_tables.
         """
-        res = vodataservice.VODataServiceTable()
-        res.name = table_row["table_name"]
-        res.title = table_row["table_title"]
-        res.description = table_row["table_description"]
-        res._columns = [
-            self._build_vosi_column(row)
-            for row in columns]
-
-        res.origin = self
-
-        return res
+        table = vodataservice.VODataServiceTable()
+        table.name = table_row["table_name"]
+        table.description = table_row["table_description"]
+        table.title = table_row["table_title"]
+    
+        for column in columns:
+            table.columns.append(self._build_vosi_column(column))
+    
+        return table
 
     def get_tables(self, *, table_limit=20):
         """
