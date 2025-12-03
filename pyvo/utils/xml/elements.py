@@ -307,9 +307,34 @@ class Element:
         self._tag_mapping = {}
 
     def _add_unknown_tag(self, iterator, tag, data, config, pos):
-        if tag != 'xml':
-            warn_or_raise(
-                UnknownElementWarning, UnknownElementWarning, tag, config, pos)
+        """Handle unknown XML tags by warning or raising an error and skipping the content.
+    
+        Parameters
+        ----------
+        iterator : xml iterator
+            An iterator over XML elements
+        tag : str
+            The unknown tag name
+        data : dict
+            The attributes of the tag
+        config : dict
+            The configuration dictionary
+        pos : tuple
+            The line and column position of the tag
+        """
+        warn_or_raise(
+            UnknownElementWarning, args=tag,
+            config=config, pos=pos)
+    
+        # Skip the content of the unknown tag
+        depth = 1
+        for start, end_tag, _, _ in iterator:
+            if start:
+                depth += 1
+            else:
+                depth -= 1
+                if depth == 0:
+                    break
 
     def _end_tag(self, tag, data, pos):
         pass
