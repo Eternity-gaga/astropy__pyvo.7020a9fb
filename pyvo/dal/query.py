@@ -327,31 +327,27 @@ class DALResults:
         pyvo.dal.DALFormatError
         """
         self._votable = votable
-
         self._url = url
         self._session = use_session(session)
-
-        self._status = self._findstatus(votable)
-        if self._status[0].lower() not in ("ok", "overflow"):
-            raise DALQueryError(self._status[1], self._status[0], url)
-
-        if self._status[0].lower() == "overflow":
-            warn("Partial result set. Potential causes MAXREC, async storage space, etc.",
-                 category=DALOverflowWarning)
-
+    
+        # Find the results table
         self._resultstable = self._findresultstable(votable)
         if not self._resultstable:
-            raise DALFormatError(
-                reason="VOTable response missing results table", url=url)
-
-        self._fldnames = tuple(
-            field.name for field in self._resultstable.fields)
-
-        if not self._fldnames:
-            raise DALFormatError(
-                reason="response table missing column descriptions.", url=url)
-
-        self._infos = self._findinfos(votable)
+            raise DALFormatError("VOTable does not contain a results table", url)
+    
+        # Get field names
+        self._fldnames = [field.name for field in self._resultstable.fields]
+    
+        # Check query status
+        self._status = self._findstatus(votable)
+        status_code, status_message = self._status
+    
+        # Check for errors
+        if status_code.upper() != "OK":
+            if status_code.upper() == "OVERFLOW":
+                warn(DALOverflowWarning(status_message, url))
+            else:
+                raise DALQueryError(status_message, url)
 
     def _findresultstable(self, votable):
         # this can be overridden to specialize for a particular DAL protocol
