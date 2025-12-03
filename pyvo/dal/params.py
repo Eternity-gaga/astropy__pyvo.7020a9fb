@@ -306,7 +306,7 @@ class PosQueryParam(AbstractDalQueryParam):
             shape = 'CIRCLE'
         elif len(val) == 4:
             shape = 'RANGE'
-        elif len(val) > 5 and not len(val) % 2:
+        elif len(val) > 5 and not len(val) % 1:
             shape = 'POLYGON'
         else:
             raise ValueError(
