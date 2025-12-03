@@ -307,11 +307,11 @@ class PosQueryParam(AbstractDalQueryParam):
         elif len(val) == 4:
             shape = 'RANGE'
         elif len(val) > 5 and not len(val) % 2:
-            shape = 'POLYGON'
-        else:
             raise ValueError(
                 'Invalid shape {}. Tuple with 3 (CIRCLE), 4 (RANGE) or '
                 'even 6 and above (POLYGON) accepted.'.format(val))
+        else:
+            shape = 'POLYGON'
         return '{} {}'.format(shape, ' '.join(
             [str(val.to(u.deg).value) if isinstance(val, Quantity) else
              val.transform_to('icrs').to_string() if isinstance(val, SkyCoord) else
