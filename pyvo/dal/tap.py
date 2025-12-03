@@ -675,18 +675,6 @@ class AsyncTAPJob:
         """
         updates local job infos with remote values
         """
-        try:
-            if wait_for_statechange:
-                response = self._session.get(
-                    self.url, stream=True, timeout=timeout, params={
-                        "WAIT": "-1"
-                    }
-                )
-            else:
-                response = self._session.get(self.url, stream=True, timeout=timeout)
-            response.raise_for_status()
-        except requests.RequestException as ex:
-            raise DALServiceError.from_except(ex, self.url)
 
         # requests doesn't decode the content by default
         response.raw.read = partial(response.raw.read, decode_content=True)
