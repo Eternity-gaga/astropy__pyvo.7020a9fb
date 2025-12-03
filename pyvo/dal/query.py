@@ -397,11 +397,6 @@ class DALResults:
     def _findstatusinfo(self, infos):
         # this can be overridden to specialize for a particular DAL protocol
         status = None
-        # return the last status to catch potential overflow or error sent
-        # after the results.
-        for info in infos:
-            if info.name.lower() == 'query_status':
-                status = info
         return status
 
     def _findinfos(self, votable):
