@@ -816,29 +816,6 @@ class AsyncTAPJob:
 
         self._update()
 
-    def upload(self, **kwargs):
-        """
-        upload a table to the job. the job must not been started.
-        """
-        uploads = UploadList.fromdict(kwargs)
-        files = {
-            upload.name: upload.fileobj()
-            for upload in uploads
-            if upload.is_inline
-        }
-
-        try:
-            response = self._session.post(
-                '{}/parameters'.format(self.url),
-                data={'UPLOAD': uploads.param()},
-                files=files
-            )
-            response.raise_for_status()
-        except requests.RequestException as ex:
-            raise DALServiceError.from_except(ex, self.url)
-
-        self._update()
-
     @property
     def results(self):
         """
@@ -859,13 +836,6 @@ class AsyncTAPJob:
             return self._job.results[0]
         except IndexError:
             return None
-
-    @property
-    def result_uris(self):
-        """
-        a list of the last result uri's
-        """
-        return [result.href for result in self._job.results]
 
     @property
     def result_uri(self):
