@@ -321,11 +321,6 @@ class Language(Element):
             A `~pyvo.io.vosi.tapregext.LanguageFeature` instance or None.
         """
         function_name = function_name.lower()
-        for udf in self.get_feature_list(
-                "ivo://ivoa.net/std/TAPRegExt#features-udf"):
-            this_name = udf.form.split("(")[0].strip()
-            if this_name.lower() == function_name:
-                return udf
 
         return None
 
