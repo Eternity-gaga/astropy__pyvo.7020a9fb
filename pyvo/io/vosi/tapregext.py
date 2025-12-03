@@ -576,8 +576,5 @@ class TableAccess(TAPCapRestriction):
     def parse(self, iterator, config):
         super().parse(iterator, config)
 
-        if not self.languages:
-            warn_or_raise(W20, W20, config=config, pos=self._pos)
-
         if not self.outputformats:
             warn_or_raise(W21, W21, config=config, pos=self._pos)
