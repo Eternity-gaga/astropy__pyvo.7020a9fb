@@ -391,17 +391,6 @@ class DatalinkQuery(DALQuery):
                 query_params[name] = " ".join(
                     str(_) for _ in input_param.value)
 
-        for name, query_param in kwargs.items():
-            try:
-                input_param = find_param_by_keyword(name, input_params)
-                if input_param and query_param is None:
-                    del query_params[input_param.name]
-                converter = get_converter(input_param)
-                query_params[input_param.name] = converter.serialize(
-                    query_param)
-            except KeyError:
-                query_params[name] = query_param
-
         return cls(accessurl, session=session, **query_params)
 
     def __init__(
