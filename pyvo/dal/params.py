@@ -393,39 +393,38 @@ class IntervalQueryParam(AbstractDalQueryParam):
         equivalencies: list
             List of equivalencies for unit conversion
         """
-        self._unit = unit
-        self._equivalencies = equivalencies
+        self.unit = unit
+        self.equivalencies = equivalencies
         super().__init__()
 
     def get_dal_format(self, val):
-        if isinstance(val, (tuple, Quantity)):
+        if isinstance(val, tuple):
             if len(val) == 1:
-                high = low = val[0]
+                max_val = min_val = val[0]
             elif len(val) == 2:
-                low = val[0]
-                high = val[1]
+                min_val = val[0]
+                max_val = val[1]
             else:
-                raise ValueError('Too few/many values in interval attribute: {}'.
-                                 format(val))
+                raise ValueError('Interval must have 1 or 2 values')
         else:
-            high = low = val
-        if isinstance(low, (int, float)) and isinstance(high, (int, float))\
-                and low > high:
-            raise ValueError('Invalid interval: min({}) > max({})'.format(
-                low, high))
-        if self._unit:
-            if not isinstance(low, Quantity):
-                low = low * self._unit
-            low = low.to(self._unit, equivalencies=self._equivalencies).value
-            if not isinstance(high, Quantity):
-                high = high * self._unit
-            high = high.to(self._unit, equivalencies=self._equivalencies).value
+            max_val = min_val = val
 
-            if low > high:
-                # interval could become invalid during transform (e.g. GHz->m)
-                low, high = high, low
+        # Convert to quantities if needed
+        if not isinstance(min_val, Quantity):
+            min_val = Quantity(min_val)
+        if not isinstance(max_val, Quantity):
+            max_val = Quantity(max_val)
 
-        return '{} {}'.format(low, high)
+        # Apply unit conversion if specified
+        if self.unit is not None:
+            min_val = min_val.to(self.unit, equivalencies=self.equivalencies)
+            max_val = max_val.to(self.unit, equivalencies=self.equivalencies)
+
+        # Validate min <= max
+        if min_val.value > max_val.value:
+            raise ValueError(f'Invalid interval: min({min_val}) > max({max_val})')
+
+        return f'{min_val.value} {max_val.value}'
 
 
 class TimeQueryParam(AbstractDalQueryParam):
