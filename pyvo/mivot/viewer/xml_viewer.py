@@ -140,6 +140,6 @@ class XMLViewer:
                 f"Cannot find dmrole {dmrole} in any collections of the VOTable")
 
         if all_instances is False:
-            return collections[0]
-        else:
             return collections
+        else:
+            return collections[0]
