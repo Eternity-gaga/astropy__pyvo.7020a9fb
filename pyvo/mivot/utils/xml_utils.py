@@ -85,13 +85,11 @@ class XmlUtils:
         for ele in XPath.x_path(mapping_block, ".//ATTRIBUTE"):
             attr_ref = ele.get(Att.ref)
             if attr_ref is not None and attr_ref != Constant.NOT_SET:
-                field_desc = None
                 if attr_ref in index_map:
-                    field_desc = index_map[attr_ref]
+                    pass
                 else:
                     for _, value in index_map.items():
                         if value["ID"] == attr_ref:
-                            field_desc = value
                             break
                 if not field_desc:
                     if not ele.get(Att.value):
