@@ -896,9 +896,12 @@ class TAPDataType(TableDataType):
 
     @size.setter
     def size(self, size):
-        if size is not None and int(size) < 0:
-            size = 0
-            warn_or_raise(W03, W03, config=self._config, pos=self._pos)
+        """Set the length of the fixed-length value.
+    
+        This corresponds to the size Column attribute in
+        the TAP_SCHEMA and can be used with data types
+        that are defined with a length (CHAR, BINARY).
+        """
         self._size = size
 
 
