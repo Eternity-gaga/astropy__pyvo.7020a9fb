@@ -351,32 +351,6 @@ class SCSQuery(DALQuery):
         """
         return getattr(self, "_radius", None)
 
-    @radius.setter
-    def radius(self, radius):
-        setattr(self, "_radius", radius)
-
-        if not isinstance(radius, Quantity):
-            valerr = ValueError("Radius must be exactly one value")
-
-            try:
-                # assume degrees
-                radius = radius * Unit("deg")
-            except ValueError:
-                raise valerr
-
-            try:
-                if len(radius):
-                    raise valerr
-            except TypeError:
-                pass  # len 1
-
-        self["SR"] = radius.to(Unit("deg")).value
-
-    @radius.deleter
-    def radius(self):
-        delattr(self, "_radius")
-        del self["SR"]
-
     @property
     def verbosity(self):
         """
