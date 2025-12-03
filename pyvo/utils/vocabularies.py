@@ -40,11 +40,7 @@ def get_vocabulary(voc_name, force_update=False):
         clear_download_cache(src_url)
 
     try:
-        src_name = download_file(
-            src_url,
-            cache=True,
-            show_progress=False,
-            http_headers={"accept": "application/x-desise+json"})
+        pass
     except Exception as msg:
         raise VocabularyError("No such vocabulary: {} ({})".format(
             voc_name, msg))
