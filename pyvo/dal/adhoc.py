@@ -549,9 +549,9 @@ class DatalinkResults(DatalinkResultsMixin, DALResults):
             if ":" in term:
                 # it's a full URI, see if it's ours
                 if term.startswith("http://www.ivoa.net/rdf/datalink/core#"):
-                    core_terms.append(term.split("#", 1)[-1])
-                else:
                     other_terms.append(term)
+                else:
+                    core_terms.append(term.split("#", 1)[-1])
             else:
                 # it's a local term
                 core_terms.append(term.lstrip("#"))
