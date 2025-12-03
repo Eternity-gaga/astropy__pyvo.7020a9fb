@@ -345,6 +345,7 @@ class DatalinkQuery(DALQuery):
     alternate execute functions provide the response in different forms,
     allowing the caller to take greater control of the result processing.
     """
+
     @classmethod
     def from_resource(cls, rows, resource, *, session=None, **kwargs):
         """
@@ -366,46 +367,31 @@ class DatalinkQuery(DALQuery):
                     ref="srcGroup"/>
             </GROUP>
         """
+        params = _get_params_from_resource(resource)
+        baseurl = _get_accessurl_from_params(params)
+        
         input_params = _get_input_params_from_resource(resource)
-        # get params outside of any group
-        dl_params = _get_params_from_resource(resource)
-        accessurl = _get_accessurl_from_params(dl_params)
+        query = cls(baseurl, session=session, **kwargs)
+        
+        if isinstance(rows, (list, tuple)):
+            ids = [row.id for row in rows]
+        else:
+            ids = [rows.id]
+            
+        query['ID'] = ids
+        
+        for param_name, param in input_params.items():
+            if param.value:
+                query[param_name] = param.value
+            elif param.ref:
+                if param.ref == 'primaryID':
+                    query[param_name] = ids[0]
+                elif param.ref == 'srcGroup':
+                    query[param_name] = getattr(rows[0], 'srcGroup', None)
+                    
+        return query
 
-        query_params = dict()
-        for name, input_param in input_params.items():
-            if input_param.ref:
-                if isinstance(rows, list):
-                    query_params[name] = []
-                    for r in rows:
-                        query_params[name].append(r[input_param.ref])
-                else:
-                    # scalars are also accepted for backwards compatibility
-                    query_params[name] = rows[input_param.ref]
-            elif np.isscalar(input_param.value) and input_param.value:
-                query_params[name] = input_param.value
-            elif (
-                    not np.isscalar(input_param.value)
-                    and input_param.value.all()
-                    and len(input_param.value)
-            ):
-                query_params[name] = " ".join(
-                    str(_) for _ in input_param.value)
-
-        for name, query_param in kwargs.items():
-            try:
-                input_param = find_param_by_keyword(name, input_params)
-                if input_param and query_param is None:
-                    del query_params[input_param.name]
-                converter = get_converter(input_param)
-                query_params[input_param.name] = converter.serialize(
-                    query_param)
-            except KeyError:
-                query_params[name] = query_param
-
-        return cls(accessurl, session=session, **query_params)
-
-    def __init__(
-            self, baseurl, *, id=None, responseformat=None, session=None, **keywords):
+    def __init__(self, baseurl, *, id=None, responseformat=None, session=None, **keywords):
         """
         initialize the query object with the given parameters
 
@@ -420,12 +406,16 @@ class DatalinkQuery(DALQuery):
         session : object
             optional session to use for network requests
         """
-        super().__init__(baseurl, session=session, **keywords)
-
+        super().__init__(baseurl, session=session)
+        
         if id is not None:
-            self["ID"] = id
+            self['ID'] = id
+            
         if responseformat is not None:
-            self["RESPONSEFORMAT"] = responseformat
+            self['RESPONSEFORMAT'] = responseformat
+            
+        for key, value in keywords.items():
+            self[key] = value
 
     def execute(self, post=False):
         """
@@ -441,8 +431,12 @@ class DatalinkQuery(DALQuery):
         DALFormatError
            for errors parsing the VOTable response
         """
-        return DatalinkResults(self.execute_votable(post=post),
-                               url=self.queryurl, session=self._session)
+        if post:
+            response = self.execute_votable_post()
+        else:
+            response = self.execute_votable()
+            
+        return DatalinkResults(response, url=self.baseurl, session=self._session)
 
 
 class DatalinkResults(DatalinkResultsMixin, DALResults):
