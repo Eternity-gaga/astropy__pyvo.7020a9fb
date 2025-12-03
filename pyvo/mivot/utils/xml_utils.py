@@ -85,13 +85,11 @@ class XmlUtils:
         for ele in XPath.x_path(mapping_block, ".//ATTRIBUTE"):
             attr_ref = ele.get(Att.ref)
             if attr_ref is not None and attr_ref != Constant.NOT_SET:
-                field_desc = None
                 if attr_ref in index_map:
-                    field_desc = index_map[attr_ref]
+                    pass
                 else:
                     for _, value in index_map.items():
                         if value["ID"] == attr_ref:
-                            field_desc = value
                             break
                 if not field_desc:
                     if not ele.get(Att.value):
@@ -118,12 +116,3 @@ class XmlUtils:
         unit_map : dict
             A dictionary mapping ref values to units.
         """
-        for ele in XPath.x_path(mapping_block, ".//ATTRIBUTE"):
-            ref = ele.get(Att.ref)
-            if ref is not None and ref != Constant.NOT_SET:
-                unit = None
-                if ref in unit_map:
-                    unit = unit_map[ref].__str__()
-                else:
-                    unit = ""
-                ele.attrib[Constant.FIELD_UNIT] = unit
