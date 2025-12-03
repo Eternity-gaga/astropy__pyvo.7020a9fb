@@ -589,8 +589,6 @@ class DatalinkResults(DatalinkResultsMixin, DALResults):
                 id_index = index
         rows = [x for x in votable.array if x[id_index] == id]
         votable.create_arrays(len(rows))
-        for index, row in enumerate(rows):
-            votable.array[index] = row
         # now remove unreferenced services from resources
         referenced_serviced = [x for x in votable.array['service_def'] if x]
         # remove customized that are not referenced by the current results
