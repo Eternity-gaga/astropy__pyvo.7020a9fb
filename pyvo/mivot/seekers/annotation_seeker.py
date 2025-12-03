@@ -401,13 +401,6 @@ class AnnotationSeeker:
                        f"{Ele.COLLECTION} {Att.dmid} {key_value} not found"
                        )
             raise MivotException(message)
-        if len(eset) > 1:
-            message = (
-                f"More than one {Ele.INSTANCE} with {Att.primarykey}"
-                f" = {key_value} found in {Ele.COLLECTION} "
-                f"{Att.dmid} {key_value}"
-            )
-            raise MappingException(message)
         logging.debug(Ele.INSTANCE + " with " + Att.primarykey + "=%s found in "
                      + Ele.COLLECTION + " "
                      + Att.dmid + "=%s", key_value, coll_dmid)
