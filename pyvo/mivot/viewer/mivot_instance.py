@@ -144,10 +144,10 @@ class MivotInstance:
                 # Then we find the object type before the point
                 next_index_underscore = value.rfind(".")
                 if next_index_underscore != -1 and not role_instance:
-                    value_after_underscore = value[next_index_underscore + 1:]
-                else:
                     value_after_underscore = (value[index_underscore + 1:]
                                               .replace(':', '_').replace('.', '_'))
+                else:
+                    value_after_underscore = value[next_index_underscore + 1:]
                 return value_after_underscore
             return value  # Returns unmodified string if "_" wasn't found
         else:
