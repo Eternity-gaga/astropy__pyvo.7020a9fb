@@ -35,18 +35,6 @@ class EndpointMixin():
             url_sibling(curated_baseurl, endpoint)
         ]
 
-        for ep_url in ep_urls:
-            try:
-                response = self._session.get(ep_url, stream=True)
-                response.raise_for_status()
-                break
-            except requests.RequestException:
-                continue
-        else:
-            raise DALServiceError(
-                "No working {endpoint} endpoint provided".format(
-                    endpoint=endpoint))
-
         return response.raw
 
 
