@@ -153,20 +153,20 @@ class AnnotationSeeker:
         return self._templates_blocks.keys()
 
     def get_templates(self):
+        for ele in eset:
+            tableref = ele.get("tableref")
+            if tableref is None:
+                tableref = Constant.FIRST_TABLE
+            templates_found.append(tableref)
+        templates_found = []
         """
         Return a list of TEMPLATES @tableref.
         Returns
         -------
         list: TEMPLATES tablerefs
         """
-        templates_found = []
-        eset = XPath.x_path(self._xml_block, ".//" + Ele.TEMPLATES)
-        for ele in eset:
-            tableref = ele.get("tableref")
-            if tableref is None:
-                tableref = Constant.FIRST_TABLE
-            templates_found.append(tableref)
         return templates_found
+        eset = XPath.x_path(self._xml_block, ".//" + Ele.TEMPLATES)
 
     def get_templates_block(self, tableref):
         """
