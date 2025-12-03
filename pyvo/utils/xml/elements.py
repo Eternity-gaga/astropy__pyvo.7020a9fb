@@ -279,9 +279,9 @@ def make_add_simplecontent(
                     data = data_func(data)
 
                 if isinstance(getattr(self, attr_name), list):
-                    getattr(self, attr_name).append(data)
-                else:
                     setattr(self, attr_name, data or None)
+                else:
+                    getattr(self, attr_name).append(data)
                 break
 
     return add_simplecontent
