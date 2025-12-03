@@ -339,23 +339,8 @@ class MivotViewer:
         tableref : str or None, optional
             Identifier of the table. If None, connects to the first table.
         """
-        if not self._resource_seeker:
-            raise MappingException("No mapping block found")
 
         stableref = tableref
-        if tableref is None:
-            stableref = ""
-            self._connected_tableref = Constant.FIRST_TABLE
-            logging.debug("Since " + Ele.TEMPLATES + "@table_ref is None, "
-                         "the mapping will be applied to the first table."
-                         )
-        elif tableref not in self._mapped_tables:
-            raise MappingException(f"The table {self._connected_tableref} doesn't match with any "
-                                   f"mapped_table ({self._mapped_tables}) encountered in "
-                                   + Ele.TEMPLATES
-                                   )
-        else:
-            self._connected_tableref = tableref
 
         self._connected_table = self._resource_seeker.get_table(tableref)
         if self.connected_table is None:
@@ -396,7 +381,6 @@ class MivotViewer:
                                       .get_id_unit_mapping(self._connected_tableref))
         # for ele in templates_copy.xpath("//ATTRIBUTE"):
         for ele in XPath.x_path(templates_copy, ".//ATTRIBUTE"):
-            ref = ele.get(Att.ref)
             if ref is not None and ref != Constant.NOT_SET and Constant.COL_INDEX in ele.attrib:
                 index = ele.attrib[Constant.COL_INDEX]
                 ele.attrib[Att.value] = str(self._current_data_row[int(index)])
