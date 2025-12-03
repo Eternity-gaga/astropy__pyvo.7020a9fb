@@ -367,10 +367,22 @@ class PosQueryParam(AbstractDalQueryParam):
                     self._validate_ra(m)
 
     def _validate_ra(self, ra):
+        """Validate Right Ascension (RA) values.
+    
+        Parameters
+        ----------
+        ra : `astropy.units.Quantity` or float
+            The Right Ascension value to validate. If float, assumed to be in degrees.
+        
+        Raises
+        ------
+        ValueError
+            If the RA value is outside the valid range (0-360 degrees).
+        """
         if not isinstance(ra, Quantity):
             ra = ra * u.deg
-        if ra.to(u.deg).value < 0 or ra.to(u.deg).value > 360.0:
-            raise ValueError('Invalid ra: {}'.format(ra))
+        if ra.to(u.deg).value < 0.0 or ra.to(u.deg).value > 360.0:
+            raise ValueError('Invalid RA: {}'.format(ra))
 
     def _validate_dec(self, dec):
         if not isinstance(dec, Quantity):
