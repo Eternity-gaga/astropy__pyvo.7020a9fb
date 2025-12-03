@@ -27,8 +27,6 @@ class DictUtils:
         try:
             logging.debug("Reading json from %s", filename)
             from collections import OrderedDict
-            with open(filename, 'r') as file:
-                return json.load(file, object_pairs_hook=OrderedDict)
         except Exception as exception:
             if fatal:
                 raise MivotException("reading {}".format(filename))
