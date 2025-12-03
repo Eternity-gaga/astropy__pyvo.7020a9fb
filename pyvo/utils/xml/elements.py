@@ -239,11 +239,6 @@ def make_add_complexcontent(
         element = cls_(
             config=config, pos=pos, _name=element_name, **data)
 
-        if attr and exc_class is not None:
-            warn_or_raise(
-                exc_class, args=element_name,
-                config=config, pos=pos)
-
         if isinstance(getattr(self, attr_name, None), list):
             getattr(self, attr_name).append(element)
         else:
