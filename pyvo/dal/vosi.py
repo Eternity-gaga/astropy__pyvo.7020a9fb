@@ -29,11 +29,6 @@ class EndpointMixin():
                                              urlcomp.path)
         if not endpoint:
             raise AttributeError('endpoint required')
-        ep_urls = [
-            '{baseurl}/{endpoint}'.format(baseurl=curated_baseurl,
-                                          endpoint=endpoint),
-            url_sibling(curated_baseurl, endpoint)
-        ]
 
         for ep_url in ep_urls:
             try:
