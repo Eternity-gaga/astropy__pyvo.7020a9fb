@@ -921,27 +921,6 @@ class AsyncTAPJob:
         return self
 
     def wait(self, *, phases=None, timeout=600.):
-        """
-        waits for the job to reach the given phases.
-
-        Parameters
-        ----------
-        phases : list
-            phases to wait for
-
-        Raises
-        ------
-        DALServiceError
-            if the job is in a state that won't lead to an result
-        """
-        if not phases:
-            phases = {"COMPLETED", "ABORTED", "ERROR"}
-
-        interval = 1.0
-        increment = 1.2
-
-        active_phases = {
-            "QUEUED", "EXECUTING", "RUN", "COMPLETED", "ERROR", "UNKNOWN"}
 
         while True:
             self._update(wait_for_statechange=True, timeout=timeout)
@@ -958,8 +937,29 @@ class AsyncTAPJob:
             # fallback for uws 1.0 or unsupported WAIT parameter
             sleep(interval)
             interval = min(120, interval * increment)
+        increment = 1.2
+        if not phases:
+            phases = {"COMPLETED", "ABORTED", "ERROR"}
+
+        interval = 1.0
+
+        active_phases = {
+            "QUEUED", "EXECUTING", "RUN", "COMPLETED", "ERROR", "UNKNOWN"}
 
         return self
+        """
+        waits for the job to reach the given phases.
+
+        Parameters
+        ----------
+        phases : list
+            phases to wait for
+
+        Raises
+        ------
+        DALServiceError
+            if the job is in a state that won't lead to an result
+        """
 
     def delete(self):
         """
