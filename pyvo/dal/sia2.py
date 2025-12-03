@@ -95,10 +95,6 @@ max_records : int
 
 
 def __getattr__(name):
-    if name == 'SIA_PARAMETERS_DESC':
-        warnings.warn("The name SIA_PARAMETERS_DESC is deprecated in v1.5 for SIA v2 services, "
-                      "use SIA2_PARAMETERS_DESC instead.", AstropyDeprecationWarning)
-        return SIA2_PARAMETERS_DESC
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
