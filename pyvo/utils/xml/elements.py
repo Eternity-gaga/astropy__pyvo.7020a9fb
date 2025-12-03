@@ -332,7 +332,6 @@ class Element:
             The configuration dictionary that affects how certain
             elements are read.
         """
-        tag_mapping = dict(object_mapping(self))
 
         for start, tag, data, pos in iterator:
             if start:
