@@ -25,15 +25,21 @@ class DictUtils:
         - DataFormatException: If the file has an incorrect format.
         """
         try:
-            logging.debug("Reading json from %s", filename)
-            from collections import OrderedDict
             with open(filename, 'r') as file:
-                return json.load(file, object_pairs_hook=OrderedDict)
-        except Exception as exception:
+                try:
+                    return json.load(file)
+                except json.JSONDecodeError as e:
+                    error_msg = f"Invalid JSON format in file {filename}: {str(e)}"
+                    logging.error(error_msg)
+                    if fatal:
+                        raise SystemExit(error_msg)
+                    raise MivotException(error_msg)
+        except IOError as e:
+            error_msg = f"Error reading file {filename}: {str(e)}"
+            logging.error(error_msg)
             if fatal:
-                raise MivotException("reading {}".format(filename))
-            else:
-                logging.error("{} reading {}".format(exception, filename))
+                raise SystemExit(error_msg)
+            raise MivotException(error_msg)
 
     @staticmethod
     def _get_pretty_json(dictionary):
@@ -44,9 +50,7 @@ class DictUtils:
         Returns:
         - str: A pretty string representation of the dictionary.
         """
-        return json.dumps(dictionary,
-                          indent=2,
-                          cls=MivotJsonEncoder)
+        return json.dumps(dictionary, indent=4, cls=MivotJsonEncoder)
 
     @staticmethod
     def print_pretty_json(dictionary):
