@@ -30,7 +30,6 @@ class AuthURLs():
         for c in capabilities:
             for i in c.interfaces:
                 for u in i.accessurls:
-                    url = u.content
                     exact = u.use == 'full'
 
                     if not i.securitymethods:
