@@ -24,6 +24,7 @@ class Feature:
         -------
         bool Whether accessing this feature should result in an error.
         """
+        """TODO: Implement this function"""
         return not self.on
 
     def error(self, function_name):
