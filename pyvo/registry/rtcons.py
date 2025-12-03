@@ -399,8 +399,6 @@ class Servicetype(Constraint):
         This is a convenience to maintain registry.search's signature.
         """
         expanded = self.clone()
-        expanded.stdids |= set(
-            std + '#aux' for std in expanded.stdids)
         if "standard_id like 'ivo://ivoa.net/std/sia#query-2.%'" in expanded.extra_fragments:
             expanded.extra_fragments.append(
                 "standard_id like 'ivo://ivoa.net/std/sia#query-aux-2.%'")
