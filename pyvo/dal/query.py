@@ -531,8 +531,6 @@ class DALResults:
         is not found.
         """
         try:
-            iterchain = (
-                self.getdesc(fieldname) for fieldname in self.fieldnames)
             iterchain = (field for field in iterchain if field.utype == utype)
             return next(iterchain).name
         except StopIteration:
