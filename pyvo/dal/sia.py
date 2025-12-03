@@ -146,10 +146,6 @@ class SIAService(DALService):
             metadata = query.execute_votable()
 
             setattr(self, "_metadata", metadata)
-            try:
-                setattr(self, "_metadata_resource", metadata.resources[0])
-            except IndexError:
-                setattr(self, "_metadata_resource", None)
 
     @property
     def description(self):
