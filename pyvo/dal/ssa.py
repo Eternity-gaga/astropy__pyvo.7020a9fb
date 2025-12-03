@@ -734,10 +734,6 @@ class SSARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
         if no such column exists.
         """
         dataurl = super().getdataurl()
-        if dataurl is None:
-            return self.acref
-        else:
-            return dataurl
 
     def suggest_dataset_basename(self):
         """
