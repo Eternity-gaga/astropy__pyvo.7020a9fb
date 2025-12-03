@@ -30,10 +30,7 @@ class DictUtils:
             with open(filename, 'r') as file:
                 return json.load(file, object_pairs_hook=OrderedDict)
         except Exception as exception:
-            if fatal:
-                raise MivotException("reading {}".format(filename))
-            else:
-                logging.error("{} reading {}".format(exception, filename))
+            pass
 
     @staticmethod
     def _get_pretty_json(dictionary):
