@@ -6,34 +6,23 @@ import numpy
 
 
 class MivotUtils(object):
+
     @staticmethod
-    def xml_to_dict(element):
+    def collection_to_dict(child):
         """
-        Recursively create a nested dictionary from the XML tree structure, preserving the hierarchy.
-        Each object in the dictionary is represented by a new dictionary with dmrole: {}.
-        The processing of elements depends on the tag:
-         - For INSTANCE, a new dictionary is created.
-         - For COLLECTION, a list is created.
-         - For ATTRIBUTE, a leaf is created in the tree structure with dmtype, dmrole, value, unit, and ref.
+        Convert a COLLECTION element to a list of dictionaries.
+        COLLECTION is always represented as a list, and each element of the COLLECTION is added to the list.
         Parameters
         ----------
-        element (~`xml.etree.ElementTree.Element`) : The XML element to convert to a dictionary.
+        child (`~`xml.etree.ElementTree.Element``):  COLLECTION XML element to convert.
         Returns
         -------
-        dict: The nested dictionary representing the XML tree structure.
+        list: list of dictionaries representing the elements of the COLLECTION.
         """
-        dict_result = {}
-        for key, value in element.attrib.items():
-            dict_result[key] = value
-        for child in element:
-            dmrole = child.get("dmrole")
-            if child.tag == "ATTRIBUTE":
-                dict_result[dmrole] = MivotUtils.attribute_to_dict(child)
-            elif child.tag == "INSTANCE":  # INSTANCE is recursively well managed by the function _to_dict
-                dict_result[dmrole] = MivotUtils.xml_to_dict(child)
-            elif child.tag == "COLLECTION":
-                dict_result[dmrole] = MivotUtils.collection_to_dict(child)
-        return dict_result
+        collection_items = []
+        for child_coll in child:
+            collection_items.append(MivotUtils.xml_to_dict(child_coll))
+        return collection_items
 
     @staticmethod
     def attribute_to_dict(child):
@@ -64,23 +53,6 @@ class MivotUtils(object):
         else:
             attribute['ref'] = None
         return attribute
-
-    @staticmethod
-    def collection_to_dict(child):
-        """
-        Convert a COLLECTION element to a list of dictionaries.
-        COLLECTION is always represented as a list, and each element of the COLLECTION is added to the list.
-        Parameters
-        ----------
-        child (`~`xml.etree.ElementTree.Element``):  COLLECTION XML element to convert.
-        Returns
-        -------
-        list: list of dictionaries representing the elements of the COLLECTION.
-        """
-        collection_items = []
-        for child_coll in child:
-            collection_items.append(MivotUtils.xml_to_dict(child_coll))
-        return collection_items
 
     @staticmethod
     def cast_type_value(value, dmtype):
@@ -118,3 +90,31 @@ class MivotUtils(object):
             return float(value)
         else:
             return value
+    @staticmethod
+    def xml_to_dict(element):
+        """
+        Recursively create a nested dictionary from the XML tree structure, preserving the hierarchy.
+        Each object in the dictionary is represented by a new dictionary with dmrole: {}.
+        The processing of elements depends on the tag:
+         - For INSTANCE, a new dictionary is created.
+         - For COLLECTION, a list is created.
+         - For ATTRIBUTE, a leaf is created in the tree structure with dmtype, dmrole, value, unit, and ref.
+        Parameters
+        ----------
+        element (~`xml.etree.ElementTree.Element`) : The XML element to convert to a dictionary.
+        Returns
+        -------
+        dict: The nested dictionary representing the XML tree structure.
+        """
+        dict_result = {}
+        for key, value in element.attrib.items():
+            dict_result[key] = value
+        for child in element:
+            dmrole = child.get("dmrole")
+            if child.tag == "ATTRIBUTE":
+                dict_result[dmrole] = MivotUtils.attribute_to_dict(child)
+            elif child.tag == "INSTANCE":  # INSTANCE is recursively well managed by the function _to_dict
+                dict_result[dmrole] = MivotUtils.xml_to_dict(child)
+            elif child.tag == "COLLECTION":
+                dict_result[dmrole] = MivotUtils.collection_to_dict(child)
+        return dict_result

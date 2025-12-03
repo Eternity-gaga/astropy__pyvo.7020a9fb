@@ -54,7 +54,7 @@ class XmlUtils:
         ~`xml.etree.ElementTree.Element`
             The indented XML tree.
         """
-        i = "\n" + level * "  "
+        i = "\n" + "  "
         j = "\n" + (level - 1) * "  "
         if len(elem):
             if not elem.text or not elem.text.strip():
