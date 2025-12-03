@@ -238,20 +238,27 @@ class Language(Element):
         """
         Prints out a human readable description
         """
-        print("Language {}".format(self.name))
-
-        for languagefeaturelist in self.languagefeaturelists:
-            print(indent(languagefeaturelist.type, INDENT))
-
-            for feature in languagefeaturelist:
-                print(indent(feature.form, 2 * INDENT))
-
-                if feature.description:
-                    print(indent(feature.description, 3 * INDENT))
-
-                print()
-
-            print()
+        print("Language: {}".format(self.name))
+    
+        if self.versions:
+            print(indent("Versions:", INDENT))
+            for version in self.versions:
+                print(indent(version.content, INDENT * 2))
+    
+        if self.description:
+            print(indent("Description:", INDENT))
+            print(indent(self.description, INDENT * 2))
+    
+        if self.languagefeaturelists:
+            print(indent("Features:", INDENT))
+            for feature_list in self.languagefeaturelists:
+                print(indent("Type: {}".format(feature_list.type), INDENT * 2))
+                for feature in feature_list:
+                    print(indent("Form: {}".format(feature.form), INDENT * 3))
+                    if feature.description:
+                        print(indent("Description: {}".format(feature.description), INDENT * 4))
+    
+        print()
 
     def get_feature_list(self, ivoid):
         """
