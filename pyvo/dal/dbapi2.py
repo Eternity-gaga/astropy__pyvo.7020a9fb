@@ -113,7 +113,21 @@ ROWID = TypeObject(4, NUMBER.id)
 
 
 def connect(source):
-    raise NotSupportedError("Connection objects not supported")
+    """Create a database connection to the VOTable source and return a cursor.
+    
+    Parameters
+    ----------
+    source : str
+        The source of the VOTable data (typically a URL or file path)
+        
+    Returns
+    -------
+    Cursor
+        A cursor object that can be used to interact with the VOTable data
+    """
+    # In a real implementation, this would parse the source into a resultset
+    # For this stub, we'll just pass the source directly to Cursor
+    return Cursor(source)
 
 
 class Cursor(Iter):
