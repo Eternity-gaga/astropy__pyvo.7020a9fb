@@ -434,27 +434,32 @@ class TimeQueryParam(AbstractDalQueryParam):
     """
 
     def get_dal_format(self, val):
-        if isinstance(val, tuple):
-            if len(val) == 1:
-                max_time = min_time = val[0]
-            elif len(val) == 2:
-                min_time = val[0]
-                max_time = val[1]
-            else:
-                raise ValueError('Too few/many members in time attribute: {}'.
-                                 format(val))
+        """
+        Formats time values for use in DAL queries.
+        
+        Parameters
+        ----------
+        val : Time, str, or tuple
+            The time value(s) to format. Can be:
+            - A single time (Time object or ISO string)
+            - A tuple of two times (start and end)
+            
+        Returns
+        -------
+        str
+            Formatted time string for DAL query
+        """
+        if isinstance(val, (tuple, list)):
+            if len(val) != 2:
+                raise ValueError('Time interval must have exactly 2 values')
+            start = Time(val[0])
+            end = Time(val[1])
+            if start > end:
+                raise ValueError('Start time must be before end time')
+            return f"{start.isot}/{end.isot}"
         else:
-            max_time = min_time = val
-
-        if not isinstance(min_time, Time):
-            min_time = Time(min_time)
-        if not isinstance(max_time, Time):
-            max_time = Time(max_time)
-        if min_time > max_time:
-            raise ValueError('Invalid time interval: min({}) > max({})'.format(
-                min_time, max_time
-            ))
-        return '{} {}'.format(min_time.mjd, max_time.mjd)
+            time = Time(val)
+            return time.isot
 
 
 class EnumQueryParam(AbstractDalQueryParam):
