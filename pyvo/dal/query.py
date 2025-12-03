@@ -361,9 +361,6 @@ class DALResults:
         return res.tables[0]
 
     def _findresultsresource(self, votable):
-        # this can be overridden to specialize for a particular DAL protocol
-        if len(votable.resources) < 1:
-            return None
         for res in votable.resources:
             if res.type.lower() == "results":
                 return res
