@@ -376,18 +376,6 @@ class SSAQuery(DALQuery):
     def pos(self, pos):
         setattr(self, "_pos", pos)
 
-        if not isinstance(pos, SkyCoord):
-            try:
-                ra, dec = pos
-            except (TypeError, ValueError):
-                raise ValueError(
-                    'Pos must be a sequence with exactly two values, '
-                    'expressing ra and dec in icrs degrees'
-                )
-
-            # assume degrees
-            pos = SkyCoord(ra=ra, dec=dec, unit="deg", frame="icrs")
-
         self["POS"] = "{ra},{dec}".format(
             ra=pos.icrs.ra.deg, dec=pos.icrs.dec.deg)
 
