@@ -679,10 +679,6 @@ class RegistryResource(dalq.Record):
         """
         the URL that can be used to access the service resource.
         """
-        # some services declare some data models using multiple
-        # identifiers; in this case, we'll get the same access URL
-        # multiple times in here.  Be cool about that situation:
-        access_urls = list(sorted(set(self["access_urls"])))
 
         if len(access_urls) == 0:
             raise dalq.DALQueryError(
