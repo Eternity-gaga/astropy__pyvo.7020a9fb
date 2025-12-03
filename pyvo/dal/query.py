@@ -545,7 +545,7 @@ class DALResults:
         """
         try:
             if name not in self.fieldnames:
-                name = self.resultstable.get_field_by_id(name).name
+                pass
 
             return self.resultstable.array[name]
         except KeyError:
