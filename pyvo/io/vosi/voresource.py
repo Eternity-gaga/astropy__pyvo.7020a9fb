@@ -464,9 +464,9 @@ class WebService(Interface):
     A Web Service that is describable by a WSDL document.
     The accessURL element gives the Web Service's endpoint URL.
     """
+
     def __init__(self, config=None, pos=None, _name='interface', **kwargs):
         super().__init__(config, pos, _name, **kwargs)
-
         self._wsdlurls = HomogeneousList(str)
 
     @xmlelement(name='wsdlURL')
@@ -480,3 +480,7 @@ class WebService(Interface):
         file.
         """
         return self._wsdlurls
+
+    @wsdlurls.setter
+    def wsdlurls(self, wsdlurls):
+        self._wsdlurls = HomogeneousList(str, wsdlurls)

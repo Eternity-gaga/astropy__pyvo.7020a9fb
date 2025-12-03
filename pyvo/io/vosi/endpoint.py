@@ -331,7 +331,27 @@ class CapabilitiesFile(Element, HomogeneousList):
 
     @capabilities.adder
     def capabilities(self, iterator, tag, data, config, pos):
-        capability = vr.Capability(config, pos, 'capability', **data)
+        """Parse and add a capability from the XML iterator.
+    
+        Parameters
+        ----------
+        iterator : xml iterator
+            The XML iterator providing the input data
+        tag : str
+            The XML tag being parsed
+        data : dict
+            The attributes of the XML element
+        config : dict
+            The configuration dictionary
+        pos : tuple
+            The line and column position in the input
+        
+        Returns
+        -------
+        None
+            The capability is added to the list
+        """
+        capability = vr.Capability(config, pos, **data)
         capability.parse(iterator, config)
         self.append(capability)
 
