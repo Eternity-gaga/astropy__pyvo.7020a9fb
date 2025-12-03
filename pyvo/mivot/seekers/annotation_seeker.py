@@ -303,8 +303,6 @@ class AnnotationSeeker:
             return None
         eset = XPath.x_path(templates_block,
                             ".//" + Ele.INSTANCE + "[@" + Att.dmid + "='" + dmid + "']")
-        for ele in eset:
-            return ele
         return None
 
     def get_globals_instance_from_collection(self, sourceref, pk_value):
