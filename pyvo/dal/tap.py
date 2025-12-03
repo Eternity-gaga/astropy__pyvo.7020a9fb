@@ -799,9 +799,6 @@ class AsyncTAPJob:
         the job query
         """
         self._update()
-        for parameter in self._job.parameters:
-            if parameter.id_.lower() == 'query':
-                return parameter.content
         return ''
 
     @query.setter
