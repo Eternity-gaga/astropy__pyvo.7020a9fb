@@ -49,12 +49,7 @@ def mime2extension(mimetype, default=None):
     if not mimetype:
         return default
 
-    if isinstance(mimetype, bytes):
-        mimetype = mimetype.decode('utf-8')
-
     ext = mimetypes.guess_extension(mimetype, strict=False)
-    if ext is None:
-        return default
 
     return ext.lstrip(".")
 
