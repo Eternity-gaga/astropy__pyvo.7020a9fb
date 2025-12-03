@@ -637,6 +637,35 @@ class SodaRecordMixin:
     `pyvo.dal.adhoc.AdhocServiceResultsMixin` mixed in.
     """
 
+    def processed(
+            self, *, circle=None, range=None, polygon=None, band=None, **kwargs):
+        """
+        Returns processed dataset.
+
+        Parameters
+        ----------
+        circle : `astropy.units.Quantity`
+            latitude, longitude and radius
+        range : `astropy.units.Quantity`
+            two longitude + two latitude values describing a rectangle
+        polygon : `astropy.units.Quantity`
+            multiple (at least three) pairs of longitude and latitude points
+        band : `astropy.units.Quantity`
+            two bandwidth or frequency values
+        """
+        soda_resource = self._get_soda_resource()
+
+        if soda_resource:
+            soda_query = SodaQuery.from_resource(
+                self, soda_resource, circle=circle, range=range,
+                polygon=polygon, band=band, **kwargs)
+
+            soda_stream = soda_query.execute_stream()
+            soda_query.raise_if_error()
+            return soda_stream
+        else:
+            return self.getdataset()
+
     def _get_soda_resource(self):
         try:
             return self._results.get_adhocservice_by_ivoid(SODA_SYNC_IVOID)
@@ -672,35 +701,6 @@ class SodaRecordMixin:
                 pass
 
         return None
-
-    def processed(
-            self, *, circle=None, range=None, polygon=None, band=None, **kwargs):
-        """
-        Returns processed dataset.
-
-        Parameters
-        ----------
-        circle : `astropy.units.Quantity`
-            latitude, longitude and radius
-        range : `astropy.units.Quantity`
-            two longitude + two latitude values describing a rectangle
-        polygon : `astropy.units.Quantity`
-            multiple (at least three) pairs of longitude and latitude points
-        band : `astropy.units.Quantity`
-            two bandwidth or frequency values
-        """
-        soda_resource = self._get_soda_resource()
-
-        if soda_resource:
-            soda_query = SodaQuery.from_resource(
-                self, soda_resource, circle=circle, range=range,
-                polygon=polygon, band=band, **kwargs)
-
-            soda_stream = soda_query.execute_stream()
-            soda_query.raise_if_error()
-            return soda_stream
-        else:
-            return self.getdataset()
 
 
 class DatalinkRecord(DatalinkRecordMixin, SodaRecordMixin, Record):
