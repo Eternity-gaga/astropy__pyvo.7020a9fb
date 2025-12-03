@@ -342,6 +342,7 @@ class VODataServiceTable(Element):
 
     @name.setter
     def name(self, name):
+        """TODO: Implement this function"""
         self._name = name
 
     @xmlelement(plain=True, multiple_exc=W13)
