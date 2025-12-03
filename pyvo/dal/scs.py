@@ -457,9 +457,23 @@ class SCSResults(DatalinkResultsMixin, DALResults):
     """
 
     def _findresultsresource(self, votable):
-        if len(votable.resources) < 1:
-            return None
-        return votable.resources[0]
+        """
+        Find the results resource in a VOTable.
+
+        Parameters
+        ----------
+        votable : astropy.io.votable.tree.VOTableFile
+            The VOTable to search through
+
+        Returns
+        -------
+        astropy.io.votable.tree.Resource or None
+            The first resource containing a TABLE element, or None if not found
+        """
+        for resource in votable.resources:
+            if len(resource.tables) > 0:
+                return resource
+        return None
 
     def _findstatus(self, votable):
         # this is specialized according to the Conesearch standard
