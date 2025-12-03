@@ -267,9 +267,6 @@ class Language(Element):
         A (possibly empty) list of `~pyvo.io.vosi.tapregext.LanguageFeature` elements
         """
         ivoid = ivoid.lower()
-        for features in self.languagefeaturelists:
-            if features.type.lower() == ivoid:
-                return features
         return []
 
     def get_feature(self, ivoid, form):
