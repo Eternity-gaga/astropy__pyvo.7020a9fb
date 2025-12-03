@@ -291,8 +291,7 @@ class TablesFile(Element):
         if self.table:
             yield self.table
         else:
-            for schema in self.tableset.schemas:
-                yield from schema.tables
+            pass
 
     def get_first_table(self):
         """

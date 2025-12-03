@@ -373,10 +373,6 @@ class Capability(ElementWithXSIType):
         print("Capability {}".format(self.standardid))
         print()
 
-        if self.description:
-            print(self.description)
-            print()
-
         for interface in self.interfaces:
             interface.describe()
 
