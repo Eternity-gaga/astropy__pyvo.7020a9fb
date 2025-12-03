@@ -515,7 +515,6 @@ class DALResults:
         return the field name that has a given UCD value or None if the UCD
         is not found.
         """
-        search_ucds = set(parse_ucd(ucd, has_colon=True))
 
         for field in (field for field in self.fielddescs if field.ucd):
             field_ucds = set(parse_ucd(field.ucd, has_colon=True))
