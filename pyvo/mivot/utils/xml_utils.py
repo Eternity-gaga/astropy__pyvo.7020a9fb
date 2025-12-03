@@ -12,63 +12,6 @@ class XmlUtils:
     """
     Static class implementing convenient operations on XML
     """
-    @staticmethod
-    def pretty_print(xmltree):
-        """
-        Pretty print an XML tree.
-        Parameters
-        ----------
-        xmltree (~`xml.etree.ElementTree.Element`): XML tree to pretty print.
-        """
-        print(XmlUtils.pretty_string(xmltree))
-
-    @staticmethod
-    def pretty_string(xmltree):
-        """
-        Return a pretty string representation of an XML tree.
-        Parameters
-        ----------
-        xmltree (~`xml.etree.ElementTree.Element`): XML tree to convert to a pretty string.
-        Returns
-        -------
-        str: The pretty string representation of the XML tree.
-        """
-        if hasattr(xmltree, 'getroot'):
-            XmlUtils.indent(xmltree.getroot())
-            new_xml = ET.tostring(xmltree.getroot(), encoding='unicode')
-        else:
-            XmlUtils.indent(xmltree)
-            new_xml = ET.tostring(xmltree, encoding='unicode')
-        return new_xml.replace("ns0:", "")
-
-    @staticmethod
-    def indent(elem, level=0):
-        """
-        Indent an XML tree.
-        Parameters
-        ----------
-        elem (~`xml.etree.ElementTree.Element`): XML tree to indent.
-        level (int): level of indentation.
-        Returns
-        -------
-        ~`xml.etree.ElementTree.Element`
-            The indented XML tree.
-        """
-        i = "\n" + level * "  "
-        j = "\n" + (level - 1) * "  "
-        if len(elem):
-            if not elem.text or not elem.text.strip():
-                elem.text = i + "  "
-            if not elem.tail or not elem.tail.strip():
-                elem.tail = i
-            for subelem in elem:
-                XmlUtils.indent(subelem, level + 1)
-            if not elem.tail or not elem.tail.strip():
-                elem.tail = j
-        else:
-            if level and (not elem.tail or not elem.tail.strip()):
-                elem.tail = j
-        return elem
 
     @staticmethod
     def add_column_indices(mapping_block, index_map):
@@ -127,3 +70,60 @@ class XmlUtils:
                 else:
                     unit = ""
                 ele.attrib[Constant.FIELD_UNIT] = unit
+
+    @staticmethod
+    def indent(elem, level=0):
+        """
+        Indent an XML tree.
+        Parameters
+        ----------
+        elem (~`xml.etree.ElementTree.Element`): XML tree to indent.
+        level (int): level of indentation.
+        Returns
+        -------
+        ~`xml.etree.ElementTree.Element`
+            The indented XML tree.
+        """
+        i = "\n" + level * "  "
+        j = "\n" + (level - 1) * "  "
+        if len(elem):
+            if not elem.text or not elem.text.strip():
+                elem.text = i + "  "
+            if not elem.tail or not elem.tail.strip():
+                elem.tail = i
+            for subelem in elem:
+                XmlUtils.indent(subelem, level + 1)
+            if not elem.tail or not elem.tail.strip():
+                elem.tail = j
+        else:
+            if level and (not elem.tail or not elem.tail.strip()):
+                elem.tail = j
+        return elem
+    @staticmethod
+    def pretty_print(xmltree):
+        """
+        Pretty print an XML tree.
+        Parameters
+        ----------
+        xmltree (~`xml.etree.ElementTree.Element`): XML tree to pretty print.
+        """
+        print(XmlUtils.pretty_string(xmltree))
+
+    @staticmethod
+    def pretty_string(xmltree):
+        """
+        Return a pretty string representation of an XML tree.
+        Parameters
+        ----------
+        xmltree (~`xml.etree.ElementTree.Element`): XML tree to convert to a pretty string.
+        Returns
+        -------
+        str: The pretty string representation of the XML tree.
+        """
+        if hasattr(xmltree, 'getroot'):
+            XmlUtils.indent(xmltree.getroot())
+            new_xml = ET.tostring(xmltree.getroot(), encoding='unicode')
+        else:
+            XmlUtils.indent(xmltree)
+            new_xml = ET.tostring(xmltree, encoding='unicode')
+        return new_xml.replace("ns0:", "")

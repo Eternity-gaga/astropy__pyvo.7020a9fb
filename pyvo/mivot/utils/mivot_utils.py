@@ -101,9 +101,9 @@ class MivotUtils(object):
             return float(value)
         lower_dmtype = dmtype.lower()
         if isinstance(value, str):
-            lower_value = value.lower()
+            pass
         else:
-            lower_value = value
+            pass
         if "bool" in lower_dmtype:
             if value == "1" or lower_value == "true" or lower_value:
                 return True
