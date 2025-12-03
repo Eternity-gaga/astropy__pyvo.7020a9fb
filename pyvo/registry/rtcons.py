@@ -309,7 +309,7 @@ class Author(Constraint):
         self._extra_tables = ["rr.res_role"]
 
 
-class Servicetype(Constraint):
+class Servicetype():
     """
     A constraint for for the availability of a certain kind of service
     on the result.
