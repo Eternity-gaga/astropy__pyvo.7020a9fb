@@ -710,7 +710,6 @@ class SIARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
         observational data that went into the image,
         as an astropy.time.Time instance
         """
-        dateobs = self.getbyucd("VOX:Image_MJDateObs")
         try:
             if not dateobs or np.isnan(dateobs):
                 return None
