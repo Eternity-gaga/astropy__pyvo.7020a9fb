@@ -444,7 +444,7 @@ class TimeQueryParam(AbstractDalQueryParam):
                 raise ValueError('Too few/many members in time attribute: {}'.
                                  format(val))
         else:
-            max_time = min_time = val
+            pass
 
         if not isinstance(min_time, Time):
             min_time = Time(min_time)
