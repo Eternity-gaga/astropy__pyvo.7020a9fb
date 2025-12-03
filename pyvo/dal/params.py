@@ -179,8 +179,6 @@ class Point(Number):
 class Circle(Number):
     def __init__(self, param):
         arraysize = int(param.arraysize)
-        if arraysize != 3:
-            raise DALServiceError('Circle arraysize must be 3')
 
         super().__init__(param)
 
