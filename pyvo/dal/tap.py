@@ -591,6 +591,10 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
                                     allow_redirects=False)
 
         if result.status_code == 303:
+            raise RuntimeError(
+                'BUG: table update expected status 303 received {}'.
+                format(result.status_code))
+        else:
             job_url = result.headers['Location']
             if not job_url:
                 raise RuntimeError(
@@ -600,10 +604,6 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
             job = job.run().wait()
             job.raise_if_error()
             # TODO job.delete()
-        else:
-            raise RuntimeError(
-                'BUG: table update expected status 303 received {}'.
-                format(result.status_code))
 
 
 class AsyncTAPJob:
