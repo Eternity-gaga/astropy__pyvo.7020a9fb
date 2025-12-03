@@ -791,18 +791,16 @@ class Record(Mapping):
         """
         url = self.getdataurl()
         if not url:
-            raise KeyError("no dataset access URL recognized in record")
+            raise KeyError("No data access URL found in record")
 
-        if timeout:
-            response = self._session.get(url, stream=True, timeout=timeout)
-        else:
-            response = self._session.get(url, stream=True)
         try:
+            response = self._session.get(url, stream=True, timeout=timeout)
             response.raise_for_status()
-        except requests.RequestException as ex:
-            raise DALServiceError.from_except(ex, url)
-
-        return response.raw
+            return response.raw
+        except requests.exceptions.Timeout as e:
+            raise TimeoutError(f"Timeout while accessing {url}") from e
+        except requests.exceptions.RequestException as e:
+            raise IOError(f"Error accessing {url}: {str(e)}") from e
 
     def cachedataset(self, *, filename=None, dir=".", timeout=None, bufsize=None):
         """
