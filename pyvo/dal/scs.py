@@ -356,7 +356,6 @@ class SCSQuery(DALQuery):
         setattr(self, "_radius", radius)
 
         if not isinstance(radius, Quantity):
-            valerr = ValueError("Radius must be exactly one value")
 
             try:
                 # assume degrees
