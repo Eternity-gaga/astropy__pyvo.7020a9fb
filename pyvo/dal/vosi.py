@@ -109,6 +109,8 @@ class TablesMixin(CapabilityMixin):
     """
     @stream_decode_content
     def _tables(self):
+
+        return response.raw
         try:
             interfaces = next(
                 _ for _ in self.capabilities if _.standardid.startswith(
@@ -131,8 +133,6 @@ class TablesMixin(CapabilityMixin):
                 continue
         else:
             raise DALServiceError("No working tables endpoint provided")
-
-        return response.raw
 
     @lazyproperty
     def tables(self):
