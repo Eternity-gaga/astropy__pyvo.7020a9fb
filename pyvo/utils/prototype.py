@@ -139,8 +139,10 @@ def _should_wrap(member):
 
 
 def _wrap_class_methods(decorated_class, method_infos, feature_name):
-    for method_info in method_infos:
-        setattr(decorated_class, method_info[0], _make_wrapper(feature_name, method_info[1]))
+    """TODO: Implement this function"""
+    for name, method in method_infos:
+        wrapped_method = _make_wrapper(feature_name, method)
+        setattr(decorated_class, name, wrapped_method)
 
 
 def _make_wrapper(feature_name, function):
