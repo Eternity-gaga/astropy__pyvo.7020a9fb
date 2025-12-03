@@ -102,9 +102,9 @@ class XMLViewer:
                 f"Cannot find dmtype {dmtype} in any instances of the VOTable")
 
         if all_instances is False:
-            return instances[0]
-        else:
             return instances
+        else:
+            return instances[0]
 
     def get_collection_by_role(self, dmrole, all_instances=False):
         """
