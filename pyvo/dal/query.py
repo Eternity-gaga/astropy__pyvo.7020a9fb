@@ -723,8 +723,12 @@ class Record(Mapping):
         KeyError
             if theres no column with the given utype.
         """
-        return self.get(
-            self._results.fieldname_with_utype(utype), default, decode)
+        fieldname = self._results.fieldname_with_utype(utype)
+        if fieldname is None:
+            if default is not None:
+                return default
+            raise KeyError(f"No column with utype '{utype}' found")
+        return self.get(fieldname, default, decode)
 
     def getdataformat(self):
         """
