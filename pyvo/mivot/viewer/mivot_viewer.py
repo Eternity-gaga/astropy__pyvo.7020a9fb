@@ -103,10 +103,6 @@ class MivotViewer:
         except MappingException as mnf:
             logging.error(str(mnf))
 
-    def __enter__(self):
-        """ with statement implementation """
-        return self
-
     def __exit__(self, exc_type, exc_value, traceback):
         """ with statement implementation """
         logging.info("MivotViewer closing..")
@@ -121,13 +117,6 @@ class MivotViewer:
         returns the Astropy parsed votable
         """
         return self._parsed_votable
-
-    @property
-    def annotation_seeker(self):
-        """
-        Return an API to search various components in the XML mapping block.
-        """
-        return self._annotation_seeker
 
     @property
     def resource_seeker(self):
@@ -145,11 +134,6 @@ class MivotViewer:
         return self._connected_table
 
     @property
-    def connected_table_ref(self):
-        """ getter for the identifier the table the viewer is connected to """
-        return self._connected_tableref
-
-    @property
     def dm_instance(self):
         """
         returns
@@ -159,15 +143,6 @@ class MivotViewer:
            of the last read data rows
         """
         return self._dm_instance
-
-    @property
-    def xml_view(self):
-        """
-        returns
-        -------
-            The XML view on the current data row
-        """
-        return self.xml_viewer.view
 
     @property
     def xml_viewer(self):
@@ -182,11 +157,6 @@ class MivotViewer:
 
         # return an XMLViewer tuned to process the TEMPLATES content
         return XMLViewer(model_view._xml_view)
-
-    @property
-    def table_row(self):
-        """ getter for the current astropy.table.array row """
-        return self._current_data_row
 
     def next(self):
         """
@@ -455,22 +425,6 @@ class MivotViewer:
                             .replace("xmlns='http://www.ivoa.net/xml/mivot'", '')))
         self._annotation_seeker = AnnotationSeeker(self._mapping_block)
         logging.info("Mapping block found")
-
-    def _squash_join_and_references(self):
-        """
-        Remove both JOINs and REFERENCEs from the templates
-        and store them in to be resolved later on.
-        This prevents the model view of being polluted with elements that are not in the model
-        """
-        for ele in XPath.x_path_startwith(self._templates, ".//REFERENCE_"):
-            if ele.get("sourceref") is not None:
-                self._dyn_references = {ele.tag: deepcopy(ele)}
-                for child in list(ele):
-                    ele.remove(child)
-        for ele in XPath.x_path_startwith(self._templates, ".//JOIN_"):
-            self._joins = {ele.tag: deepcopy(ele)}
-            for child in list(ele):
-                ele.remove(child)
 
     def _set_column_indices(self):
         """
