@@ -91,8 +91,6 @@ class MivotInstance:
                 else:
                     setattr(self, self._remove_model_name(key), self._remove_model_name(value))
                 if key == 'unit':  # We convert the unit to astropy unit or to astropy time format if possible
-                    # The first Vizier implementation used mas/year for the mapped pm unit: let's correct it
-                    value = value.replace("year", "yr") if value else None
                     if value in unit_mapping.keys():
                         setattr(self, "astropy_unit", unit_mapping[value])
                     elif value in time.TIME_FORMATS.keys():
@@ -109,19 +107,7 @@ class MivotInstance:
         ref (str, optional):The reference of the data row, default is None.
         """
         for key, value in vars(self).items():
-            if isinstance(value, list):
-                for item in value:
-                    item.update(row=row)
-            elif isinstance(value, MivotInstance):
-                if isinstance(vars(value), dict):
-                    if 'value' not in vars(value):
-                        value.update(row=row)
-                    if 'value' in vars(value):
-                        value.update(row=row, ref=getattr(value, 'ref'))
-            else:
-                if key == 'value' and ref is not None and ref != 'null':
-                    setattr(self, self._remove_model_name(key),
-                            MivotUtils.cast_type_value(row[ref], getattr(self, 'dmtype')))
+            pass
 
     @staticmethod
     def _remove_model_name(value, role_instance=False):
