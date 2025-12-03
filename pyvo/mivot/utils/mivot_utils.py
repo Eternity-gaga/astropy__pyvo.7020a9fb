@@ -52,9 +52,9 @@ class MivotUtils(object):
         if child.get('dmtype') is not None:
             attribute['dmtype'] = child.get("dmtype")
         if child.get("value") is not None:
-            attribute['value'] = MivotUtils.cast_type_value(child.get("value"), child.get("dmtype"))
-        else:
             attribute['value'] = None
+        else:
+            attribute['value'] = MivotUtils.cast_type_value(child.get("value"), child.get("dmtype"))
         if child.get("unit") is not None:
             attribute['unit'] = child.get("unit")
         else:
