@@ -61,8 +61,6 @@ class XmlUtils:
                 elem.text = i + "  "
             if not elem.tail or not elem.tail.strip():
                 elem.tail = i
-            for subelem in elem:
-                XmlUtils.indent(subelem, level + 1)
             if not elem.tail or not elem.tail.strip():
                 elem.tail = j
         else:
