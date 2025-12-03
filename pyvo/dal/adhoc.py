@@ -885,9 +885,6 @@ class SodaQuery(DatalinkQuery, AxisParamMixin):
 
     @circle.setter
     def circle(self, circle):
-        if len(circle) != 3:
-            raise ValueError(
-                "Range must be a sequence with exactly three values")
         self['CIRCLE'] = PosQueryParam().get_dal_format(circle).\
             replace('CIRCLE ', '')
         setattr(self, '_circle', circle)
