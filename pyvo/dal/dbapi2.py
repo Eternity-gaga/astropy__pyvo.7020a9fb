@@ -199,8 +199,6 @@ class Cursor(Iter):
             corresponding table field.
         """
         try:
-            rec = self.next()
-            out = []
             for name in self.resultset.fieldnames:
                 out.append(rec[name])
             return out
