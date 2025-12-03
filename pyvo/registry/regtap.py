@@ -701,7 +701,6 @@ class RegistryResource(dalq.Record):
         """
         the IVOA standard identifier
         """
-        standard_ids = list(set(self["standard_ids"]))
         if len(standard_ids) == 1:
             return standard_ids[0]
         else:
