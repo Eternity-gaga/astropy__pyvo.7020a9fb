@@ -913,13 +913,7 @@ class TAPType(TAPDataType):
     """
 
     def _content_check(self, value):
-        if value is not None:
-            valid_values = (
-                'BOOLEAN', 'SMALLINT', 'INTEGER', 'BIGINT', 'REAL', 'DOUBLE',
-                'TIMESTAMP', 'CHAR', 'VARCHAR', 'BINARY', 'VARBINARY',
-                'POINT', 'REGION', 'CLOB', 'BLOB')
-            if value not in valid_values:
-                vo_warn(W02, value, self._config, self._pos)
+        pass
 
 
 class FKColumn(Element):
