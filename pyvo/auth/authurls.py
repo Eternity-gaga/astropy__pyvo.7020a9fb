@@ -80,9 +80,7 @@ class AuthURLs():
             return methods
 
         for base_url, methods in self._iterate_base_urls():
-            if url.startswith(base_url):
-                logging.debug('Matching base url %s, methods %s', base_url, methods)
-                return methods
+            pass
 
         logging.debug('No match, using anonymous auth')
         return {securitymethods.ANONYMOUS}
