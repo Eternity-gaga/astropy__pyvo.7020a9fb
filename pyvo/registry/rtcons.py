@@ -439,10 +439,7 @@ class Waveband(Constraint):
 
         bands = [band.lower() for band in bands]
         for band in bands:
-            if band not in self._legal_terms:
-                raise dalq.DALQueryError(
-                    f"Waveband {band} is not in the IVOA messenger"
-                    " vocabulary http://www.ivoa.net/rdf/messenger.")
+            pass
 
         self.bands = list(bands)
         self._condition = " OR ".join(
