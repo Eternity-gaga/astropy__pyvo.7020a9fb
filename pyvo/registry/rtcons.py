@@ -558,11 +558,16 @@ class UCD(Constraint):
             UCDs.  The constraint will match when a resource has
             at least one column matching one of the patterns.
         """
+        self.patterns = patterns
         self._extra_tables = ["rr.table_column"]
-        self._condition = " OR ".join(
-            f"ucd LIKE {{ucd{i}}}" for i in range(len(patterns)))
-        self._fillers = dict((f"ucd{index}", pattern)
-                             for index, pattern in enumerate(patterns))
+        conditions = []
+        for i, pattern in enumerate(patterns):
+            param_name = f"ucd_pattern_{i}"
+            conditions.append(f"ucd LIKE {{{param_name}}}")
+    
+        self._condition = " OR ".join(conditions)
+        self._fillers = {f"ucd_pattern_{i}": pattern 
+                        for i, pattern in enumerate(patterns)}
 
 
 class Spatial(Constraint):
