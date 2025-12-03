@@ -29,20 +29,6 @@ def send_table_to(conn, table, client_name=None, name="data"):
     """
     sends astropy_table via SAMP.
     """
-    with accessible_table(table) as url:
-        message = {
-            "samp.mtype": "table.load.votable",
-            "samp.params": {
-                "url": url,
-                "name": name,
-            },
-        }
-        if client_name is None:
-            for client_id in conn.get_registered_clients():
-                conn.call_and_wait(client_id, message, "10")
-        else:
-            client_id = find_client_id(conn, client_name)
-            conn.call_and_wait(client_id, message, "10")
 
 
 def send_product_to(conn, url, mtype, client_name=None, name="data"):
