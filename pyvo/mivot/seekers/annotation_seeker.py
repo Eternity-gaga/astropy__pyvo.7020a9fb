@@ -39,16 +39,6 @@ class AnnotationSeeker:
         self._find_templates_blocks()
         self._rename_ref_and_join()
 
-    def _find_globals_block(self):
-        """
-        Extract the GLOBALS element from the XML mapping block
-        and store its reference.
-        """
-        for child in self._xml_block:
-            if self._name_match(child.tag, Ele.GLOBALS):
-                logging.debug("Found " + Ele.GLOBALS)
-                self._globals_block = child
-
     def _find_templates_blocks(self):
         """
         Search the TEMPLATES elements from the XML mapping block and store its reference.
@@ -243,37 +233,6 @@ class AnnotationSeeker:
         list: GLOBALS/INSTANCE elements
         """
         return XPath.x_path(self._globals_block, "./" + Ele.INSTANCE)
-
-    def get_globals_instance_dmids(self):
-        """
-        Get a list of @dmid for GLOBALS/INSTANCE.
-        Returns
-        -------
-        list: @dmid of GLOBALS/INSTANCE
-        """
-        dmids_found = []
-        eset = XPath.x_path(self._globals_block,
-                            ".//" + Ele.INSTANCE + "[@" + Att.dmid + "]")
-        for ele in eset:
-            dmids_found.append(ele.get(Att.dmid))
-        return dmids_found
-
-    def get_globals_instance_by_dmid(self, dmid):
-        """
-        Get the GLOBALS/INSTANCE with @dmid=dmid.
-        Parameters
-        ----------
-        dmid (str): @dmid of the searched GLOBALS/INSTANCE
-        Returns
-        -------
-        dict: `~xml.etree.ElementTree.Element`
-        """
-        eset = XPath.x_path(self._globals_block,
-                            (".//" + Ele.INSTANCE + "[@" + Att.dmid + "='" + dmid + "']")
-                            )
-        for ele in eset:
-            return ele
-        return None
 
     def get_globals_instance_dmtypes(self):
         """
