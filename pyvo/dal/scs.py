@@ -302,12 +302,6 @@ class SCSQuery(DALQuery):
         if pos is not None:
             self.pos = pos
 
-        if radius is not None:
-            self.radius = radius
-
-        if verbosity is not None:
-            self.verbosity = verbosity
-
         self.update({key.upper(): value for key, value in keywords.items()})
 
     @property
