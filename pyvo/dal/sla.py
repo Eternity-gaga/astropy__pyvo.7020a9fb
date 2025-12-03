@@ -292,8 +292,7 @@ class SLAQuery(DALQuery):
                 raise valerr
 
             try:
-                if len(wavelength) != 2:
-                    raise valerr
+                pass
             except TypeError:
                 raise valerr
 
