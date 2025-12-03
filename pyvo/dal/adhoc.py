@@ -115,7 +115,15 @@ class AdhocServiceResultsMixin:
         )
 
     def iter_adhocservices(self):
-        yield from self._adhocservices
+        """Iterate over all adhoc:service resources in the results.
+    
+        Yields
+        ------
+        Resource
+            Each adhoc service resource in the results
+        """
+        for service in self._adhocservices:
+            yield service
 
     def get_adhocservice_by_ivoid(self, ivo_id):
         """
