@@ -492,7 +492,18 @@ class BaseParam(Element):
         self._utype = None
 
     def __repr__(self):
-        return '<BaseParam name="{}"/>'.format(self.name)
+        """Return a string representation of the BaseParam object"""
+        parts = [f'<BaseParam name="{self.name}"']
+        if self.description is not None:
+            parts.append(f' description="{self.description}"')
+        if self.unit is not None:
+            parts.append(f' unit="{self.unit}"')
+        if self.ucd is not None:
+            parts.append(f' ucd="{self.ucd}"')
+        if self.utype is not None:
+            parts.append(f' utype="{self.utype}"')
+        parts.append('>')
+        return ''.join(parts)
 
     @xmlelement(plain=True, multiple_exc=W05)
     def name(self):
