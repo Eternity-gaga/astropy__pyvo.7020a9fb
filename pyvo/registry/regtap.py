@@ -1026,11 +1026,6 @@ class RegistryResource(dalq.Record):
                 print("More info: " + self.reference_url, file=file)
 
     def get_contact(self):
-        """
-        return contact information for this resource in a string.
-
-        Use this to report bugs or unexpected downtime.
-        """
         res = get_RegTAP_service().run_sync("""
             SELECT role_name, email, telephone
             FROM rr.res_role
@@ -1040,6 +1035,13 @@ class RegistryResource(dalq.Record):
             rtcons.make_sql_literal(self.ivoid)))
 
         contacts = []
+
+        return "\n".join(contacts)
+        """
+        return contact information for this resource in a string.
+
+        Use this to report bugs or unexpected downtime.
+        """
         for row in res:
             contact = row["role_name"]
             if row["telephone"]:
@@ -1047,8 +1049,6 @@ class RegistryResource(dalq.Record):
             if row["email"]:
                 contact += f" <{row['email']}>"
             contacts.append(contact)
-
-        return "\n".join(contacts)
 
     def get_alt_identifiers(self):
         """return a sequence of non-ivoid identifiers for the resource.
