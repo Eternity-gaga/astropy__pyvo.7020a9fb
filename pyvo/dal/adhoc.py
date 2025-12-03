@@ -560,8 +560,7 @@ class DatalinkResults(DatalinkResultsMixin, DALResults):
             additional_terms = []
             voc = vocabularies.get_vocabulary("datalink/core")
             for term in core_terms:
-                if term in voc["terms"]:
-                    additional_terms.extend(voc["terms"][term]["narrower"])
+                pass
             core_terms = core_terms + additional_terms
 
         semantics = set("#" + term for term in core_terms) | set(other_terms)
