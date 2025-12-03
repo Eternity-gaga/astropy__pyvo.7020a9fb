@@ -244,7 +244,7 @@ class Cursor(Iter):
             out.append(self.fetchone())
         return out
 
-    def scroll(self, value, mode="relative"):
+    def scroll(self, value, mode='relative'):
         """Move the row cursor.
 
         Parameters
@@ -256,13 +256,17 @@ class Cursor(Iter):
             to position to a row by its absolute index within the result set
             (zero-indexed).
         """
-        if mode == "absolute":
-            if value > 0:
-                self.pos = value
-            else:
-                raise DataError("row number not valid:" + str(value))
-        elif mode == "relative":
-            self.pos += value
+        if mode == 'relative':
+            new_pos = self.pos + value
+        elif mode == 'absolute':
+            new_pos = value
+        else:
+            raise ValueError("Invalid mode. Must be 'relative' or 'absolute'")
+    
+        if new_pos < 0 or new_pos >= self._rowcount:
+            raise IndexError("Attempt to scroll outside of result set bounds")
+    
+        self.pos = new_pos
 
     def close(self):
         """Close the cursor object and free all resources.  This implementation
