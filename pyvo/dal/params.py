@@ -90,11 +90,8 @@ class Converter:
         """
         Serialize for use in DAL Queries
         """
-        if isinstance(value, list):
-            # multiple values
-            return [str(_) for _ in value]
-        else:
-            return str(value)
+        return get_votable_converter(self._param).output(
+            value, np.zeros_like(value))
 
 
 class Number(Converter):
