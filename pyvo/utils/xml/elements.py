@@ -444,6 +444,21 @@ class ContentMixin(Element):
         pass
 
     def _content_parse(self, content):
+        """Parse the content of the element.
+    
+        This base implementation simply returns the content as-is. Subclasses
+        can override this to provide custom parsing behavior.
+    
+        Parameters
+        ----------
+        content : str
+            The raw content from the XML element
+        
+        Returns
+        -------
+        str
+            The parsed content (same as input in this base implementation)
+        """
         return content
 
     @property
