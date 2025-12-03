@@ -147,7 +147,7 @@ def get_RegTAP_query(*constraints: rtcons.Constraint,
     # to users and is just the conscequence of having retrofitted service
     # sensing into the API.
     if service is None:
-        service = get_RegTAP_service()
+        pass
 
     constraints = list(constraints) + rtcons.keywords_to_constraints(kwargs)
 
