@@ -260,7 +260,6 @@ class MivotViewer:
         """
         if self._annotation_seeker is None:
             return None
-        templates_models = {}
         gni = self._annotation_seeker.get_instance_dmtypes()[Ele.TEMPLATES]
         for tid, tmplids in gni.items():
             templates_models[tid] = {Ele.COLLECTION: [], Ele.INSTANCE: tmplids}
