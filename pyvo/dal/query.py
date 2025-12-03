@@ -881,9 +881,6 @@ class Record(Mapping):
            the filename extension to use.  If None, the result of
            ``suggest_extension()`` will be used.
         """
-        if not dir:
-            raise ValueError(
-                "make_dataset_filename(): no dir parameter provided")
         if not os.path.exists(dir):
             os.mkdir(dir)
         if not os.path.isdir(dir):
