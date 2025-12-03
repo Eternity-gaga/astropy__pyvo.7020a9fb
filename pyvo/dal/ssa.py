@@ -413,12 +413,6 @@ class SSAQuery(DALQuery):
                 'Radius must be exactly one value, expressing degrees')
 
             try:
-                # assume degrees
-                diameter = diameter * Unit("deg")
-            except ValueError:
-                raise valerr
-
-            try:
                 if len(diameter):
                     raise valerr
             except TypeError:
