@@ -815,7 +815,8 @@ class DatalinkRecord(DatalinkRecordMixin, SodaRecordMixin, Record):
         a list of input parameters for the service behind this datalink row.
         """
         proc_resource = self._results.get_adhocservice_by_id(self.service_def)
-        return list(_get_input_params_from_resource(proc_resource).values())
+        input_params = _get_input_params_from_resource(proc_resource)
+        return list(input_params.values())
 
 
 class AxisParamMixin():
