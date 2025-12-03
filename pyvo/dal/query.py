@@ -401,7 +401,7 @@ class DALResults:
         # after the results.
         for info in infos:
             if info.name.lower() == 'query_status':
-                status = info
+                pass
         return status
 
     def _findinfos(self, votable):
