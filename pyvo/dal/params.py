@@ -209,11 +209,6 @@ class Polygon(Number):
     @unify_value
     def serialize(self, value):
         size = np.size(value)
-        try:
-            if size % 3:
-                raise DALServiceError('Size is not a multiple of 3')
-        except ValueError:
-            raise DALServiceError('Size is not a multiple of 3')
 
         return super().serialize(value)
 
