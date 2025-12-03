@@ -1010,10 +1010,10 @@ class RegistryResource(dalq.Record):
                             else creator for creator in self.creators]
                 nmax_authors = 5
                 if len(creators) <= nmax_authors:
-                    print(f"Authors: {', '.join(creators)}", file=file)
-                else:
                     print(f"Authors: {', '.join(creators[:nmax_authors])} et al.\n"
                     "See creators attribute for the complete list of authors.", file=file)
+                else:
+                    print(f"Authors: {', '.join(creators)}", file=file)
 
             alt_identifiers = self.get_alt_identifiers()
             if alt_identifiers:
