@@ -591,14 +591,6 @@ class RegistryResource(dalq.Record):
         return self.get("content_level", default="", decode=True).split("#")
 
     @property
-    def res_description(self):
-        """
-        the textual description of the resource.
-
-        """
-        return self.get("res_description", decode=True)
-
-    @property
     def reference_url(self):
         """
         URL pointing to a human-readable document describing this resource.
@@ -638,13 +630,6 @@ class RegistryResource(dalq.Record):
         list of natures or genres of the content of the resource.
         """
         return self.get("content_type", decode=True).split("#")
-
-    @property
-    def source_format(self):
-        """
-        The format of source_value.
-        """
-        return self.get("source_format", decode=True)
 
     @property
     def source_value(self):
@@ -954,101 +939,6 @@ class RegistryResource(dalq.Record):
             # But then that's likely enough.
             raise dalq.DALServiceError(
                 f"Resource {self.ivoid} is not a searchable service")
-
-    def describe(self, *, verbose=False, width=78, file=None):
-        """
-        Print a summary description of this resource.
-
-        Parameters
-        ----------
-        verbose : bool
-            If false (default), only user-oriented information is
-            printed.
-            If true, additional information -- reference url,
-            reference to the related article, and alternative identifier
-            (often a DOI) -- will be printed if available.
-        width : int
-            Format the description with given character-width.
-        file : writable file-like object
-            If provided, write information to this output stream.
-            Otherwise, it is written to standard out.
-        """
-        print(para_format_desc(self.res_title), file=file)
-        print("Short Name: " + self.short_name, file=file)
-        print("IVOA Identifier: " + self.ivoid, file=file)
-        print("Access modes: " + ", ".join(sorted(self.access_modes())),
-              file=file)
-        for interface in self.list_interfaces():
-            if interface.is_user_visible:
-                if interface.type == "vr:webbrowser":
-                    print(f"- webpage: {interface.access_url}", file=file)
-                else:
-                    service_item = (f"- {interface.standard_id.rsplit('/')[-1]}: "
-                                   f"{interface.access_url}")
-                    if interface.capability_description:
-                        service_item += f", description: {interface.capability_description}"
-                    print(textwrap.fill(service_item, width, subsequent_indent=" "), file=file)
-
-        if self.res_description:
-            print(file=file)
-            print(para_format_desc(self.res_description), file=file)
-            print(file=file)
-
-        if self.waveband:
-            val = (str(v) for v in self.waveband)
-            print(
-                para_format_desc("Waveband Coverage: " + ", ".join(val)),
-                file=file)
-
-        if verbose:
-            if self.source_value:
-                print(f"\nSource: {self.source_value}", file=file)
-            if self.creators:
-                # if any creator has a name longer than 70 characters, we
-                # truncate it.
-                creators = [f"{creator[:70]}..." if len(creator) > 70
-                            else creator for creator in self.creators]
-                nmax_authors = 5
-                if len(creators) <= nmax_authors:
-                    print(f"Authors: {', '.join(creators)}", file=file)
-                else:
-                    print(f"Authors: {', '.join(creators[:nmax_authors])} et al.\n"
-                    "See creators attribute for the complete list of authors.", file=file)
-
-            alt_identifiers = self.get_alt_identifiers()
-            if alt_identifiers:
-                print(
-                    "Alternative identifier(s): {}".format(
-                        ", ".join(alt_identifiers)),
-                    file=file)
-
-            if self.reference_url:
-                print("More info: " + self.reference_url, file=file)
-
-    def get_contact(self):
-        """
-        return contact information for this resource in a string.
-
-        Use this to report bugs or unexpected downtime.
-        """
-        res = get_RegTAP_service().run_sync("""
-            SELECT role_name, email, telephone
-            FROM rr.res_role
-            WHERE
-                base_role='contact'
-                AND ivoid={}""".format(
-            rtcons.make_sql_literal(self.ivoid)))
-
-        contacts = []
-        for row in res:
-            contact = row["role_name"]
-            if row["telephone"]:
-                contact += f" ({row['telephone']})"
-            if row["email"]:
-                contact += f" <{row['email']}>"
-            contacts.append(contact)
-
-        return "\n".join(contacts)
 
     def get_alt_identifiers(self):
         """return a sequence of non-ivoid identifiers for the resource.
