@@ -13,10 +13,6 @@ class AuthURLs():
     VOSI capabilities, which are passed in via update_from_capabilities.
     """
 
-    def __init__(self):
-        self.full_urls = collections.defaultdict(set)
-        self.base_urls = collections.defaultdict(set)
-
     def update_from_capabilities(self, capabilities):
         """
         Update the URL to security method mapping using the
