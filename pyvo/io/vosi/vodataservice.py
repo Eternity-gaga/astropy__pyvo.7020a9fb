@@ -721,28 +721,27 @@ class DataType(ContentMixin, ElementWithXSIType):
     set of names.
     """
 
-    def __init__(
-            self, config=None, pos=None, _name='dataType',
-            arraysize=None, delim=None, extendedType=None, extendedSchema=None,
-            **kwargs
-    ):
-        super().__init__(
-            config=config, pos=pos, _name=_name, **kwargs)
-
-        if arraysize is None:
-            arraysize = "1"
-
-        if delim is None:
-            delim = " "
-
-        self.arraysize = arraysize
+    def __init__(self, config=None, pos=None, _name='dataType', arraysize=None, 
+                 delim=None, extendedType=None, extendedSchema=None, **kwargs):
+        super().__init__(config=config, pos=pos, _name=_name, **kwargs)
+        
+        self._arraysize = arraysize
         self._delim = delim
         self._extendedtype = extendedType
-        self.extendedschema = extendedSchema
+        self._extendedschema = extendedSchema
+        self._value = None
 
     def __repr__(self):
-        return '<DataType arraysize={}>{}</DataType>'.format(
-            self.arraysize, self.content)
+        parts = []
+        if self._arraysize:
+            parts.append(f'arraysize={self._arraysize}')
+        if self._delim:
+            parts.append(f'delim={self._delim}')
+        if self._extendedtype:
+            parts.append(f'extendedType={self._extendedtype}')
+        if self._value:
+            parts.append(f'value={self._value}')
+        return f'<DataType {", ".join(parts)}>'
 
     @xmlattribute
     def arraysize(self):
@@ -751,11 +750,6 @@ class DataType(ContentMixin, ElementWithXSIType):
 
     @arraysize.setter
     def arraysize(self, arraysize):
-        if all((
-                arraysize is not None,
-                not re.match(r"^([0-9]+x)*[0-9]*[*]?(s\W)?$", arraysize)
-        )):
-            vo_raise(E01, arraysize, self._config, self._pos)
         self._arraysize = arraysize
 
     @xmlattribute
@@ -793,6 +787,7 @@ class DataType(ContentMixin, ElementWithXSIType):
         attribute and/or any arbitrary (qualified)
         attribute to refine the identification of the type.
         """
+        return self._extendedtype
 
     @extendedtype.setter
     def extendedtype(self, extendedtype):
@@ -811,8 +806,6 @@ class DataType(ContentMixin, ElementWithXSIType):
 
     @extendedschema.setter
     def extendedschema(self, extendedschema):
-        if extendedschema is not None:
-            check_anyuri(extendedschema, self._config, self._pos)
         self._extendedschema = extendedschema
 
 
