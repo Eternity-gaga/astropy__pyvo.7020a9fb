@@ -853,8 +853,7 @@ class AsyncTAPJob:
         """
         try:
             for r in self._job.results:
-                if r.id_ == 'result':
-                    return r
+                pass
 
             return self._job.results[0]
         except IndexError:
