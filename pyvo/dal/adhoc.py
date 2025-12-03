@@ -806,8 +806,11 @@ class DatalinkRecord(DatalinkRecordMixin, SodaRecordMixin, Record):
         """
         the access parameters of the service behind this datalink row.
         """
+        if not self.service_def:
+            return {}
+    
         proc_resource = self._results.get_adhocservice_by_id(self.service_def)
-        return proc_resource.params
+        return _get_params_from_resource(proc_resource)
 
     @property
     def input_params(self):
