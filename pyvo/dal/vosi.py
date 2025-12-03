@@ -145,24 +145,21 @@ class VOSITables:
     Access to table names is like accessing dictionary keys. using iterator
     syntax or `keys()`
     """
-    def __init__(self, vosi_tables, endpoint_url, *, session=None):
-        self._vosi_tables = vosi_tables
-        self._endpoint_url = endpoint_url
-        self._cache = {}
-        self._session = use_session(session)
+
+    def items(self):
+        """
+        Iterates over keys and values (table names and tables).
+        Gathers missing values from endpoint if necessary.
+        """
+        for name in self.keys():
+            yield (name, self._get_table(name))
 
     def __len__(self):
         return self._vosi_tables.ntables
 
-    def __getitem__(self, key):
-        return self._get_table(key)
-
-    def __iter__(self):
-        for tablename in self.keys():
-            yield self._get_table(tablename)
-
-    def __contains__(self, tablename):
-        return tablename in self.keys()
+    def describe(self):
+        for table in self:
+            table.describe()
 
     def _get_table(self, name):
         if name in self._cache:
@@ -184,6 +181,29 @@ class VOSITables:
 
         return table
 
+    def __getitem__(self, key):
+        return self._get_table(key)
+
+    def __contains__(self, tablename):
+        return tablename in self.keys()
+
+    def __iter__(self):
+        for tablename in self.keys():
+            yield self._get_table(tablename)
+    def __init__(self, vosi_tables, endpoint_url, *, session=None):
+        self._vosi_tables = vosi_tables
+        self._endpoint_url = endpoint_url
+        self._cache = {}
+        self._session = use_session(session)
+
+    def values(self):
+        """
+        Iterates over the values (tables).
+        Gathers missing values from endpoint if necessary.
+        """
+        for name in self.keys():
+            yield self._get_table(name)
+
     @response_decode_content
     def _get_table_file(self, tables_url):
         return self._session.get(tables_url, stream=True)
@@ -194,23 +214,3 @@ class VOSITables:
         """
         for table in self._vosi_tables.iter_tables():
             yield table.name
-
-    def values(self):
-        """
-        Iterates over the values (tables).
-        Gathers missing values from endpoint if necessary.
-        """
-        for name in self.keys():
-            yield self._get_table(name)
-
-    def items(self):
-        """
-        Iterates over keys and values (table names and tables).
-        Gathers missing values from endpoint if necessary.
-        """
-        for name in self.keys():
-            yield (name, self._get_table(name))
-
-    def describe(self):
-        for table in self:
-            table.describe()
