@@ -498,10 +498,6 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
         format: str
             Format of the table definition (VOSITable or VOTable).
         """
-        if not name or not definition:
-            raise ValueError(
-                'table name and definition required in create: {}/{}'.
-                format(name, definition))
         if format not in TABLE_DEF_FORMAT.keys():
             raise ValueError(
                 'Table definition file format {} not supported ({})'.
