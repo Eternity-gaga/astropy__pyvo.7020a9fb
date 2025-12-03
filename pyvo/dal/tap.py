@@ -127,20 +127,6 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
         if hasattr(self._session, 'update_from_capabilities'):
             self._session.update_from_capabilities(self.capabilities)
 
-    def get_tap_capability(self):
-        """
-        returns the (first) TAP capability of this service.
-
-        Returns
-        -------
-        A `~pyvo.io.vosi.tapregext.TableAccess` instance.
-        """
-        for capa in self.capabilities:
-            if isinstance(capa, tr.TableAccess):
-                return capa
-        raise DALServiceError("Invalid TAP service: Does not"
-            " expose a tr:TableAccess capability")
-
     @property
     def tables(self):
         """
@@ -221,22 +207,6 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
         except AttributeError:
             pass
         raise DALServiceError("Default limit not exposed by the service")
-
-    @property
-    def hardlimit(self):
-        """
-        the hard output limit.
-
-        Raises
-        ------
-        DALServiceError
-            if the property is not exposed by the service
-        """
-        try:
-            return self.get_tap_capability().outputlimit.hard.content
-        except AttributeError:
-            pass
-        raise DALServiceError("Hard limit not exposed by the service")
 
     @property
     def upload_methods(self):
@@ -388,27 +358,6 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
             self.baseurl, query, mode=mode, language=language, maxrec=maxrec,
             uploads=uploads, session=self._session, **keywords)
 
-    def get_job(self, job_id):
-        """
-        Returns the job corresponding to an ID. Note that the caller must be
-        able to see the job in the current security context.
-
-        Parameters
-        ----------
-        job_id : str
-            ID of the job to view
-
-        Returns
-        -------
-        `~pyvo.io.uws.tree.JobSummary` corresponding to the job ID
-        """
-        response = self._session.get(
-            self.baseurl + '/async/' + job_id,
-            stream=True)
-        response.raw.read = partial(response.raw.read,
-                                    decode_content=True)
-        return uws.parse_job(response.raw.read)
-
     def get_job_list(self, *, phases=None, after=None, last=None,
                      short_description=True):
         """
@@ -531,37 +480,6 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
 
         response = self._session.delete(
             '{}/tables/{}'.format(self.baseurl, name))
-        response.raise_for_status()
-
-    @prototype_feature('cadc-tb-upload')
-    def load_table(self, name, source, *, format='tsv'):
-        """
-        Loads content to a table
-
-        Parameters
-        ----------
-        name: str
-            Name of the table
-        source: stream with a read method
-            Stream containing the data to be loaded
-        format: str
-            Format of the data source: tab-separated values(tsv),
-            comma-separated values (csv) or FITS table (FITSTable)
-        """
-        if not name or not source:
-            raise ValueError(
-                'table name and source required in upload: {}/{}'.
-                format(name, source))
-        if format not in TABLE_UPLOAD_FORMAT.keys():
-            raise ValueError(
-                'Table content file format {} not supported ({})'.
-                format(format, ' '.join(TABLE_UPLOAD_FORMAT.keys())))
-
-        headers = {'Content-Type': TABLE_UPLOAD_FORMAT[format]}
-        response = self._session.post(
-            '{}/load/{}'.format(self.baseurl, name),
-            headers=headers,
-            data=source)
         response.raise_for_status()
 
     @prototype_feature('cadc-tb-upload')
