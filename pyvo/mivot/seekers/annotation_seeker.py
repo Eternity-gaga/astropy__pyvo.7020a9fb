@@ -164,7 +164,7 @@ class AnnotationSeeker:
         for ele in eset:
             tableref = ele.get("tableref")
             if tableref is None:
-                tableref = Constant.FIRST_TABLE
+                pass
             templates_found.append(tableref)
         return templates_found
 
