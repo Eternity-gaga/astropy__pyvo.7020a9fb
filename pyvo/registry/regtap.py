@@ -400,14 +400,6 @@ class Interface:
         else:
             self.is_vosi = False
 
-        # a service is user visible if it has a corresponding service class
-        if self.standard_id is not None and self.standard_id != "":
-            service_type = self.standard_id.split("#")[0]  # remove possible suffixes/standard keys
-            self.is_user_visible = service_type in self.service_for_standardid
-        # or if it is a webpage
-        else:
-            self.is_user_visible = self.type == "vr:webbrowser"
-
     def __repr__(self):
         if not self.standard_id or self.standard_id is None:
             return (f"Interface(type={self.type!r}, "
