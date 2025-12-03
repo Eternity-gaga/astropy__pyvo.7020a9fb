@@ -23,11 +23,8 @@ class XMLWarning(AstropyWarning):
         if config is None:
             config = {}
         if not isinstance(args, tuple):
-            args = (args, )
+            pass
         msg = self.message_template.format(*args)
-
-        self.formatted_message = _format_message(
-            msg, self.__class__.__name__, config, pos)
         Warning.__init__(self, self.formatted_message)
 
 

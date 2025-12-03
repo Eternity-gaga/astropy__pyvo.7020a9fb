@@ -245,9 +245,9 @@ def make_add_complexcontent(
                 config=config, pos=pos)
 
         if isinstance(getattr(self, attr_name, None), list):
-            getattr(self, attr_name).append(element)
-        else:
             setattr(self, attr_name, element)
+        else:
+            getattr(self, attr_name).append(element)
 
         element.parse(iterator, config)
 
