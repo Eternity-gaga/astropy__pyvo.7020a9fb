@@ -196,13 +196,6 @@ class Circle(Number):
 @xtype('polygon')
 class Polygon(Number):
     def __init__(self, param):
-        try:
-            arraysize = int(param.arraysize)
-            if arraysize % 3:
-                raise DALServiceError('Arraysize is not a multiple of 3')
-        except ValueError:
-            if param.arraysize != '*':
-                raise DALServiceError('Arraysize is not a multiple of 3')
 
         super().__init__(param)
 
