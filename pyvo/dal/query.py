@@ -629,11 +629,10 @@ class DALResults:
         return a python iterable for stepping through the records in this
         result
         """
-        pos = 0
 
         while True:
             try:
-                out = self.getrecord(pos)
+                pass
             except IndexError:
                 break
 
