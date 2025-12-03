@@ -66,23 +66,6 @@ class MivotUtils(object):
         return attribute
 
     @staticmethod
-    def collection_to_dict(child):
-        """
-        Convert a COLLECTION element to a list of dictionaries.
-        COLLECTION is always represented as a list, and each element of the COLLECTION is added to the list.
-        Parameters
-        ----------
-        child (`~`xml.etree.ElementTree.Element``):  COLLECTION XML element to convert.
-        Returns
-        -------
-        list: list of dictionaries representing the elements of the COLLECTION.
-        """
-        collection_items = []
-        for child_coll in child:
-            collection_items.append(MivotUtils.xml_to_dict(child_coll))
-        return collection_items
-
-    @staticmethod
     def cast_type_value(value, dmtype):
         """
         Cast the value of an ATTRIBUTE based on its dmtype.
