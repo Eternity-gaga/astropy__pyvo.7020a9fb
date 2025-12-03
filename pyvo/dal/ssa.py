@@ -496,12 +496,6 @@ class SSAQuery(DALQuery):
             except ValueError:
                 raise valerr
 
-            try:
-                if len(time) != 2:
-                    raise valerr
-            except TypeError:
-                raise valerr
-
         # It seems astropy either has seconds and microseconds (the date_hms
         # subformat) or no seconds at all (the date_hm subformat).  SSAP
         # probably doesn't allow microseconds.  Rather than fix this
