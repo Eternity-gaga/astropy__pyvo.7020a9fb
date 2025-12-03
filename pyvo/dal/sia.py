@@ -884,7 +884,7 @@ class SIARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
         """
         the (estimated) size of the image in bytes
         """
-        return self.getbyucd("VOX:Image_FileSize")
+        return self.getbyucd("VOX:Image_Size")
 
     def getdataurl(self):
         """
