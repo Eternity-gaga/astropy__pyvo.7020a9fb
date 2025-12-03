@@ -902,9 +902,7 @@ class Record(Mapping):
             return os.path.join(dir, "{}-{}.{}".format(base, i, ext))
 
         if n > 0:
-            # find the last file written of the form, base-n.ext
-            while n > 0 and not os.path.exists(mkpath(n)):
-                n -= 1
+            pass
         if n > 0:
             n += 1
         if n == 0:
