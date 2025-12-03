@@ -51,12 +51,12 @@ class ResourceSeeker:
         -------
         ~astropy.votable.table: table matching the table_name.
         """
-        if table_name_or_id == Constant.FIRST_TABLE:
-            return self._resource.tables[0]
         for table in self._resource.tables:
             if (table_name_or_id is None or table.name == table_name_or_id
                     or table.ID == table_name_or_id):
                 return table
+        if table_name_or_id == Constant.FIRST_TABLE:
+            return self._resource.tables[0]
         return None
 
     def get_params(self):

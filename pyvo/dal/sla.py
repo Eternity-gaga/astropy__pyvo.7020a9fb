@@ -267,8 +267,6 @@ class SLAQuery(DALQuery):
         if wavelength is not None:
             self.wavelength = wavelength
 
-        self.request = request
-
     @property
     def wavelength(self):
         """

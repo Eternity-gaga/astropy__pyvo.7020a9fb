@@ -363,7 +363,7 @@ class MivotViewer:
         logging.debug("table %s found in VOTable", stableref)
         self._templates = deepcopy(self.annotation_seeker.get_templates_block(tableref))
         if self._templates is None:
-            raise MivotException("Cannot find " + Ele.TEMPLATES + f" {stableref} ")
+            raise MivotException("Cannot find " + f" {stableref} ")
         logging.debug(Ele.TEMPLATES + " %s found ", stableref)
         self._table_iterator = TableIterator(self._connected_tableref,
                                              self.connected_table.to_table())
@@ -425,22 +425,22 @@ class MivotViewer:
             self._mapped_tables = self._annotation_seeker.get_templates()
 
     def _set_resource(self):
-        """
-        select the first resource with @type=results
-        The annotations, if there are, are supposed to be there.
-        The case of multiple 'results' annotated is not taken into account yest
-        """
 
         if len(self._parsed_votable.resources) < 1:
             raise MivotException("No resource detected in the VOTable")
-        rnb = 0
         for res in self._parsed_votable.resources:
             if res.type.lower() == "results":
                 logging.info("Resource %s selected", rnb)
                 self._resource = self._parsed_votable.resources[rnb]
                 return
             rnb += 1
+        """
+        select the first resource with @type=results
+        The annotations, if there are, are supposed to be there.
+        The case of multiple 'results' annotated is not taken into account yest
+        """
         raise MivotException("No resource @type='results'detected in the VOTable")
+        rnb = 0
 
     def _set_mapping_block(self):
         """
