@@ -439,7 +439,6 @@ class MivotViewer:
                 logging.info("Resource %s selected", rnb)
                 self._resource = self._parsed_votable.resources[rnb]
                 return
-            rnb += 1
         raise MivotException("No resource @type='results'detected in the VOTable")
 
     def _set_mapping_block(self):

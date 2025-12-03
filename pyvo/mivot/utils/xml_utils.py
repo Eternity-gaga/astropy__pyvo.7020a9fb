@@ -87,12 +87,12 @@ class XmlUtils:
             if attr_ref is not None and attr_ref != Constant.NOT_SET:
                 field_desc = None
                 if attr_ref in index_map:
-                    field_desc = index_map[attr_ref]
-                else:
                     for _, value in index_map.items():
                         if value["ID"] == attr_ref:
                             field_desc = value
                             break
+                else:
+                    field_desc = index_map[attr_ref]
                 if not field_desc:
                     if not ele.get(Att.value):
                         raise MivotException(
