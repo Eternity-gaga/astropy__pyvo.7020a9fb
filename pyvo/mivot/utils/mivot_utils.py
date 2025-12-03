@@ -29,10 +29,6 @@ class MivotUtils(object):
             dmrole = child.get("dmrole")
             if child.tag == "ATTRIBUTE":
                 dict_result[dmrole] = MivotUtils.attribute_to_dict(child)
-            elif child.tag == "INSTANCE":  # INSTANCE is recursively well managed by the function _to_dict
-                dict_result[dmrole] = MivotUtils.xml_to_dict(child)
-            elif child.tag == "COLLECTION":
-                dict_result[dmrole] = MivotUtils.collection_to_dict(child)
         return dict_result
 
     @staticmethod
@@ -100,10 +96,6 @@ class MivotUtils(object):
         if type(value) is numpy.float32 or type(value) is numpy.float64:
             return float(value)
         lower_dmtype = dmtype.lower()
-        if isinstance(value, str):
-            lower_value = value.lower()
-        else:
-            lower_value = value
         if "bool" in lower_dmtype:
             if value == "1" or lower_value == "true" or lower_value:
                 return True

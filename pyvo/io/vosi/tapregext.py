@@ -266,7 +266,6 @@ class Language(Element):
         -------
         A (possibly empty) list of `~pyvo.io.vosi.tapregext.LanguageFeature` elements
         """
-        ivoid = ivoid.lower()
         for features in self.languagefeaturelists:
             if features.type.lower() == ivoid:
                 return features
@@ -438,17 +437,6 @@ class TAPCapRestriction(vr.Capability):
 
 @vr.Capability.register_xsi_type('tr:TableAccess')
 class TableAccess(TAPCapRestriction):
-    def __init__(self, config=None, pos=None, _name='capability', **kwargs):
-        super().__init__(config, pos, _name, **kwargs)
-
-        self._datamodels = HomogeneousList(DataModelType)
-        self._languages = HomogeneousList(Language)
-        self._outputformats = HomogeneousList(OutputFormat)
-        self._uploadmethods = HomogeneousList(UploadMethod)
-        self.retentionperiod = None
-        self.executionduration = None
-        self.outputlimit = None
-        self.uploadlimit = None
 
     def describe(self):
         """
@@ -572,12 +560,3 @@ class TableAccess(TAPCapRestriction):
     @uploadlimit.setter
     def uploadlimit(self, uploadlimit, cls=DataLimits):
         self._uploadlimit = uploadlimit
-
-    def parse(self, iterator, config):
-        super().parse(iterator, config)
-
-        if not self.languages:
-            warn_or_raise(W20, W20, config=config, pos=self._pos)
-
-        if not self.outputformats:
-            warn_or_raise(W21, W21, config=config, pos=self._pos)

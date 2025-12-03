@@ -274,8 +274,7 @@ class W25(VOSIWarning, XMLWarning):
     """
     The `uploadLimit` element must not occur more than once.
     """
-    message_template = (
-        "The uploadLimit element must not occur more than once")
+    message_template = 'The uploadLimit element must not occur more than once'
 
 
 class W26(VOSIWarning, XMLWarning):

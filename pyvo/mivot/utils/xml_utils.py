@@ -82,29 +82,6 @@ class XmlUtils:
         index_map : dict
             A dictionary mapping ref values to column indices.
         """
-        for ele in XPath.x_path(mapping_block, ".//ATTRIBUTE"):
-            attr_ref = ele.get(Att.ref)
-            if attr_ref is not None and attr_ref != Constant.NOT_SET:
-                field_desc = None
-                if attr_ref in index_map:
-                    field_desc = index_map[attr_ref]
-                else:
-                    for _, value in index_map.items():
-                        if value["ID"] == attr_ref:
-                            field_desc = value
-                            break
-                if not field_desc:
-                    if not ele.get(Att.value):
-                        raise MivotException(
-                            f"Attribute {ele.get(Att.dmrole)} can not be set:"
-                            f" references a non existing column: {attr_ref} "
-                            f"and has no default value")
-                    else:
-                        ele.attrib.pop(Att.ref, None)
-                if field_desc:
-                    ele.attrib[Constant.COL_INDEX] = str(field_desc["indx"])
-                    if field_desc["ID"] != attr_ref:
-                        ele.set(Att.ref, field_desc["ID"])
 
     @staticmethod
     def add_column_units(mapping_block, unit_map):
