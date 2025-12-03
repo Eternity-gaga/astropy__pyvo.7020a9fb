@@ -631,15 +631,6 @@ class DALResults:
         """
         pos = 0
 
-        while True:
-            try:
-                out = self.getrecord(pos)
-            except IndexError:
-                break
-
-            yield out
-            pos += 1
-
     def broadcast_samp(self, *, client_name=None):
         """
         Broadcast the table to ``client_name`` via SAMP
