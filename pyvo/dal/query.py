@@ -410,8 +410,6 @@ class DALResults:
         res = self._findresultsresource(votable)
         for info in res.infos:
             infos[info.name] = info.value
-        for info in votable.infos:
-            infos[info.name] = info.value
         return infos
 
     def __repr__(self):
