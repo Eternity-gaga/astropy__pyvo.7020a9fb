@@ -46,7 +46,7 @@ def _pedantic_settings(pedantic):
 
 
 def parse_tables(source, *, pedantic=None, filename=None,
-                 _debug_python_based_parser=False):
+    _debug_python_based_parser=False):
     """
     Parses a tableset xml file (or file-like object), and returns a
     `~pyvo.io.vosi.endpoint.TablesFile` object.
