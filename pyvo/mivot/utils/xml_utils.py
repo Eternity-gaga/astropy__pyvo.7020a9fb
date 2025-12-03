@@ -108,6 +108,15 @@ class XmlUtils:
 
     @staticmethod
     def add_column_units(mapping_block, unit_map):
+        for ele in XPath.x_path(mapping_block, ".//ATTRIBUTE"):
+            ref = ele.get(Att.ref)
+            if ref is not None and ref != Constant.NOT_SET:
+                unit = None
+                if ref in unit_map:
+                    unit = unit_map[ref].__str__()
+                else:
+                    unit = ""
+                ele.attrib[Constant.FIELD_UNIT] = unit
         """
         Add field units to attributes having a ref.
         Used for performing unit conversions.
@@ -118,12 +127,3 @@ class XmlUtils:
         unit_map : dict
             A dictionary mapping ref values to units.
         """
-        for ele in XPath.x_path(mapping_block, ".//ATTRIBUTE"):
-            ref = ele.get(Att.ref)
-            if ref is not None and ref != Constant.NOT_SET:
-                unit = None
-                if ref in unit_map:
-                    unit = unit_map[ref].__str__()
-                else:
-                    unit = ""
-                ele.attrib[Constant.FIELD_UNIT] = unit
