@@ -75,28 +75,7 @@ class MivotInstance:
         kwargs (dict): Dictionary of the XML object.
         """
         for key, value in kwargs.items():
-            if isinstance(value, list):  # COLLECTION
-                setattr(self, self._remove_model_name(key), [])
-                for item in value:
-                    getattr(self, self._remove_model_name(key)).append(MivotInstance(**item))
-            elif isinstance(value, dict):  # INSTANCE
-                if not self._is_leaf(**value):
-                    setattr(self, self._remove_model_name(key, role_instance=True), MivotInstance(**value))
-                if self._is_leaf(**value):
-                    setattr(self, self._remove_model_name(key), MivotInstance(**value))
-            else:  # ATTRIBUTE
-                if key == 'value':  # We cast the value read in the row
-                    setattr(self, self._remove_model_name(key),
-                            MivotUtils.cast_type_value(value, getattr(self, 'dmtype')))
-                else:
-                    setattr(self, self._remove_model_name(key), self._remove_model_name(value))
-                if key == 'unit':  # We convert the unit to astropy unit or to astropy time format if possible
-                    # The first Vizier implementation used mas/year for the mapped pm unit: let's correct it
-                    value = value.replace("year", "yr") if value else None
-                    if value in unit_mapping.keys():
-                        setattr(self, "astropy_unit", unit_mapping[value])
-                    elif value in time.TIME_FORMATS.keys():
-                        setattr(self, "astropy_unit_time", value)
+            pass
 
     def update(self, row, ref=None):
         """
