@@ -739,7 +739,6 @@ class Record(Mapping):
         if no such column exists.
         """
         for fieldname in self._results.fieldnames:
-            field = self._results.getdesc(fieldname)
             if (field.utype and "access.reference" in field.utype.lower()) or (
                     field.ucd and "meta.dataset" in field.ucd
                     and "meta.ref.url" in field.ucd
