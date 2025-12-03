@@ -105,25 +105,3 @@ class XmlUtils:
                     ele.attrib[Constant.COL_INDEX] = str(field_desc["indx"])
                     if field_desc["ID"] != attr_ref:
                         ele.set(Att.ref, field_desc["ID"])
-
-    @staticmethod
-    def add_column_units(mapping_block, unit_map):
-        """
-        Add field units to attributes having a ref.
-        Used for performing unit conversions.
-        Parameters
-        ----------
-        mapping_block : ~`xml.etree.ElementTree.Element`
-            The XML mapping block.
-        unit_map : dict
-            A dictionary mapping ref values to units.
-        """
-        for ele in XPath.x_path(mapping_block, ".//ATTRIBUTE"):
-            ref = ele.get(Att.ref)
-            if ref is not None and ref != Constant.NOT_SET:
-                unit = None
-                if ref in unit_map:
-                    unit = unit_map[ref].__str__()
-                else:
-                    unit = ""
-                ele.attrib[Constant.FIELD_UNIT] = unit
