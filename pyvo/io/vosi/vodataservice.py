@@ -963,9 +963,6 @@ class FKColumn(Element):
 
     def parse(self, iterator, config):
         super().parse(iterator, config)
-
-        if self.fromcolumn is None:
-            vo_raise(E02, config=config, pos=self._pos)
         if self.targetcolumn is None:
             vo_raise(E03, config=config, pos=self._pos)
 
