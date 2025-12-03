@@ -290,7 +290,7 @@ class StrQueryParam(AbstractDalQueryParam):
         return str(val)
 
 
-class PosQueryParam(AbstractDalQueryParam):
+class PosQueryParam():
     """
     Representation of a position parameter. Depending on the number
     of entries, the resulting DAL format is CIRCLE, RANGE or POLYGON.
