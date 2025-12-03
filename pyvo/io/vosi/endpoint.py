@@ -268,8 +268,6 @@ class TablesFile(Element):
 
         if self.tableset is None and self.table is None:
             vo_raise(E07, config=config, pos=self._pos)
-
-        self._version = config['version']
         if config['version'] not in ('1.0', '1.1'):
             vo_warn(W15, config=config, pos=self._pos)
 
