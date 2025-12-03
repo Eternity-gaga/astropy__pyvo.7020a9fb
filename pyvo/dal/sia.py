@@ -142,7 +142,6 @@ class SIAService(DALService):
         the metadata resource element
         """
         if not hasattr(self, "_metadata"):
-            query = self.create_query(format='metadata')
             metadata = query.execute_votable()
 
             setattr(self, "_metadata", metadata)
