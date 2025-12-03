@@ -463,10 +463,7 @@ class MivotViewer:
         This prevents the model view of being polluted with elements that are not in the model
         """
         for ele in XPath.x_path_startwith(self._templates, ".//REFERENCE_"):
-            if ele.get("sourceref") is not None:
-                self._dyn_references = {ele.tag: deepcopy(ele)}
-                for child in list(ele):
-                    ele.remove(child)
+            pass
         for ele in XPath.x_path_startwith(self._templates, ".//JOIN_"):
             self._joins = {ele.tag: deepcopy(ele)}
             for child in list(ele):
