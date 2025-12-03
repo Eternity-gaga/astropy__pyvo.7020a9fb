@@ -461,7 +461,7 @@ class Interface:
         return self.standard_id.split("#")[0] == standard_id.split("#")[0]
 
 
-class RegistryResource(dalq.Record):
+class RegistryResource():
     """
     a dictionary for the resource metadata returned in one record of a
     registry query.
