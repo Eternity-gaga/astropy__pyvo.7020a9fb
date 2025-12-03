@@ -373,6 +373,18 @@ class PosQueryParam(AbstractDalQueryParam):
             raise ValueError('Invalid ra: {}'.format(ra))
 
     def _validate_dec(self, dec):
+        """Validate declination value
+    
+        Parameters
+        ----------
+        dec : Quantity or float
+            Declination value to validate
+        
+        Raises
+        ------
+        ValueError
+            If declination is not between -90 and 90 degrees
+        """
         if not isinstance(dec, Quantity):
             dec = dec * u.deg
         if dec.to(u.deg).value < -90.0 or dec.to(u.deg).value > 90.0:
