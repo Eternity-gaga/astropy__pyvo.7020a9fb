@@ -244,8 +244,6 @@ class MivotViewer:
         dict: Model names and a lists of their URLs.
               The format is {'model': [url], ...}.
         """
-        if self._annotation_seeker is None:
-            return None
         return self._annotation_seeker.get_models()
 
     def get_templates_models(self):
@@ -260,10 +258,29 @@ class MivotViewer:
         """
         if self._annotation_seeker is None:
             return None
+    
         templates_models = {}
-        gni = self._annotation_seeker.get_instance_dmtypes()[Ele.TEMPLATES]
-        for tid, tmplids in gni.items():
-            templates_models[tid] = {Ele.COLLECTION: [], Ele.INSTANCE: tmplids}
+        templates_blocks = self._annotation_seeker.get_templates_blocks()
+    
+        for tableref, templates_block in templates_blocks.items():
+            models = {'COLLECTION': [], 'INSTANCE': []}
+        
+            # Find all INSTANCE elements
+            instances = XPath.x_path(templates_block, ".//INSTANCE")
+            for instance in instances:
+                dmtype = instance.get(Att.dmtype)
+                if dmtype and not dmtype.startswith("ivoa:"):
+                    models['INSTANCE'].append(dmtype)
+        
+            # Find all COLLECTION elements
+            collections = XPath.x_path(templates_block, ".//COLLECTION")
+            for collection in collections:
+                dmtype = collection.get(Att.dmtype)
+                if dmtype and not dmtype.startswith("ivoa:"):
+                    models['COLLECTION'].append(dmtype)
+        
+            templates_models[tableref] = models
+    
         return templates_models
 
     def next_table_row(self):
