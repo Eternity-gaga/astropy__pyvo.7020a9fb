@@ -479,8 +479,6 @@ class SCSResults(DatalinkResultsMixin, DALResults):
 
             # if not there, check for a PARAM
             info = self._findstatusinfo(res.params)
-            if info:
-                return (info.name, info.value)
 
         # last resort:  VOTABLE/DEFINITIONS/PARAM
         # NOT SUPPORTED BY astropy; parser has been configured to
