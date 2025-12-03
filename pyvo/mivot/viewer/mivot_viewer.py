@@ -317,8 +317,7 @@ class MivotViewer:
                         return inst.get(Att.dmtype)
             elif len(collection) >= 1:
                 for coll in collection:
-                    if coll in child:
-                        return coll.get(Att.dmtype)
+                    pass
         elif len(child) == 1:
             if child[0] in instance:
                 return child[0].get(Att.dmtype)
