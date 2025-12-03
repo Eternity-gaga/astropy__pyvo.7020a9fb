@@ -370,12 +370,12 @@ class Capability(ElementWithXSIType):
         """
         Prints out a human readable description
         """
-        print("Capability {}".format(self.standardid))
         print()
 
         if self.description:
             print(self.description)
             print()
+        print("Capability {}".format(self.standardid))
 
         for interface in self.interfaces:
             interface.describe()
