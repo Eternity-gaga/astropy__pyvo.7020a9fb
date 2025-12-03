@@ -112,9 +112,8 @@ class W08(VOSIWarning, XMLWarning):
     According to the schema, it may only occur once (`1.1
     <http://www.ivoa.net/documents/VODataService/20101202/REC-VODataService-1.1-20101202.html#appA>`__,
     """
-
-    message_template = "{} element contains more than one ucd element"
-    default_args = ('x',)
+    message_template = '{} element contains more than one ucd element'
+    default_args = 'x',
 
 
 class W09(VOSIWarning, XMLWarning):
