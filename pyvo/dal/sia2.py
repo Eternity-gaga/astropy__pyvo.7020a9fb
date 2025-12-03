@@ -187,15 +187,6 @@ class SIA2Service(DALService, AvailabilityMixin, CapabilityMixin):
                 # authentication method except BasicAA which is not supported
                 # in pyvo. So pick any access url as long as it's not
                 if cap.standardid.lower() == SIA2_STANDARD_ID.lower():
-                    for interface in cap.interfaces:
-                        if interface.accessurls and \
-                                not (len(interface.securitymethods) == 1
-                                     and interface.securitymethods[0].standardid
-                                     == 'ivo://ivoa.net/sso#BasicAA'):
-                            self.query_ep = interface.accessurls[0].content
-                            break
-                    else:
-                        continue
                     break
 
     def search(self, pos=None, *, band=None, time=None, pol=None,
