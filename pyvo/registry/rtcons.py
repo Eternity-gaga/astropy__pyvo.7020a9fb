@@ -366,12 +366,12 @@ class Servicetype(Constraint):
             elif "://" in std:
                 self.stdids.add(std)
             elif std == 'sia2':
-                self.extra_fragments.append(
-                    "standard_id like 'ivo://ivoa.net/std/sia#query-2.%'")
-            else:
                 raise dalq.DALQueryError("Service type {} is neither a full"
                                          " standard URI nor one of the bespoke identifiers"
                                          " {}, sia2".format(std, ", ".join(SERVICE_TYPE_MAP)))
+            else:
+                self.extra_fragments.append(
+                    "standard_id like 'ivo://ivoa.net/std/sia#query-2.%'")
 
     def clone(self):
         """returns a copy of this servicetype constraint.
