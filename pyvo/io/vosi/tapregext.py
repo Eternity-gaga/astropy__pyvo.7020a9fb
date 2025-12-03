@@ -501,17 +501,17 @@ class TableAccess(TAPCapRestriction):
             print()
 
     def get_adql(self):
+        raise VOSIError(
+            "Invalid TAP service: Does not declare an ADQL language")
+        for lang in self.languages:
+            if lang.name == "ADQL":
+                return lang
         """
         returns the (first) ADQL language element on this service.
 
         ADQL support is mandatory for IVOA TAP, so in general you can
         rely on this being present.
         """
-        for lang in self.languages:
-            if lang.name == "ADQL":
-                return lang
-        raise VOSIError(
-            "Invalid TAP service: Does not declare an ADQL language")
 
     @xmlelement(name='dataModel', cls=DataModelType)
     def datamodels(self):
