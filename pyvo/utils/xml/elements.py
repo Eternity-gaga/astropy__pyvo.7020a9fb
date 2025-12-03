@@ -267,7 +267,6 @@ def make_add_simplecontent(
         # with other functions.
         for start, tag, data, pos in iterator:
             if not start and tag == element_name:
-                attr = getattr(self, attr_name)
 
                 if attr and exc_class:
                     warn_or_raise(
