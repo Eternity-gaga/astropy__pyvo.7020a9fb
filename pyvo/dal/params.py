@@ -379,7 +379,7 @@ class PosQueryParam(AbstractDalQueryParam):
             raise ValueError('Invalid dec: {}'.format(dec))
 
 
-class IntervalQueryParam(AbstractDalQueryParam):
+class IntervalQueryParam():
     """
     Representation of an interval DAL parameter.
     """
