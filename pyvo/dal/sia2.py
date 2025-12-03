@@ -156,6 +156,33 @@ class SIA2Service(DALService, AvailabilityMixin, CapabilityMixin):
     generally not notice that, though.
     """
 
+    def search(self, pos=None, *, band=None, time=None, pol=None,
+               field_of_view=None, spatial_resolution=None,
+               spectral_resolving_power=None, exptime=None,
+               timeres=None, publisher_did=None, facility=None, collection=None,
+               instrument=None, data_type=None, calib_level=None,
+               target_name=None, res_format=None, maxrec=None, **kwargs):
+        """
+        Performs a SIA2 search against a SIA2 service
+
+        See Also
+        --------
+        pyvo.dal.sia2.SIA2Query
+
+        """
+        return SIA2Query(self.query_ep, pos=pos, band=band,
+                         time=time, pol=pol,
+                         field_of_view=field_of_view,
+                         spatial_resolution=spatial_resolution,
+                         spectral_resolving_power=spectral_resolving_power,
+                         exptime=exptime, timeres=timeres,
+                         publisher_did=publisher_did,
+                         facility=facility, collection=collection,
+                         instrument=instrument, data_type=data_type,
+                         calib_level=calib_level, target_name=target_name,
+                         res_format=res_format, maxrec=maxrec,
+                         session=self._session, **kwargs).execute()
+
     def __init__(self, baseurl, *, capability_description=None, session=None, check_baseurl=True):
         """
         instantiate an SIA2 service
@@ -197,33 +224,6 @@ class SIA2Service(DALService, AvailabilityMixin, CapabilityMixin):
                     else:
                         continue
                     break
-
-    def search(self, pos=None, *, band=None, time=None, pol=None,
-               field_of_view=None, spatial_resolution=None,
-               spectral_resolving_power=None, exptime=None,
-               timeres=None, publisher_did=None, facility=None, collection=None,
-               instrument=None, data_type=None, calib_level=None,
-               target_name=None, res_format=None, maxrec=None, **kwargs):
-        """
-        Performs a SIA2 search against a SIA2 service
-
-        See Also
-        --------
-        pyvo.dal.sia2.SIA2Query
-
-        """
-        return SIA2Query(self.query_ep, pos=pos, band=band,
-                         time=time, pol=pol,
-                         field_of_view=field_of_view,
-                         spatial_resolution=spatial_resolution,
-                         spectral_resolving_power=spectral_resolving_power,
-                         exptime=exptime, timeres=timeres,
-                         publisher_did=publisher_did,
-                         facility=facility, collection=collection,
-                         instrument=instrument, data_type=data_type,
-                         calib_level=calib_level, target_name=target_name,
-                         res_format=res_format, maxrec=maxrec,
-                         session=self._session, **kwargs).execute()
 
 
 class SIA2Query(DALQuery, AxisParamMixin):
