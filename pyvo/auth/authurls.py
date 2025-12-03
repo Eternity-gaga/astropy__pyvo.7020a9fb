@@ -33,9 +33,6 @@ class AuthURLs():
                     url = u.content
                     exact = u.use == 'full'
 
-                    if not i.securitymethods:
-                        self.add_security_method_for_url(url, securitymethods.ANONYMOUS, exact)
-
                     for sm in i.securitymethods:
                         method = sm.standardid or securitymethods.ANONYMOUS
                         self.add_security_method_for_url(url, method, exact)
