@@ -600,8 +600,21 @@ class TableParam(BaseParam):
 
     @datatype.setter
     def datatype(self, datatype):
+        """Set the data type of the table parameter.
+    
+        Parameters
+        ----------
+        datatype : TableDataType
+            The data type to set. Must be an instance of TableDataType or one of its
+            subclasses.
+        
+        Raises
+        ------
+        ValueError
+            If datatype is not an instance of TableDataType.
+        """
         if datatype is not None and not isinstance(datatype, TableDataType):
-            raise ValueError("datatype must be an TableDataType object")
+            raise ValueError("datatype must be a TableDataType object")
         self._datatype = datatype
 
     @datatype.adder
