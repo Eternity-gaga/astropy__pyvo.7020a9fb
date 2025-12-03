@@ -56,6 +56,130 @@ class MivotViewer:
     MivotViewer is a PyVO table wrapper aiming at providing
     a model view on VOTable data read with usual tools.
     """
+
+    def get_globals_models(self):
+        """
+        Get collection types in GLOBALS.
+        Collection types are GLOBALS/COLLECTION/INSTANCE@dmtype:
+        used for collections of static objects.
+
+        Returns
+        -------
+        dict
+            A dictionary containing the dmtypes of all the top-level INSTANCE/COLLECTION of GLOBALS.
+            The structure of the dictionary is {'COLLECTION': [dmtypes], 'INSTANCE': [dmtypes]}.
+        """
+        if self._annotation_seeker is None:
+            return None
+        globals_models = {}
+        globals_models[Ele.COLLECTION] = self._annotation_seeker.get_globals_collection_dmtypes()
+        globals_models[Ele.INSTANCE] = self._annotation_seeker.get_globals_instance_dmtypes()
+        return globals_models
+
+    @property
+    def dm_instance(self):
+        """
+        returns
+        -------
+           A Python object (MivotInstance) built from the XML view of
+           the mapped model with attribute values set from the last values
+           of the last read data rows
+        """
+        return self._dm_instance
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        """ with statement implementation """
+        logging.info("MivotViewer closing..")
+
+    def _squash_join_and_references(self):
+        """
+        Remove both JOINs and REFERENCEs from the templates
+        and store them in to be resolved later on.
+        This prevents the model view of being polluted with elements that are not in the model
+        """
+        for ele in XPath.x_path_startwith(self._templates, ".//REFERENCE_"):
+            if ele.get("sourceref") is not None:
+                self._dyn_references = {ele.tag: deepcopy(ele)}
+                for child in list(ele):
+                    ele.remove(child)
+        for ele in XPath.x_path_startwith(self._templates, ".//JOIN_"):
+            self._joins = {ele.tag: deepcopy(ele)}
+            for child in list(ele):
+                ele.remove(child)
+
+    @property
+    def votable(self):
+        """
+        returns the Astropy parsed votable
+        """
+        return self._parsed_votable
+
+    def close(self):
+        """ with statement implementation """
+        logging.info("MivotViewer is closed")
+
+    def _get_model_view(self, resolve_ref=True):
+        """
+        Return an XML model view of the last read row.
+        This function resolves references by default.
+
+        Parameters
+        ----------
+        resolve_ref : bool, optional
+            If True, resolves the references. Default is True.
+        """
+        templates_copy = deepcopy(self._templates)
+        if resolve_ref is True:
+            while StaticReferenceResolver.resolve(self._annotation_seeker, self._connected_tableref,
+                                                  templates_copy) > 0:
+                pass
+            # Make sure the instances of the resolved references
+            # have both indexes and unit attribute
+            XmlUtils.add_column_indices(templates_copy,
+                                        self._resource_seeker
+                                        .get_id_index_mapping(self._connected_tableref))
+            XmlUtils.add_column_units(templates_copy,
+                                      self._resource_seeker
+                                      .get_id_unit_mapping(self._connected_tableref))
+        # for ele in templates_copy.xpath("//ATTRIBUTE"):
+        for ele in XPath.x_path(templates_copy, ".//ATTRIBUTE"):
+            ref = ele.get(Att.ref)
+            if ref is not None and ref != Constant.NOT_SET and Constant.COL_INDEX in ele.attrib:
+                index = ele.attrib[Constant.COL_INDEX]
+                ele.attrib[Att.value] = str(self._current_data_row[int(index)])
+        return templates_copy
+
+    @property
+    def resource_seeker(self):
+        """
+        Return an API to search various components in the VOTabel resource.
+        """
+        return self._resource_seeker
+
+    def _set_resource(self):
+        """
+        select the first resource with @type=results
+        The annotations, if there are, are supposed to be there.
+        The case of multiple 'results' annotated is not taken into account yest
+        """
+
+        if len(self._parsed_votable.resources) < 1:
+            raise MivotException("No resource detected in the VOTable")
+        rnb = 0
+        for res in self._parsed_votable.resources:
+            if res.type.lower() == "results":
+                logging.info("Resource %s selected", rnb)
+                self._resource = self._parsed_votable.resources[rnb]
+                return
+            rnb += 1
+        raise MivotException("No resource @type='results'detected in the VOTable")
+
+    def rewind(self):
+        """
+        Rewind the table iterator on the table the veizer is connected with.
+        """
+        if self._table_iterator:
+            self._table_iterator.rewind()
     def __init__(self, votable_path, tableref=None):
         """
         Constructor of the MivotViewer class.
@@ -103,151 +227,6 @@ class MivotViewer:
         except MappingException as mnf:
             logging.error(str(mnf))
 
-    def __enter__(self):
-        """ with statement implementation """
-        return self
-
-    def __exit__(self, exc_type, exc_value, traceback):
-        """ with statement implementation """
-        logging.info("MivotViewer closing..")
-
-    def close(self):
-        """ with statement implementation """
-        logging.info("MivotViewer is closed")
-
-    @property
-    def votable(self):
-        """
-        returns the Astropy parsed votable
-        """
-        return self._parsed_votable
-
-    @property
-    def annotation_seeker(self):
-        """
-        Return an API to search various components in the XML mapping block.
-        """
-        return self._annotation_seeker
-
-    @property
-    def resource_seeker(self):
-        """
-        Return an API to search various components in the VOTabel resource.
-        """
-        return self._resource_seeker
-
-    @property
-    def connected_table(self):
-        """
-        getter for the identifier the astropy.table
-        instance the viewer is connected to
-        """
-        return self._connected_table
-
-    @property
-    def connected_table_ref(self):
-        """ getter for the identifier the table the viewer is connected to """
-        return self._connected_tableref
-
-    @property
-    def dm_instance(self):
-        """
-        returns
-        -------
-           A Python object (MivotInstance) built from the XML view of
-           the mapped model with attribute values set from the last values
-           of the last read data rows
-        """
-        return self._dm_instance
-
-    @property
-    def xml_view(self):
-        """
-        returns
-        -------
-            The XML view on the current data row
-        """
-        return self.xml_viewer.view
-
-    @property
-    def xml_viewer(self):
-        """
-        returns
-            XMLViewer tuned to browse the TEMPLATES content
-        """
-        # build a first XMLViewer for extract the content of the TEMPLATES element
-        model_view = XMLViewer(self._get_model_view())
-        first_instance_dmype = self.get_first_instance_dmtype(tableref=self.connected_table_ref)
-        model_view.get_instance_by_type(first_instance_dmype)
-
-        # return an XMLViewer tuned to process the TEMPLATES content
-        return XMLViewer(model_view._xml_view)
-
-    @property
-    def table_row(self):
-        """ getter for the current astropy.table.array row """
-        return self._current_data_row
-
-    def next(self):
-        """
-        jump to the next table row and update the MivotInstance instance
-
-        returns
-        -------
-            MivotInstance: the updated instance or None
-                           it he able end has been reached
-        """
-        self.next_table_row()
-
-        if self._current_data_row is None:
-            return None
-
-        if self._dm_instance is None:
-            xml_instance = self.xml_viewer.view
-            self._dm_instance = MivotInstance(**MivotUtils.xml_to_dict(xml_instance))
-        self._dm_instance.update(self._current_data_row)
-        return self._dm_instance
-
-    def get_table_ids(self):
-        """
-        Return a list of the table located just below self._resource.
-        """
-        if self.resource_seeker is None:
-            return None
-        return self.resource_seeker.get_table_ids()
-
-    def get_globals_models(self):
-        """
-        Get collection types in GLOBALS.
-        Collection types are GLOBALS/COLLECTION/INSTANCE@dmtype:
-        used for collections of static objects.
-
-        Returns
-        -------
-        dict
-            A dictionary containing the dmtypes of all the top-level INSTANCE/COLLECTION of GLOBALS.
-            The structure of the dictionary is {'COLLECTION': [dmtypes], 'INSTANCE': [dmtypes]}.
-        """
-        if self._annotation_seeker is None:
-            return None
-        globals_models = {}
-        globals_models[Ele.COLLECTION] = self._annotation_seeker.get_globals_collection_dmtypes()
-        globals_models[Ele.INSTANCE] = self._annotation_seeker.get_globals_instance_dmtypes()
-        return globals_models
-
-    def get_models(self):
-        """
-        Get a dictionary of models and their URLs.
-
-        Returns
-        -------
-        dict: Model names and a lists of their URLs.
-              The format is {'model': [url], ...}.
-        """
-        if self._annotation_seeker is None:
-            return None
-        return self._annotation_seeker.get_models()
-
     def get_templates_models(self):
         """
         Get dmtypes (except ivoa:..) of all INSTANCE/COLLECTION of all TEMPLATES.
@@ -266,24 +245,23 @@ class MivotViewer:
             templates_models[tid] = {Ele.COLLECTION: [], Ele.INSTANCE: tmplids}
         return templates_models
 
-    def next_table_row(self):
-        """
-        Iterate once on the table row
-
-        Returns:
-             numpy row: the current table row of None if the end of the table has been reached
-        """
-        if self._table_iterator is None:
-            return None
-        self._current_data_row = self._table_iterator.get_next_row()
+    @property
+    def table_row(self):
+        """ getter for the current astropy.table.array row """
         return self._current_data_row
 
-    def rewind(self):
+    def get_models(self):
         """
-        Rewind the table iterator on the table the veizer is connected with.
+        Get a dictionary of models and their URLs.
+
+        Returns
+        -------
+        dict: Model names and a lists of their URLs.
+              The format is {'model': [url], ...}.
         """
-        if self._table_iterator:
-            self._table_iterator.rewind()
+        if self._annotation_seeker is None:
+            return None
+        return self._annotation_seeker.get_models()
 
     def get_first_instance_dmtype(self, tableref=None):
         """
@@ -371,36 +349,87 @@ class MivotViewer:
         self._set_column_indices()
         self._set_column_units()
 
-    def _get_model_view(self, resolve_ref=True):
+    def get_table_ids(self):
         """
-        Return an XML model view of the last read row.
-        This function resolves references by default.
+        Return a list of the table located just below self._resource.
+        """
+        if self.resource_seeker is None:
+            return None
+        return self.resource_seeker.get_table_ids()
 
-        Parameters
-        ----------
-        resolve_ref : bool, optional
-            If True, resolves the references. Default is True.
+    def _set_column_units(self):
         """
-        templates_copy = deepcopy(self._templates)
-        if resolve_ref is True:
-            while StaticReferenceResolver.resolve(self._annotation_seeker, self._connected_tableref,
-                                                  templates_copy) > 0:
-                pass
-            # Make sure the instances of the resolved references
-            # have both indexes and unit attribute
-            XmlUtils.add_column_indices(templates_copy,
-                                        self._resource_seeker
-                                        .get_id_index_mapping(self._connected_tableref))
-            XmlUtils.add_column_units(templates_copy,
-                                      self._resource_seeker
-                                      .get_id_unit_mapping(self._connected_tableref))
-        # for ele in templates_copy.xpath("//ATTRIBUTE"):
-        for ele in XPath.x_path(templates_copy, ".//ATTRIBUTE"):
-            ref = ele.get(Att.ref)
-            if ref is not None and ref != Constant.NOT_SET and Constant.COL_INDEX in ele.attrib:
-                index = ele.attrib[Constant.COL_INDEX]
-                ele.attrib[Att.value] = str(self._current_data_row[int(index)])
-        return templates_copy
+        Add field unit to attribute having a ref.
+        Used for performing unit conversions
+        """
+        unit_map = self._resource_seeker.get_id_unit_mapping(self._connected_tableref)
+        XmlUtils.add_column_units(self._templates, unit_map)
+
+    def __enter__(self):
+        """ with statement implementation """
+        return self
+
+    @property
+    def xml_viewer(self):
+        """
+        returns
+            XMLViewer tuned to browse the TEMPLATES content
+        """
+        # build a first XMLViewer for extract the content of the TEMPLATES element
+        model_view = XMLViewer(self._get_model_view())
+        first_instance_dmype = self.get_first_instance_dmtype(tableref=self.connected_table_ref)
+        model_view.get_instance_by_type(first_instance_dmype)
+
+        # return an XMLViewer tuned to process the TEMPLATES content
+        return XMLViewer(model_view._xml_view)
+
+    @property
+    def connected_table(self):
+        """
+        getter for the identifier the astropy.table
+        instance the viewer is connected to
+        """
+        return self._connected_table
+
+    def _set_column_indices(self):
+        """
+        Add column ranks to attribute having a ref.
+        Using ranks allow identifying columns even numpy raw have been serialised as []
+        """
+        index_map = self._resource_seeker.get_id_index_mapping(self._connected_tableref)
+        XmlUtils.add_column_indices(self._templates, index_map)
+
+    def next(self):
+        """
+        jump to the next table row and update the MivotInstance instance
+
+        returns
+        -------
+            MivotInstance: the updated instance or None
+                           it he able end has been reached
+        """
+        self.next_table_row()
+
+        if self._current_data_row is None:
+            return None
+
+        if self._dm_instance is None:
+            xml_instance = self.xml_viewer.view
+            self._dm_instance = MivotInstance(**MivotUtils.xml_to_dict(xml_instance))
+        self._dm_instance.update(self._current_data_row)
+        return self._dm_instance
+
+    def next_table_row(self):
+        """
+        Iterate once on the table row
+
+        Returns:
+             numpy row: the current table row of None if the end of the table has been reached
+        """
+        if self._table_iterator is None:
+            return None
+        self._current_data_row = self._table_iterator.get_next_row()
+        return self._current_data_row
 
     def _init_instance(self):
         """
@@ -415,6 +444,13 @@ class MivotViewer:
             self.rewind()
         return self._dm_instance
 
+    @property
+    def annotation_seeker(self):
+        """
+        Return an API to search various components in the XML mapping block.
+        """
+        return self._annotation_seeker
+
     def _set_mapped_tables(self):
         """
         Set the mapped tables with a list of the TEMPLATES tablerefs.
@@ -424,23 +460,19 @@ class MivotViewer:
         else:
             self._mapped_tables = self._annotation_seeker.get_templates()
 
-    def _set_resource(self):
-        """
-        select the first resource with @type=results
-        The annotations, if there are, are supposed to be there.
-        The case of multiple 'results' annotated is not taken into account yest
-        """
+    @property
+    def connected_table_ref(self):
+        """ getter for the identifier the table the viewer is connected to """
+        return self._connected_tableref
 
-        if len(self._parsed_votable.resources) < 1:
-            raise MivotException("No resource detected in the VOTable")
-        rnb = 0
-        for res in self._parsed_votable.resources:
-            if res.type.lower() == "results":
-                logging.info("Resource %s selected", rnb)
-                self._resource = self._parsed_votable.resources[rnb]
-                return
-            rnb += 1
-        raise MivotException("No resource @type='results'detected in the VOTable")
+    @property
+    def xml_view(self):
+        """
+        returns
+        -------
+            The XML view on the current data row
+        """
+        return self.xml_viewer.view
 
     def _set_mapping_block(self):
         """
@@ -455,35 +487,3 @@ class MivotViewer:
                             .replace("xmlns='http://www.ivoa.net/xml/mivot'", '')))
         self._annotation_seeker = AnnotationSeeker(self._mapping_block)
         logging.info("Mapping block found")
-
-    def _squash_join_and_references(self):
-        """
-        Remove both JOINs and REFERENCEs from the templates
-        and store them in to be resolved later on.
-        This prevents the model view of being polluted with elements that are not in the model
-        """
-        for ele in XPath.x_path_startwith(self._templates, ".//REFERENCE_"):
-            if ele.get("sourceref") is not None:
-                self._dyn_references = {ele.tag: deepcopy(ele)}
-                for child in list(ele):
-                    ele.remove(child)
-        for ele in XPath.x_path_startwith(self._templates, ".//JOIN_"):
-            self._joins = {ele.tag: deepcopy(ele)}
-            for child in list(ele):
-                ele.remove(child)
-
-    def _set_column_indices(self):
-        """
-        Add column ranks to attribute having a ref.
-        Using ranks allow identifying columns even numpy raw have been serialised as []
-        """
-        index_map = self._resource_seeker.get_id_index_mapping(self._connected_tableref)
-        XmlUtils.add_column_indices(self._templates, index_map)
-
-    def _set_column_units(self):
-        """
-        Add field unit to attribute having a ref.
-        Used for performing unit conversions
-        """
-        unit_map = self._resource_seeker.get_id_unit_mapping(self._connected_tableref)
-        XmlUtils.add_column_units(self._templates, unit_map)
