@@ -220,10 +220,9 @@ def object_mapping(obj):
                     fadd = make_add_simplecontent(
                         obj, descr.name, name, descr.multiple_exc)
                 else:
-                    fadd = make_add_complexcontent(
-                        obj, descr.name, name, descr.cls, descr.multiple_exc)
+                    pass
             else:
-                fadd = partial(descr.fadd, obj)
+                pass
 
             yield descr.name, fadd
 
