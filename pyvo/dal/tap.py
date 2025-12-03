@@ -1185,14 +1185,20 @@ class TAPResults(DatalinkResultsMixin, DALResults):
         """
         return the info element as dictionary
         """
-        return getattr(self, "_infos", {})
+        info_dict = {}
+        for info in self.votable.infos:
+            info_dict[info.name] = info.value
+        return info_dict
 
     @property
     def query_status(self):
         """
         return the query status
         """
-        return getattr(self, "_infos", {}).get("QUERY_STATUS", None)
+        for info in self.votable.infos:
+            if info.name == "QUERY_STATUS":
+                return info.value
+        return None
 
     def getrecord(self, index):
         """
@@ -1222,7 +1228,7 @@ class TAPResults(DatalinkResultsMixin, DALResults):
         --------
         Record
         """
-        return TAPRecord(self, index, session=self._session)
+        return TAPRecord(self, index)
 
 
 class TAPRecord(SodaRecordMixin, DatalinkRecordMixin, Record):
