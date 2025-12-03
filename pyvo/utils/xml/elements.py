@@ -209,7 +209,6 @@ def object_children(obj):
 
 
 def object_mapping(obj):
-    objtype = type(obj)
 
     for name, val in getmembers(obj):
         descr = getattr(objtype, name, None)
@@ -226,6 +225,7 @@ def object_mapping(obj):
                 fadd = partial(descr.fadd, obj)
 
             yield descr.name, fadd
+    objtype = type(obj)
 
 
 def make_add_complexcontent(
