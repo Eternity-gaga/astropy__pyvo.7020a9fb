@@ -920,7 +920,7 @@ class AsyncTAPJob:
 
         return self
 
-    def wait(self, *, phases=None, timeout=600.):
+    def wait(self, *, phases=None, timeout=600.0):
         """
         waits for the job to reach the given phases.
 
@@ -928,38 +928,43 @@ class AsyncTAPJob:
         ----------
         phases : list
             phases to wait for
+        timeout : float
+            maximum time to wait in seconds (default 600)
 
         Raises
         ------
         DALServiceError
             if the job is in a state that won't lead to an result
         """
-        if not phases:
-            phases = {"COMPLETED", "ABORTED", "ERROR"}
-
-        interval = 1.0
-        increment = 1.2
-
-        active_phases = {
-            "QUEUED", "EXECUTING", "RUN", "COMPLETED", "ERROR", "UNKNOWN"}
-
+        if phases is None:
+            phases = ["COMPLETED", "ERROR", "ABORTED", "HELD", "SUSPENDED"]
+    
+        start_time = datetime.now()
+        sleep_interval = 1.0  # start with 1 second intervals
+    
         while True:
+            # Update job status with long polling if supported
             self._update(wait_for_statechange=True, timeout=timeout)
-            # use the cached value
-            cur_phase = self._job.phase
-
-            if cur_phase not in active_phases:
+        
+            current_phase = self.phase
+            if current_phase in phases:
+                return self
+            
+            if current_phase not in ["PENDING", "QUEUED", "EXECUTING"]:
                 raise DALServiceError(
-                    "Cannot wait for job completion. Job is not active!")
-
-            if cur_phase in phases:
-                break
-
-            # fallback for uws 1.0 or unsupported WAIT parameter
-            sleep(interval)
-            interval = min(120, interval * increment)
-
-        return self
+                    f"Job entered unexpected phase: {current_phase}")
+                
+            # Check timeout
+            elapsed = (datetime.now() - start_time).total_seconds()
+            if elapsed >= timeout:
+                raise DALServiceError("Timeout while waiting for job completion")
+            
+            # Adaptive sleep - increase interval up to 5 seconds
+            sleep_interval = min(sleep_interval * 1.5, 5.0)
+            remaining = timeout - elapsed
+            sleep_time = min(sleep_interval, remaining)
+            if sleep_time > 0:
+                sleep(sleep_time)
 
     def delete(self):
         """
