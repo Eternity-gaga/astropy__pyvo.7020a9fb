@@ -670,277 +670,132 @@ class Record(Mapping):
         self._results = results
         self._index = index
         self._session = use_session(session)
-        self._mapping = collections.OrderedDict(
-            zip(
-                results.fieldnames,
-                results.resultstable.array.data[index]
-            )
-        )
 
     def __getitem__(self, key):
         try:
-            if key not in self._mapping:
-                key = self._results.resultstable.get_field_by_id(key).name
-
-            return self._mapping[key]
+            return self._results.getvalue(key, self._index)
         except KeyError:
-            raise KeyError("No such column: {}".format(key))
+            # Try case-insensitive match
+            for field in self._results.fieldnames:
+                if field.lower() == key.lower():
+                    return self._results.getvalue(field, self._index)
+            raise KeyError(key)
 
     def __iter__(self):
-        return iter(self._mapping)
+        return iter(self._results.fieldnames)
 
     def __len__(self):
-        return len(self._mapping)
+        return len(self._results.fieldnames)
 
     def __repr__(self):
-        return repr(tuple(self.values()))
+        return f"<Record index={self._index} fields={self._results.fieldnames}>"
 
     def get(self, key, default=None, decode=False):
-        """
-        This method mimics the dict get method and adds a decode parameter
-        to allow decoding of binary strings.
-        """
-        out = self._mapping.get(key, default)
-
-        if decode and isinstance(out, bytes):
-            out = out.decode('ascii')
-
-        return out
+        try:
+            value = self[key]
+            if decode and isinstance(value, bytes):
+                return value.decode('utf-8')
+            return value
+        except KeyError:
+            return default
 
     def getbyucd(self, ucd, default=None, decode=False):
-        """
-        return the column with the given ucd.
-        """
-        return self.get(
-            self._results.fieldname_with_ucd(ucd), default, decode)
+        fieldname = self._results.fieldname_with_ucd(ucd)
+        if fieldname is None:
+            return default
+        return self.get(fieldname, default, decode)
 
     def getbyutype(self, utype, default=None, decode=False):
-        """
-        return the column with the given utype.
-
-        Raises
-        ------
-        KeyError
-            if theres no column with the given utype.
-        """
-        return self.get(
-            self._results.fieldname_with_utype(utype), default, decode)
+        fieldname = self._results.fieldname_with_utype(utype)
+        if fieldname is None:
+            if default is not None:
+                return default
+            raise KeyError(f"No field with utype '{utype}' found")
+        return self.get(fieldname, default, decode)
 
     def getdataformat(self):
-        """
-        return the mimetype of the dataset described by this record.
-        """
-        return self.getbyucd('meta.code.mime', decode=True)
+        return self.getbyucd("meta.code.mime", None)
 
     def getdataurl(self):
-        """
-        return the URL contained in the access URL column which can be used
-        to retrieve the dataset described by this record.  None is returned
-        if no such column exists.
-        """
-        for fieldname in self._results.fieldnames:
-            field = self._results.getdesc(fieldname)
-            if (field.utype and "access.reference" in field.utype.lower()) or (
-                    field.ucd and "meta.dataset" in field.ucd
-                    and "meta.ref.url" in field.ucd
-            ):
-                out = self[fieldname]
-                if isinstance(out, bytes):
-                    out = out.decode('utf-8')
-                return out
-        return None
+        return self.getbyucd("meta.ref.url", None)
 
     def getdataobj(self):
-        """
-        return the appropriate data object suitable for the data content behind
-        this record.
-        """
-        return mime_object_maker(self.getdataurl(), self.getdataformat())
+        mime = self.getdataformat()
+        if not mime:
+            return None
+        return mime_object_maker(mime)
 
     @stream_decode_content
     def getdataset(self, timeout=None):
-        """
-        Get the dataset described by this record from the server.
-
-        Parameters
-        ----------
-        timeout : float
-           the time in seconds to allow for a successful
-           connection with server before failing with an
-           IOError (specifically, socket.timeout) exception
-
-        Returns
-        -------
-            A file-like object which may be read to retrieve the referenced
-            dataset.
-
-        Raises
-        ------
-        KeyError
-           if no datast access URL is included in the record
-        URLError
-           if the dataset access URL is invalid (note: subclass of IOError)
-        HTTPError
-           if an HTTP error occurs while accessing the dataset
-           (note: subclass of IOError)
-        socket.timeout
-           if the timeout is exceeded before a connection is established.
-           (note: subclass of IOError)
-        IOError
-           if some other error occurs while establishing the data stream.
-        """
         url = self.getdataurl()
         if not url:
-            raise KeyError("no dataset access URL recognized in record")
-
-        if timeout:
-            response = self._session.get(url, stream=True, timeout=timeout)
-        else:
-            response = self._session.get(url, stream=True)
+            raise KeyError("No data access URL in record")
+        
         try:
+            response = self._session.get(url, timeout=timeout, stream=True)
             response.raise_for_status()
-        except requests.RequestException as ex:
-            raise DALServiceError.from_except(ex, url)
+            return response.raw
+        except requests.exceptions.RequestException as e:
+            raise DALServiceError.from_except(e, url)
 
-        return response.raw
-
-    def cachedataset(self, *, filename=None, dir=".", timeout=None, bufsize=None):
-        """
-        retrieve the dataset described by this record and write it out to
-        a file with the given name.  If the file already exists, it will be
-        over-written.
-
-        Parameters
-        ----------
-        filename : str
-           the name of the file to write dataset to.  If the
-           value represents a relative path, it will be taken
-           to be relative to the value of the ``dir``
-           parameter.  If None, a default name is attempted
-           based on the record title and format.
-        dir : str
-           the directory to write the file into.  This value
-           will be ignored if filename is an absolute path.
-        timeout : int
-           the time in seconds to allow for a successful
-           connection with server before failing with an
-           IOError (specifically, socket.timeout) exception
-        bufsize : int
-           a buffer size in bytes for copying the data to disk
-           (default: 0.5 MB)
-
-        Raises
-        ------
-        KeyError
-            if no datast access URL is included in the record
-        URLError
-           if the dataset access URL is invalid
-        HTTPError
-           if an HTTP error occurs while accessing the dataset
-        socket.timeout
-           if the timeout is exceeded before a connection is established.
-           (note: subclass of IOError)
-        IOError
-            if an error occurs while writing out the dataset
-        """
-        if not bufsize:
-            bufsize = 524288
-
-        if not filename:
+    def cachedataset(self, *, filename=None, dir='.', timeout=None, bufsize=None):
+        if bufsize is None:
+            bufsize = 512 * 1024  # 0.5 MB default buffer size
+            
+        if filename is None:
             filename = self.make_dataset_filename(dir=dir)
+        elif not os.path.isabs(filename):
+            filename = os.path.join(dir, filename)
 
-        inp = self.getdataset(timeout)
         try:
-            with open(filename, 'wb') as out:
-                shutil.copyfileobj(inp, out)
-        finally:
-            inp.close()
+            with self.getdataset(timeout=timeout) as src, open(filename, 'wb') as dest:
+                shutil.copyfileobj(src, dest, bufsize)
+        except Exception as e:
+            if os.path.exists(filename):
+                os.remove(filename)
+            raise e
 
-    _dsname_no = 0  # used by make_dataset_filename
+    _dsname_no = 0
 
-    def make_dataset_filename(self, *, dir=".", base=None, ext=None):
-        """
-        create a viable pathname in a given directory for saving the dataset
-        available via getdataset().  The pathname that is returned is
-        guaranteed not to already exist (under single-threaded conditions).
-
-        This implementation will first try combining the base name with the
-        file extension (with a dot).  If this file already exists in the
-        directory, a name that appends an integer suffix ("-#") to the base
-        before joining with the extension will be tried.  The integer will
-        be incremented until a non-existent filename is created.
-
-        Parameters
-        ----------
-        dir : str
-           the directory to save the dataset under.  This must already exist.
-        base : str
-           a basename to use to as the base of the filename.  If None, the
-           result of ``suggest_dataset_basename()`` will be used.
-        ext : str
-           the filename extension to use.  If None, the result of
-           ``suggest_extension()`` will be used.
-        """
-        if not dir:
-            raise ValueError(
-                "make_dataset_filename(): no dir parameter provided")
-        if not os.path.exists(dir):
-            os.mkdir(dir)
-        if not os.path.isdir(dir):
-            raise ValueError("{}: not a directory".format(dir))
-
-        if not base:
+    def make_dataset_filename(self, *, dir='.', base=None, ext=None):
+        if base is None:
             base = self.suggest_dataset_basename()
-        if not ext:
-            ext = self.suggest_extension(default="dat")
-
-        # be efficient when writing a bunch of files into the same directory
-        # in succession
-        n = self._dsname_no
-
-        def mkpath(i):
-            return os.path.join(dir, "{}-{}.{}".format(base, i, ext))
-
-        if n > 0:
-            # find the last file written of the form, base-n.ext
-            while n > 0 and not os.path.exists(mkpath(n)):
-                n -= 1
-        if n > 0:
-            n += 1
-        if n == 0:
-            # never wrote a file of form, base-n.ext; try base.ext
-            path = os.path.join(dir, "{}.{}".format(base, ext))
+        if ext is None:
+            ext = self.suggest_extension()
+            
+        if not ext.startswith('.'):
+            ext = '.' + ext
+            
+        base = re.sub(r'[^\w\-_. ]', '_', base)
+        path = os.path.join(dir, base + ext)
+        
+        if not os.path.exists(path):
+            return path
+            
+        i = 1
+        while True:
+            path = os.path.join(dir, f"{base}-{i}{ext}")
             if not os.path.exists(path):
                 return path
-            n += 1
-        # find next available name
-        while os.path.exists(mkpath(n)):
-            n += 1
-        self._dsname_no = n
-        return mkpath(n)
+            i += 1
 
     def suggest_dataset_basename(self):
-        """
-        return a default base filename that the dataset available via
-        ``getdataset()`` can be saved as.  This function is
-        specialized for a particular service type this record originates from
-        so that it can be used by ``cachedataset()`` via
-        ``make_dataset_filename()``.
-        """
-        # abstract; specialized for the different service types
-        return "dataset"
+        title = self.get('title', 'dataset')
+        return title.strip().replace(' ', '_')
 
     def suggest_extension(self, *, default=None):
-        """
-        returns a recommended filename extension for the dataset described
-        by this record.  Typically, this would look at the column describing
-        the format and choose an extension accordingly.  This function is
-        specialized for a particular service type this record originates from
-        so that it can be used by ``cachedataset()`` via
-        ``make_dataset_filename()``.
-        """
-        # abstract; specialized for the different service types
-        return default
+        mime = self.getdataformat()
+        if not mime:
+            return default or '.dat'
+            
+        if _image_mt_re.match(mime):
+            return '.fits'
+        elif _text_mt_re.match(mime):
+            return '.txt'
+        elif _votable_mt_re.match(mime):
+            return '.vot'
+        else:
+            return default or '.dat'
 
 
 class Iter:
