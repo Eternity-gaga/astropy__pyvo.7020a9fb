@@ -88,6 +88,7 @@ class NotSupportedError(DatabaseError):
 
 class TypeObject:
     def __init__(self, *values):
+        """TODO: Implement this function"""
         self._values = values
 
     @property
