@@ -398,6 +398,7 @@ class Result(Reference, UWSElement):
 
     @mimetype.setter
     def mimetype(self, mimetype):
+        """the mimetype of the result"""
         self._mimetype = mimetype
 
 
