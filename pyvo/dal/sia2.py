@@ -226,7 +226,7 @@ class SIA2Service(DALService, AvailabilityMixin, CapabilityMixin):
                          session=self._session, **kwargs).execute()
 
 
-class SIA2Query(DALQuery, AxisParamMixin):
+class SIA2Query(DALQuery, ):
     """
     a class very similar to :py:attr:`~pyvo.dal.SIAQuery` class but
     used to interact with SIA2 services.
