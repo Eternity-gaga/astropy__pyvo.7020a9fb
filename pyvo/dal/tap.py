@@ -873,7 +873,6 @@ class AsyncTAPJob:
         the uri of the result
         """
         try:
-            uri = self.result.href
             if not urlparse(uri).netloc:
                 uri = urljoin(self.url, uri)
             return uri
