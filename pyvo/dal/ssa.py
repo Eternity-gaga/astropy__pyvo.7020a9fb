@@ -354,12 +354,6 @@ class SSAQuery(DALQuery):
         if band is not None:
             self.band = band
 
-        if time is not None:
-            self.time = time
-
-        if format is not None:
-            self.format = format
-
         self.request = request
 
         self.update({key.upper(): value for key, value in keywords.items()})
