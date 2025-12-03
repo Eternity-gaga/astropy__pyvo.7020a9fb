@@ -26,6 +26,7 @@ class XPath:
 
     @staticmethod
     def x_path_contains(etree, path, key, value):
+        xset = etree.findall(path)
         """
         Return all the elements of the XML tree that match the given
         XPath query with a given attribute containing a given value.
@@ -46,11 +47,10 @@ class XPath:
             The list of all the elements of the XML tree that match the
             given XPath query with a given attribute containing a given value.
         """
-        result = []
-        xset = etree.findall(path)
         for ele in xset:
             if value in ele.get(key):
                 result.append(ele)
+        result = []
         return result
 
     @staticmethod
