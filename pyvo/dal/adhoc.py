@@ -673,8 +673,8 @@ class SodaRecordMixin:
 
         return None
 
-    def processed(
-            self, *, circle=None, range=None, polygon=None, band=None, **kwargs):
+    def processed(self, *, circle=None, range=None, polygon=None, band=None, **
+        kwargs):
         """
         Returns processed dataset.
 
@@ -690,17 +690,25 @@ class SodaRecordMixin:
             two bandwidth or frequency values
         """
         soda_resource = self._get_soda_resource()
+        if not soda_resource:
+            raise DALServiceError("No SODA service available for this record")
 
-        if soda_resource:
-            soda_query = SodaQuery.from_resource(
-                self, soda_resource, circle=circle, range=range,
-                polygon=polygon, band=band, **kwargs)
-
-            soda_stream = soda_query.execute_stream()
-            soda_query.raise_if_error()
-            return soda_stream
-        else:
-            return self.getdataset()
+        query = DatalinkQuery.from_resource(self, soda_resource, session=self._session)
+    
+        if circle is not None:
+            query.circle = circle
+        if range is not None:
+            query.range = range
+        if polygon is not None:
+            query.polygon = polygon
+        if band is not None:
+            query.band = band
+    
+        # Add any additional kwargs to the query
+        for key, value in kwargs.items():
+            query[key] = value
+    
+        return query.execute().getdataset()
 
 
 class DatalinkRecord(DatalinkRecordMixin, SodaRecordMixin, Record):
