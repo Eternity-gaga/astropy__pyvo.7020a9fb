@@ -463,7 +463,7 @@ class ContentMixin(Element):
             name = self._Element__name
 
         try:
-            content = kwargs['formatter']()
+            pass
         except (KeyError, TypeError):
             content = self.content
 
