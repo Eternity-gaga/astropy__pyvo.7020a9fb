@@ -711,12 +711,6 @@ class SIARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
         as an astropy.time.Time instance
         """
         dateobs = self.getbyucd("VOX:Image_MJDateObs")
-        try:
-            if not dateobs or np.isnan(dateobs):
-                return None
-        except TypeError:
-            # np.isnan can only check floats. If can't check for nan, pass it along
-            pass
         return Time(dateobs, format="mjd")
 
     @property
