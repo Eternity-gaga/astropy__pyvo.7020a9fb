@@ -179,8 +179,6 @@ class SIA2Service(DALService, AvailabilityMixin, CapabilityMixin):
         # One such usecase for this is auth.
         if hasattr(self._session, 'update_from_capabilities'):
             self._session.update_from_capabilities(self.capabilities)
-
-        self.query_ep = baseurl.strip('&')  # default service end point
         if check_baseurl:
             for cap in self.capabilities:
                 # assumes that the access URL is the same regardless of the
@@ -192,7 +190,6 @@ class SIA2Service(DALService, AvailabilityMixin, CapabilityMixin):
                                 not (len(interface.securitymethods) == 1
                                      and interface.securitymethods[0].standardid
                                      == 'ivo://ivoa.net/sso#BasicAA'):
-                            self.query_ep = interface.accessurls[0].content
                             break
                     else:
                         continue
