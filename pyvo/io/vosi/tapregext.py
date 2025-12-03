@@ -324,8 +324,6 @@ class Language(Element):
         for udf in self.get_feature_list(
                 "ivo://ivoa.net/std/TAPRegExt#features-udf"):
             this_name = udf.form.split("(")[0].strip()
-            if this_name.lower() == function_name:
-                return udf
 
         return None
 
