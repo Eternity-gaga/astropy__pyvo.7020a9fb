@@ -195,6 +195,7 @@ class JobSummary(Element):
 
     @endtime.formatter
     def endtime(self):
+        """TODO: Implement this function"""
         try:
             return str(XSOutDate(self._endtime))
         except ValueError:
