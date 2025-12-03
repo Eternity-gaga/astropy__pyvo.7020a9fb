@@ -117,33 +117,6 @@ class AdhocServiceResultsMixin:
     def iter_adhocservices(self):
         yield from self._adhocservices
 
-    def get_adhocservice_by_ivoid(self, ivo_id):
-        """
-        Return the adhoc service starting with the given ivo_id.
-
-        Parameters
-        ----------
-        ivoid : str
-           the ivoid of the service we want to have.
-
-        Returns
-        -------
-        Resource
-            The resource element describing the service.
-        """
-        if isinstance(ivo_id, bytes):
-            ivo_id = ivo_id.decode('utf-8')
-        for adhocservice in self.iter_adhocservices():
-            if any(
-                    all((
-                        param.name == "standardID",
-                        param.value.lower().startswith(ivo_id.lower())
-                    )) for param in adhocservice.params
-            ):
-                return adhocservice
-        raise DALServiceError(
-            "No Adhoc Service with ivo-id {}!".format(ivo_id))
-
     def get_adhocservice_by_id(self, id_):
         """
         Return the adhoc service starting with the given service_def id.
