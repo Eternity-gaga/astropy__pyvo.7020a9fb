@@ -462,10 +462,5 @@ class ContentMixin(Element):
         else:
             name = self._Element__name
 
-        try:
-            content = kwargs['formatter']()
-        except (KeyError, TypeError):
-            content = self.content
-
         if content is not None:
             w.element(name, str(content), attrib=object_attrs(self))
