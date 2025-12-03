@@ -123,16 +123,6 @@ class Cursor(Iter):
     implements the Python Database API.
     """
 
-    def __init__(self, results):
-        """Create a cursor instance.  The constructor is not typically called
-        by directly applications; rather an instance is obtained from calling a
-        DalQuery's execute().
-        """
-        super().__init__(results)
-        self._description = self._mkdesc()
-        self._rowcount = len(self.resultset)
-        self._arraysize = 1
-
     def _mkdesc(self):
         flds = self.resultset.fieldnames
         out = []
@@ -229,21 +219,6 @@ class Cursor(Iter):
             out.append(self.fetchone())
         return out
 
-    def fetchall(self):
-        """Fetch all remaining rows from the result set.
-
-        Returns
-        -------
-        list of tuples :
-            A list of tuples, one per row.  An empty sequence is returned when
-            no more rows are available.  If a DictCursor is used then the
-            output consists of a list of dictionaries, one per row.
-        """
-        out = []
-        for _ in range(self._rowcount - self.pos):
-            out.append(self.fetchone())
-        return out
-
     def scroll(self, value, mode="relative"):
         """Move the row cursor.
 
@@ -263,11 +238,3 @@ class Cursor(Iter):
                 raise DataError("row number not valid:" + str(value))
         elif mode == "relative":
             self.pos += value
-
-    def close(self):
-        """Close the cursor object and free all resources.  This implementation
-        does nothing.  It is provided for compliance with the Python Database
-        API.
-        """
-        # this can remain implemented as "pass"
-        pass
