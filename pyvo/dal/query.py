@@ -255,10 +255,17 @@ class DALQuery(dict):
         DALQueryError
         """
         try:
-            return votableparse(self.execute_stream(post=post).read)
-        except Exception as e:
-            self.raise_if_error()
-            raise DALFormatError(e, self.queryurl)
+            stream = self.execute_stream(post=post)
+            try:
+                # Read the stream content and parse as VOTable
+                votable = votableparse(stream.read())
+                return votable
+            except Exception as ex:
+                raise DALFormatError.from_except(ex, self.queryurl)
+            finally:
+                stream.close()
+        except requests.RequestException as ex:
+            raise DALServiceError.from_except(ex, self.queryurl)
 
     def raise_if_error(self):
         """
