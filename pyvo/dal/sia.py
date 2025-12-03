@@ -445,8 +445,19 @@ class SIAQuery(DALQuery):
 
     @pos.deleter
     def pos(self):
-        delattr(self, "_pos")
-        del self["POS"]
+        """
+        return the position of the object or observation described by this record
+        as a SkyCoord instance.
+
+        Returns
+        -------
+        SkyCoord
+            the position in ICRS coordinates (degrees)
+        """
+        return SkyCoord(
+            ra=self.getbyucd("POS_EQ_RA_MAIN"),
+            dec=self.getbyucd("POS_EQ_DEC_MAIN"),
+            unit="deg", frame="icrs")
 
     @property
     def size(self):
