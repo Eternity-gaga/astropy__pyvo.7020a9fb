@@ -286,12 +286,6 @@ class SLAQuery(DALQuery):
                 'expressing a frequency or wavelength range')
 
             try:
-                # assume meters
-                wavelength = wavelength * Unit("meter")
-            except ValueError:
-                raise valerr
-
-            try:
                 if len(wavelength) != 2:
                     raise valerr
             except TypeError:
