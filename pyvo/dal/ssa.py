@@ -132,15 +132,16 @@ class SSAService(DALService):
             setattr(self, "_metadata", metadata)
 
     @property
+    @property
     def description(self):
         """
         the service description.
         """
         self._get_metadata()
-        try:
-            return getattr(self, "_metadata", None).description
-        except AttributeError:
-            return None
+        for info in self._metadata.infos:
+            if info.name == "description":
+                return info.value
+        return None
 
     @property
     def columns(self):
