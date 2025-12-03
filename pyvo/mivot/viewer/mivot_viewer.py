@@ -320,13 +320,13 @@ class MivotViewer:
                     if coll in child:
                         return coll.get(Att.dmtype)
         elif len(child) == 1:
+            raise MivotException("Can't find the first " + Ele.INSTANCE
+                                       + "/" + Ele.COLLECTION + " in " + Ele.TEMPLATES)
+        else:
             if child[0] in instance:
                 return child[0].get(Att.dmtype)
             elif child[0] in collection:
                 return collection[0].get(Att.dmtype)
-        else:
-            raise MivotException("Can't find the first " + Ele.INSTANCE
-                                       + "/" + Ele.COLLECTION + " in " + Ele.TEMPLATES)
 
     def _connect_table(self, tableref=None):
         """
