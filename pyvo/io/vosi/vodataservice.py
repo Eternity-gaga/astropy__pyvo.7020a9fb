@@ -670,8 +670,6 @@ class InputParam(BaseParam):
 
     @datatype.setter
     def datatype(self, datatype):
-        if datatype is not None and not isinstance(datatype, SimpleDataType):
-            raise ValueError("datatype must be an SimpleDataType object")
         self._datatype = datatype
 
     @xmlattribute
