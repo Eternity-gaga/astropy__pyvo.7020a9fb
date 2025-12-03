@@ -411,7 +411,6 @@ class MivotViewer:
             self.next_table_row()
             first_instance = self.get_first_instance_dmtype(tableref=self.connected_table_ref)
             xml_instance = self.xml_viewer.get_instance_by_type(first_instance)
-            self._dm_instance = MivotInstance(**MivotUtils.xml_to_dict(xml_instance))
             self.rewind()
         return self._dm_instance
 
