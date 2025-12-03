@@ -429,13 +429,6 @@ class SIAQuery(DALQuery):
         setattr(self, "_pos", pos)
 
         if not isinstance(pos, SkyCoord):
-            try:
-                ra, dec = pos
-            except (TypeError, ValueError):
-                raise ValueError(
-                    'Pos must be a sequence with exactly two values, '
-                    'expressing ra and dec in icrs degrees'
-                )
 
             # assume degrees
             pos = SkyCoord(ra=ra, dec=dec, unit="deg", frame="icrs")
