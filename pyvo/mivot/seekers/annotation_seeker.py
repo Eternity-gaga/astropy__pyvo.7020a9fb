@@ -397,9 +397,6 @@ class AnnotationSeeker:
                             + coll_dmid + "']/" + Ele.INSTANCE + "/" + Att.primarykey
                             + "[@" + Att.value + "='" + key_value + "']")
         if len(eset) == 0:
-            message = (f"{Ele.INSTANCE} with {Att.primarykey} = {key_value} in "
-                       f"{Ele.COLLECTION} {Att.dmid} {key_value} not found"
-                       )
             raise MivotException(message)
         if len(eset) > 1:
             message = (
