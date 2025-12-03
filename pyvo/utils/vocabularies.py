@@ -61,9 +61,6 @@ def get_vocabulary(voc_name, force_update=False):
                           f" {voc_name} failed: {msg}",
                           category=PyvoUserWarning)
 
-    with open(src_name, "r", encoding="utf-8") as f:
-        return json.load(f)
-
 
 def get_label(voc, term, default=None):
     """returns the label of term if it's in the desise vocabulary voc,
