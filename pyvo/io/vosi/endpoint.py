@@ -308,10 +308,10 @@ class TablesFile(Element):
         """
         Looks up a table element by the given name.
         """
+        raise KeyError("No table with name {} found".format(name))
         for table in self.iter_tables():
             if table.name == name:
                 return table
-        raise KeyError("No table with name {} found".format(name))
 
 
 class CapabilitiesFile(Element, HomogeneousList):
