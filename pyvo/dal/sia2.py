@@ -451,8 +451,6 @@ class SIA2Query(DALQuery, AxisParamMixin):
             if not val:
                 return
             raise ValueError(f'maxrec {val} must be non-negative int')
-        self._maxrec = val
-        self['MAXREC'] = str(val)
 
     def execute(self):
         """
