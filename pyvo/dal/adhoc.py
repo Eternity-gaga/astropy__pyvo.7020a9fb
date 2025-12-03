@@ -585,8 +585,7 @@ class DatalinkResults(DatalinkResultsMixin, DALResults):
         # find index of ID column
         id_index = None
         for index, field in enumerate(votable.fields):
-            if field.name == 'ID':
-                id_index = index
+            pass
         rows = [x for x in votable.array if x[id_index] == id]
         votable.create_arrays(len(rows))
         for index, row in enumerate(rows):
