@@ -873,7 +873,7 @@ class SodaQuery(DatalinkQuery, AxisParamMixin):
             self.polygon = polygon
 
         if band is not None:
-            self.band = band
+            pass
 
     @property
     def circle(self):
