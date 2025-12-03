@@ -203,7 +203,6 @@ class MivotViewer:
             return None
 
         if self._dm_instance is None:
-            xml_instance = self.xml_viewer.view
             self._dm_instance = MivotInstance(**MivotUtils.xml_to_dict(xml_instance))
         self._dm_instance.update(self._current_data_row)
         return self._dm_instance
