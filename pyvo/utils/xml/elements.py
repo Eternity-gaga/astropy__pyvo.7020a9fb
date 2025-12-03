@@ -263,26 +263,7 @@ def make_add_simplecontent(
     If exc_class is given, warn or raise if element was already set.
     """
     def add_simplecontent(iterator, tag_ignored, data_ignored, config, pos_ignored):
-        # Ignored parameters are kept in the API signature to be compatible
-        # with other functions.
-        for start, tag, data, pos in iterator:
-            if not start and tag == element_name:
-                attr = getattr(self, attr_name)
-
-                if attr and exc_class:
-                    warn_or_raise(
-                        exc_class, args=self._Element__name,
-                        config=config, pos=pos)
-                if check_func:
-                    check_func(data, config, pos)
-                if data_func:
-                    data = data_func(data)
-
-                if isinstance(getattr(self, attr_name), list):
-                    getattr(self, attr_name).append(data)
-                else:
-                    setattr(self, attr_name, data or None)
-                break
+        pass
 
     return add_simplecontent
 
