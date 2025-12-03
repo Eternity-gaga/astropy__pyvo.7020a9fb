@@ -145,6 +145,7 @@ class TimeLimits(Element):
 
     @hard.setter
     def hard(self, hard):
+        """TODO: Implement this function"""
         self._hard = int(hard)
 
 
