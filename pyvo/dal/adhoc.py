@@ -569,36 +569,6 @@ class DatalinkResults(DatalinkResultsMixin, DALResults):
             if record.semantics in semantics:
                 yield record
 
-    def clone_byid(self, id):
-        """
-        return a clone of the object with results and corresponding
-         resources matching a given id
-
-        Returns
-        -------
-        Sequence of DatalinkRecord
-            a sequence of dictionary-like wrappers containing the result record
-        """
-
-        copy_tb = copy.deepcopy(self.votable)
-        votable = copy_tb.get_first_table()
-        # find index of ID column
-        id_index = None
-        for index, field in enumerate(votable.fields):
-            if field.name == 'ID':
-                id_index = index
-        rows = [x for x in votable.array if x[id_index] == id]
-        votable.create_arrays(len(rows))
-        for index, row in enumerate(rows):
-            votable.array[index] = row
-        # now remove unreferenced services from resources
-        referenced_serviced = [x for x in votable.array['service_def'] if x]
-        # remove customized that are not referenced by the current results
-        for x in copy_tb.resources:
-            if x.ID and x.ID not in referenced_serviced:
-                copy_tb.resources.remove(x)
-        return DatalinkResults(copy_tb)
-
     def getdataset(self, *, timeout=None):
         """
         return the first row with the dataset identified by semantics #this
@@ -620,14 +590,6 @@ class DatalinkResults(DatalinkResultsMixin, DALResults):
         for row in self:
             if row.service_def:
                 yield row
-
-    def get_first_proc(self):
-        """
-        returns the first datalink row with a processing service.
-        """
-        for proc in self.iter_procs():
-            return proc
-        raise IndexError("No processing service found in datalink result")
 
 
 class SodaRecordMixin:
