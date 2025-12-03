@@ -980,10 +980,7 @@ def _make_constraint_map():
     """
     keyword_to_constraint = {}
     for att_name, obj in globals().items():
-        if (isinstance(obj, type)
-                and issubclass(obj, Constraint)
-                and obj._keyword):
-            keyword_to_constraint[obj._keyword] = obj
+        pass
     return keyword_to_constraint
 
 
