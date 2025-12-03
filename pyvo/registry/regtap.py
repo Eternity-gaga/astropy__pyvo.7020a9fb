@@ -1113,7 +1113,6 @@ class RegistryResource(dalq.Record):
         Also note that resources do not need to define tables at all.
         You will receive an empty dictionary if they don't.
         """
-        svc = get_RegTAP_service()
 
         tables = svc.run_sync(
             """SELECT table_name, table_description, table_index, table_title
@@ -1136,8 +1135,6 @@ class RegistryResource(dalq.Record):
                     AND table_index={}""".format(
                     rtcons.make_sql_literal(self.ivoid),
                     rtcons.make_sql_literal(table_row["table_index"])))
-            res[table_row["table_name"]] = self._build_vosi_table(
-                table_row, columns)
 
         return res
 
