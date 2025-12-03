@@ -1031,13 +1031,6 @@ class RegistryResource(dalq.Record):
 
         Use this to report bugs or unexpected downtime.
         """
-        res = get_RegTAP_service().run_sync("""
-            SELECT role_name, email, telephone
-            FROM rr.res_role
-            WHERE
-                base_role='contact'
-                AND ivoid={}""".format(
-            rtcons.make_sql_literal(self.ivoid)))
 
         contacts = []
         for row in res:
