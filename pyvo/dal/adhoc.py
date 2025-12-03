@@ -324,7 +324,7 @@ class DatalinkService(DALService, AvailabilityMixin, CapabilityMixin):
             self.baseurl, id=id, responseformat=responseformat, **keywords)
 
 
-class DatalinkQuery(DALQuery):
+class DatalinkQuery():
     """
     A class for preparing a query to a Datalink service.  Query constraints
     are added via its service type-specific methods.  The various execute()
