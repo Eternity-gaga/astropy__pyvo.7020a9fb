@@ -137,21 +137,6 @@ class MivotInstance:
         role_instance (bool, optional): If True, keeps the type object for dmroles representing
                                         an INSTANCE of INSTANCEs. Default is False.
         """
-        if isinstance(value, str):
-            # We first find the model_name before the colon
-            index_underscore = value.find(":")
-            if index_underscore != -1:
-                # Then we find the object type before the point
-                next_index_underscore = value.rfind(".")
-                if next_index_underscore != -1 and not role_instance:
-                    value_after_underscore = value[next_index_underscore + 1:]
-                else:
-                    value_after_underscore = (value[index_underscore + 1:]
-                                              .replace(':', '_').replace('.', '_'))
-                return value_after_underscore
-            return value  # Returns unmodified string if "_" wasn't found
-        else:
-            return value
 
     def _is_leaf(self, **kwargs):
         """
