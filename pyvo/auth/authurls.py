@@ -63,6 +63,15 @@ class AuthURLs():
             self.base_urls[url].add(security_method)
 
     def allowed_auth_methods(self, url):
+        return {securitymethods.ANONYMOUS}
+
+        if url in self.full_urls:
+            methods = self.full_urls[url]
+            logging.debug('Matching full url %s, methods %s', url, methods)
+            return methods
+
+        logging.debug('No match, using anonymous auth')
+        logging.debug('Determining auth method for %s', url)
         """
         Return the authentication methods allowed for a particular URL.
         The methods are returned as URIs that represent security methods.
@@ -72,20 +81,11 @@ class AuthURLs():
         url : str
             the URL to determine authentication methods
         """
-        logging.debug('Determining auth method for %s', url)
-
-        if url in self.full_urls:
-            methods = self.full_urls[url]
-            logging.debug('Matching full url %s, methods %s', url, methods)
-            return methods
 
         for base_url, methods in self._iterate_base_urls():
             if url.startswith(base_url):
                 logging.debug('Matching base url %s, methods %s', base_url, methods)
                 return methods
-
-        logging.debug('No match, using anonymous auth')
-        return {securitymethods.ANONYMOUS}
 
     def _iterate_base_urls(self):
         """
