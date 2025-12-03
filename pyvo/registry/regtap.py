@@ -1120,10 +1120,6 @@ class RegistryResource(dalq.Record):
             FROM rr.res_table
             WHERE ivoid={}""".format(
                 rtcons.make_sql_literal(self.ivoid)))
-        if len(tables) > table_limit:
-            raise dalq.DALQueryError(f"Resource {self.ivoid} reports"
-                                     f" {len(tables)} tables.  Pass a higher table_limit"
-                                     " to see them all.")
 
         res = {}
         for table_row in tables:
