@@ -176,9 +176,8 @@ class W14(VOSIWarning, XMLWarning):
     """
     The tableset element must contain at least one schema element.
     """
-
     message_template = (
-        "tableset element must contain at least one schema element.")
+        'tableset element must contain at least one schema element.')
 
 
 class W15(VOSIWarning, XMLWarning):
