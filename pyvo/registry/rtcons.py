@@ -683,24 +683,6 @@ class Spatial(Constraint):
             raise ValueError("'intersect' should be one of 'covers', 'enclosed', or 'overlaps' "
                              f"but its current value is '{intersect}'.")
 
-    def get_search_condition(self, service):
-        # we *could* make this a bit less demanding on the server
-        # if we MOC-ified the geometries locally -- but then we'd
-        # have to depend on pymoc, and that's too high a price for
-        # something as esoteric as a server that understands
-        # MOC-based geometries but does not have a MOC function.
-        if not service.get_tap_capability().get_adql().get_feature(
-                "ivo://org.gavo.dc/std/exts#extra-adql-keywords", "MOC"):
-            raise RegTAPFeatureMissing("Current RegTAP service does not support MOC.")
-
-        # We should compare case-insensitively here, but then we don't
-        # with delimited identifiers -- in the end, that would have to
-        # be handled in dal.vosi.VOSITables.
-        if "rr.stc_spatial" not in service.tables:
-            raise RegTAPFeatureMissing("stc_spatial missing on current RegTAP service")
-
-        return super().get_search_condition(service)
-
 
 class Spectral(Constraint):
     """
