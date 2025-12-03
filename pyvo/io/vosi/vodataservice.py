@@ -738,7 +738,6 @@ class DataType(ContentMixin, ElementWithXSIType):
         self.arraysize = arraysize
         self._delim = delim
         self._extendedtype = extendedType
-        self.extendedschema = extendedSchema
 
     def __repr__(self):
         return '<DataType arraysize={}>{}</DataType>'.format(
