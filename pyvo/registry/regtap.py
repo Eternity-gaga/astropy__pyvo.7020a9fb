@@ -386,6 +386,15 @@ class Interface:
         "ivo://ivoa.net/std/sla": sla.SLAService,
         "ivo://ivoa.net/std/tap": tap.TAPService}
 
+    def __repr__(self):
+        if not self.standard_id or self.standard_id is None:
+            return (f"Interface(type={self.type!r}, "
+                    f"description={self.capability_description!r}, "
+                    f"url={self.access_url!r})")
+        return (f"Interface(type={self.standard_id.rsplit('/')[-1]!r}, "
+                f"description={self.capability_description!r}, "
+                f"url={self.access_url!r})")
+
     def __init__(self, access_url, *, standard_id=None,
                  intf_type=None, intf_role=None, capability_description=None):
         self.access_url = access_url
@@ -407,15 +416,6 @@ class Interface:
         # or if it is a webpage
         else:
             self.is_user_visible = self.type == "vr:webbrowser"
-
-    def __repr__(self):
-        if not self.standard_id or self.standard_id is None:
-            return (f"Interface(type={self.type!r}, "
-                    f"description={self.capability_description!r}, "
-                    f"url={self.access_url!r})")
-        return (f"Interface(type={self.standard_id.rsplit('/')[-1]!r}, "
-                f"description={self.capability_description!r}, "
-                f"url={self.access_url!r})")
 
     def to_service(self):
         if self.type == "vr:webbrowser":
