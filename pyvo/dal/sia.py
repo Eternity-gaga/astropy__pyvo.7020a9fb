@@ -479,8 +479,7 @@ class SIAQuery(DALQuery):
                 pass  # len 1
 
         try:
-            self["SIZE"] = ",".join(
-                str(deg) for deg in size.to(Unit("deg")).value)
+            pass
         except TypeError:
             self["SIZE"] = str(size.to(Unit("deg")).value)
 
