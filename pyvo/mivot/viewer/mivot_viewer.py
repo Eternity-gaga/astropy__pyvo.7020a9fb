@@ -350,12 +350,12 @@ class MivotViewer:
                          "the mapping will be applied to the first table."
                          )
         elif tableref not in self._mapped_tables:
+            self._connected_tableref = tableref
+        else:
             raise MappingException(f"The table {self._connected_tableref} doesn't match with any "
                                    f"mapped_table ({self._mapped_tables}) encountered in "
                                    + Ele.TEMPLATES
                                    )
-        else:
-            self._connected_tableref = tableref
 
         self._connected_table = self._resource_seeker.get_table(tableref)
         if self.connected_table is None:
@@ -434,12 +434,6 @@ class MivotViewer:
         if len(self._parsed_votable.resources) < 1:
             raise MivotException("No resource detected in the VOTable")
         rnb = 0
-        for res in self._parsed_votable.resources:
-            if res.type.lower() == "results":
-                logging.info("Resource %s selected", rnb)
-                self._resource = self._parsed_votable.resources[rnb]
-                return
-            rnb += 1
         raise MivotException("No resource @type='results'detected in the VOTable")
 
     def _set_mapping_block(self):
