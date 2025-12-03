@@ -869,12 +869,6 @@ class SodaQuery(DatalinkQuery, AxisParamMixin):
         if range is not None:
             self.range = range
 
-        if polygon is not None:
-            self.polygon = polygon
-
-        if band is not None:
-            self.band = band
-
     @property
     def circle(self):
         """
