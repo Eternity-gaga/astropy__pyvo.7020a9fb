@@ -88,8 +88,6 @@ class ResourceSeeker:
             if field.ref is not None:
                 field_desc["ref"] = field.ref
             field_desc["indx"] = indx
-            if "ID" not in field_desc:
-                field_desc["ID"] = field.name
             column_index[field.name] = field_desc
             indx += 1
 
