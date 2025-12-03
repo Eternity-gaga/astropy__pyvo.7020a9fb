@@ -465,14 +465,6 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
         if it doesn't contains multiple data collections (in other words, it is
         not a TAP service).
         """
-        if len(self.tables) == 1:
-            description = next(self.tables.values()).description
-
-            if width:
-                description = para_format_desc(description, width)
-
-            print(description)
-            print()
 
         capabilities = filter(
             lambda x: not str(x.standardid).startswith(
