@@ -966,30 +966,26 @@ class SodaQuery(DatalinkQuery, AxisParamMixin):
 
     @band.setter
     def band(self, band):
-        setattr(self, "_band", band)
+        """
+        The BAND parameter defines the wavelength interval(s) to be extracted
+        from the data using a floating point interval.
 
-        if not isinstance(band, Quantity):
-            valerr = ValueError(
-                'Band must be specified with exactly two values, ',
-                'expressing a frequency or wavelength range'
-            )
-
-            try:
-                # assume meters
-                band = band * Unit("meter")
-                if len(band) != 2:
-                    raise valerr
-            except (ValueError, TypeError):
-                raise valerr
-
-        # transform to meters
-        band = band.to(Unit("m"), equivalencies=spectral_equivalencies())
-        # frequency is counter-proportional to wavelength, so we just sort
-        # it to have the right order again
-        band.sort()
-
-        self["BAND"] = "{start} {end}".format(
-            start=band.value[0], end=band.value[1])
+        Parameters
+        ----------
+        band : `astropy.units.Quantity`
+            A quantity with exactly two values representing the start and end
+            of the spectral range. The values should be convertible to frequency
+            or wavelength units.
+        """
+        if len(band) != 2:
+            raise ValueError("Band must be a sequence with exactly two values")
+    
+        # Use IntervalQueryParam to handle unit conversion and formatting
+        self['BAND'] = IntervalQueryParam(
+            unit=u.meter,
+            equivalencies=spectral_equivalencies()
+        ).get_dal_format(band)
+        setattr(self, '_band', band)
 
     @band.deleter
     def band(self):
