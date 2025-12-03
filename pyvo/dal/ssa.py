@@ -733,7 +733,6 @@ class SSARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
         to retrieve the dataset described by this record.  None is returned
         if no such column exists.
         """
-        dataurl = super().getdataurl()
         if dataurl is None:
             return self.acref
         else:
