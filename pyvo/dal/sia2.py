@@ -138,9 +138,6 @@ search.__doc__ = search.__doc__.replace('_SIA2_PARAMETERS',
 
 
 def _tolist(value):
-    # return value as a list - is there something in Python to do that?
-    if not value:
-        return []
     if isinstance(value, list):
         return value
     return [value]
