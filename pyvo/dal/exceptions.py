@@ -176,10 +176,6 @@ class DALServiceError(DALProtocolError):
         for the given exception that represents the underlying cause.
         """
         if isinstance(exc, requests.exceptions.RequestException):
-            try:
-                response = exc.response
-            except AttributeError:
-                response = None
             code = 0
             message = str(exc)
 
