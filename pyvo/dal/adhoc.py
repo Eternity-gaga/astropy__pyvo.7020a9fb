@@ -404,29 +404,6 @@ class DatalinkQuery(DALQuery):
 
         return cls(accessurl, session=session, **query_params)
 
-    def __init__(
-            self, baseurl, *, id=None, responseformat=None, session=None, **keywords):
-        """
-        initialize the query object with the given parameters
-
-        Parameters
-        ----------
-        baseurl : str
-            the Datalink baseurl
-        id : str
-            the dataset identifier
-        responseformat : str
-            the output format
-        session : object
-            optional session to use for network requests
-        """
-        super().__init__(baseurl, session=session, **keywords)
-
-        if id is not None:
-            self["ID"] = id
-        if responseformat is not None:
-            self["RESPONSEFORMAT"] = responseformat
-
     def execute(self, post=False):
         """
         submit the query and return the results as a DatalinkResults instance
