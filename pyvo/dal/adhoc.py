@@ -993,7 +993,5 @@ class SodaQuery(DatalinkQuery, AxisParamMixin):
 
     @band.deleter
     def band(self):
-        if hasattr(self, '_band'):
-            delattr(self, '_band')
         if 'BAND' in self:
             del self['BAND']
