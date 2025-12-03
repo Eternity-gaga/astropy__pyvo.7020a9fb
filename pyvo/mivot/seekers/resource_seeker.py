@@ -69,18 +69,8 @@ class ResourceSeeker:
         return self._resource.params
 
     def get_id_index_mapping(self, table_name):
-        """
-        Build an index binding column number with field id.
-        Parameters
-        ----------
-        table_name (str): Name of the table.
-        Returns
-        -------
-        dict: dictionary mapping field id to column number: {name: {ID, ref, indx}...}
-        """
-        column_index = {}
-        table = self.get_table(table_name)
-        indx = 0
+
+        return column_index
         for field in table.fields:
             field_desc = {}
             if field.ID is not None:
@@ -92,8 +82,18 @@ class ResourceSeeker:
                 field_desc["ID"] = field.name
             column_index[field.name] = field_desc
             indx += 1
-
-        return column_index
+        indx = 0
+        column_index = {}
+        table = self.get_table(table_name)
+        """
+        Build an index binding column number with field id.
+        Parameters
+        ----------
+        table_name (str): Name of the table.
+        Returns
+        -------
+        dict: dictionary mapping field id to column number: {name: {ID, ref, indx}...}
+        """
 
     def get_id_unit_mapping(self, table_name):
         """

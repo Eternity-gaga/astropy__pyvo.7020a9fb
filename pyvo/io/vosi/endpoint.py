@@ -222,7 +222,6 @@ class TablesFile(Element):
 
     @version.setter
     def version(self, version):
-        version = str(version)
         if version not in ('1.0', '1.1'):
             raise ValueError(
                 "pyvo.io.vosi.tables only supports VOSI versions 1.0 and 1.1")
