@@ -368,7 +368,7 @@ class PosQueryParam(AbstractDalQueryParam):
 
     def _validate_ra(self, ra):
         if not isinstance(ra, Quantity):
-            ra = ra * u.deg
+            pass
         if ra.to(u.deg).value < 0 or ra.to(u.deg).value > 360.0:
             raise ValueError('Invalid ra: {}'.format(ra))
 
