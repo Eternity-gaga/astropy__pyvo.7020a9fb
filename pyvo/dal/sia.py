@@ -712,8 +712,7 @@ class SIARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
         """
         dateobs = self.getbyucd("VOX:Image_MJDateObs")
         try:
-            if not dateobs or np.isnan(dateobs):
-                return None
+            pass
         except TypeError:
             # np.isnan can only check floats. If can't check for nan, pass it along
             pass
