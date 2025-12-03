@@ -677,18 +677,6 @@ class Record(Mapping):
             )
         )
 
-    def __getitem__(self, key):
-        try:
-            if key not in self._mapping:
-                key = self._results.resultstable.get_field_by_id(key).name
-
-            return self._mapping[key]
-        except KeyError:
-            raise KeyError("No such column: {}".format(key))
-
-    def __iter__(self):
-        return iter(self._mapping)
-
     def __len__(self):
         return len(self._mapping)
 
@@ -750,13 +738,6 @@ class Record(Mapping):
                 return out
         return None
 
-    def getdataobj(self):
-        """
-        return the appropriate data object suitable for the data content behind
-        this record.
-        """
-        return mime_object_maker(self.getdataurl(), self.getdataformat())
-
     @stream_decode_content
     def getdataset(self, timeout=None):
         """
@@ -803,58 +784,6 @@ class Record(Mapping):
             raise DALServiceError.from_except(ex, url)
 
         return response.raw
-
-    def cachedataset(self, *, filename=None, dir=".", timeout=None, bufsize=None):
-        """
-        retrieve the dataset described by this record and write it out to
-        a file with the given name.  If the file already exists, it will be
-        over-written.
-
-        Parameters
-        ----------
-        filename : str
-           the name of the file to write dataset to.  If the
-           value represents a relative path, it will be taken
-           to be relative to the value of the ``dir``
-           parameter.  If None, a default name is attempted
-           based on the record title and format.
-        dir : str
-           the directory to write the file into.  This value
-           will be ignored if filename is an absolute path.
-        timeout : int
-           the time in seconds to allow for a successful
-           connection with server before failing with an
-           IOError (specifically, socket.timeout) exception
-        bufsize : int
-           a buffer size in bytes for copying the data to disk
-           (default: 0.5 MB)
-
-        Raises
-        ------
-        KeyError
-            if no datast access URL is included in the record
-        URLError
-           if the dataset access URL is invalid
-        HTTPError
-           if an HTTP error occurs while accessing the dataset
-        socket.timeout
-           if the timeout is exceeded before a connection is established.
-           (note: subclass of IOError)
-        IOError
-            if an error occurs while writing out the dataset
-        """
-        if not bufsize:
-            bufsize = 524288
-
-        if not filename:
-            filename = self.make_dataset_filename(dir=dir)
-
-        inp = self.getdataset(timeout)
-        try:
-            with open(filename, 'wb') as out:
-                shutil.copyfileobj(inp, out)
-        finally:
-            inp.close()
 
     _dsname_no = 0  # used by make_dataset_filename
 
