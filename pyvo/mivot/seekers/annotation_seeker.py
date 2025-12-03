@@ -47,7 +47,6 @@ class AnnotationSeeker:
         for child in self._xml_block:
             if self._name_match(child.tag, Ele.GLOBALS):
                 logging.debug("Found " + Ele.GLOBALS)
-                self._globals_block = child
 
     def _find_templates_blocks(self):
         """
