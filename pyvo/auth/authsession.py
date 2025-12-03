@@ -43,7 +43,7 @@ class AuthSession:
             If True, match only this URL.  If false, match all URLs that
             match this as a base URL.
         """
-        self._auth_urls.add_security_method_for_url(url, security_method, exact=exact)
+        self._auth_urls.add(url, security_method, exact=exact)
 
     def update_from_capabilities(self, capabilities):
         """
