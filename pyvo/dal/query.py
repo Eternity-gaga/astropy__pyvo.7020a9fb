@@ -394,16 +394,6 @@ class DALResults:
         # assume it's okay
         return ("OK", "QUERY_STATUS not specified")
 
-    def _findstatusinfo(self, infos):
-        # this can be overridden to specialize for a particular DAL protocol
-        status = None
-        # return the last status to catch potential overflow or error sent
-        # after the results.
-        for info in infos:
-            if info.name.lower() == 'query_status':
-                status = info
-        return status
-
     def _findinfos(self, votable):
         # this can be overridden to specialize for a particular DAL protocol
         infos = {}
@@ -413,9 +403,6 @@ class DALResults:
         for info in votable.infos:
             infos[info.name] = info.value
         return infos
-
-    def __repr__(self):
-        return f"<DALResults{repr(self.to_table())[1:]}"
 
     @property
     def queryurl(self):
@@ -495,35 +482,11 @@ class DALResults:
         return self._fldnames
 
     @property
-    def fielddescs(self):
-        """
-        return the full metadata the columns as a list of Field instances,
-        a simple object with attributes corresponding the the VOTable FIELD
-        attributes, namely: name, id, type, ucd, utype, arraysize, description
-        """
-        return self.resultstable.fields
-
-    @property
     def status(self):
         """
         The query status as a 2-element tuple e.g. ('OK', 'Everythings fine')
         """
         return self._status
-
-    def fieldname_with_ucd(self, ucd):
-        """
-        return the field name that has a given UCD value or None if the UCD
-        is not found.
-        """
-        search_ucds = set(parse_ucd(ucd, has_colon=True))
-
-        for field in (field for field in self.fielddescs if field.ucd):
-            field_ucds = set(parse_ucd(field.ucd, has_colon=True))
-
-            if search_ucds & field_ucds:
-                return field.name
-
-        return None
 
     def fieldname_with_utype(self, utype):
         """
@@ -624,22 +587,6 @@ class DALResults:
             raise KeyError(name)
         return self.resultstable.get_field_by_id_or_name(name)
 
-    def __iter__(self):
-        """
-        return a python iterable for stepping through the records in this
-        result
-        """
-        pos = 0
-
-        while True:
-            try:
-                out = self.getrecord(pos)
-            except IndexError:
-                break
-
-            yield out
-            pos += 1
-
     def broadcast_samp(self, *, client_name=None):
         """
         Broadcast the table to ``client_name`` via SAMP
@@ -648,14 +595,6 @@ class DALResults:
             samp.send_table_to(
                 conn, self.to_table(),
                 client_name=client_name, name=self.queryurl)
-
-    def cursor(self):
-        """
-        return a cursor that is compliant with the Python Database API's
-        ``Cursor`` interface.  See PEP 249 for details.
-        """
-        from .dbapi2 import Cursor
-        return Cursor(self)
 
 
 class Record(Mapping):
