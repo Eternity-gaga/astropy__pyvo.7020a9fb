@@ -510,29 +510,209 @@ class RegistryResource(dalq.Record):
         (f"\n  ivo_string_agg(COALESCE(cap_description, ''), '{TOKEN_SEP}')",
             "cap_descriptions")]
 
-    def __init__(self, results, index, *, session=None):
-        dalq.Record.__init__(self, results, index, session=session)
+    @property
+    def waveband(self):
+        """
+        a list of names of the wavebands that the resource provides data for
+        """
+        return self.get("waveband", default="", decode=True).split("#")
 
-        self._mapping["access_urls"
-                      ] = self._parse_pseudo_array(self._mapping["access_urls"])
-        self._mapping["standard_ids"] = [
-            regularize_SIA2_id(id) for id in
-                self._parse_pseudo_array(self._mapping["standard_ids"])]
-        self._mapping["intf_types"
-                      ] = self._parse_pseudo_array(self._mapping["intf_types"])
-        self._mapping["intf_roles"
-                      ] = self._parse_pseudo_array(self._mapping["intf_roles"])
-        self._mapping["cap_descriptions"
-                      ] = self._parse_pseudo_array(self._mapping["cap_descriptions"])
+    @property
+    def region_of_regard(self):
+        """
+        numeric value representing the angle, given in decimal degrees,
+        by which a positional query against this resource should be "blurred"
+        in order to get an appropriate match.
+        """
+        # we get NULLs as NaNs here
+        val = self["region_of_regard"]
+        if numpy.isnan(val):
+            return None
+        return val
 
-        self.interfaces = [Interface(props[0], standard_id=props[1], intf_type=props[2],
-                                     intf_role=props[3], capability_description=props[4])
-                           for props in itertools.zip_longest(
-            self["access_urls"],
-            self["standard_ids"],
-            self["intf_types"],
-            self["intf_roles"],
-            self["cap_descriptions"])]
+    @property
+    def source_value(self):
+        """
+        The bibliographic source for this resource (typically a bibcode
+        or a DOI).
+        """
+        return self.get("source_value", decode=True)
+
+    def search(self, *args, **keys):
+        """
+        assuming this resource refers to a searchable service, execute a
+        search against the resource.  This is equivalent to:
+
+        .. code:: python
+
+           self.to_service().search(*args, **keys)
+
+        The arguments provided should be appropriate for the service that
+        the DAL service type would expect.  See the documentation for the
+        appropriate service type:
+
+        ============  =========================================
+        Service type  Use the argument syntax for
+        ============  =========================================
+        catalog       :py:meth:`pyvo.dal.scs.SCSService.search`
+        image         :py:meth:`pyvo.dal.sia.SIAService.search`
+        spectrum      :py:meth:`pyvo.dal.ssa.SSAService.search`
+        line          :py:meth:`pyvo.dal.sla.SLAService.search`
+        database      *not yet supported*
+        ============  =========================================
+
+        Raises
+        ------
+        DALServiceError
+           if the resource does not describe a searchable service.
+        """
+        try:
+            return self.service.search(*args, **keys)
+        except ValueError:
+            # I blindly assume the ValueError comes out of get_interface.
+            # But then that's likely enough.
+            raise dalq.DALServiceError(
+                f"Resource {self.ivoid} is not a searchable service")
+
+    @property
+    def reference_url(self):
+        """
+        URL pointing to a human-readable document describing this resource.
+        """
+        return self.get("reference_url", decode=True)
+
+    def describe(self, *, verbose=False, width=78, file=None):
+        """
+        Print a summary description of this resource.
+
+        Parameters
+        ----------
+        verbose : bool
+            If false (default), only user-oriented information is
+            printed.
+            If true, additional information -- reference url,
+            reference to the related article, and alternative identifier
+            (often a DOI) -- will be printed if available.
+        width : int
+            Format the description with given character-width.
+        file : writable file-like object
+            If provided, write information to this output stream.
+            Otherwise, it is written to standard out.
+        """
+        print(para_format_desc(self.res_title), file=file)
+        print("Short Name: " + self.short_name, file=file)
+        print("IVOA Identifier: " + self.ivoid, file=file)
+        print("Access modes: " + ", ".join(sorted(self.access_modes())),
+              file=file)
+        for interface in self.list_interfaces():
+            if interface.is_user_visible:
+                if interface.type == "vr:webbrowser":
+                    print(f"- webpage: {interface.access_url}", file=file)
+                else:
+                    service_item = (f"- {interface.standard_id.rsplit('/')[-1]}: "
+                                   f"{interface.access_url}")
+                    if interface.capability_description:
+                        service_item += f", description: {interface.capability_description}"
+                    print(textwrap.fill(service_item, width, subsequent_indent=" "), file=file)
+
+        if self.res_description:
+            print(file=file)
+            print(para_format_desc(self.res_description), file=file)
+            print(file=file)
+
+        if self.waveband:
+            val = (str(v) for v in self.waveband)
+            print(
+                para_format_desc("Waveband Coverage: " + ", ".join(val)),
+                file=file)
+
+        if verbose:
+            if self.source_value:
+                print(f"\nSource: {self.source_value}", file=file)
+            if self.creators:
+                # if any creator has a name longer than 70 characters, we
+                # truncate it.
+                creators = [f"{creator[:70]}..." if len(creator) > 70
+                            else creator for creator in self.creators]
+                nmax_authors = 5
+                if len(creators) <= nmax_authors:
+                    print(f"Authors: {', '.join(creators)}", file=file)
+                else:
+                    print(f"Authors: {', '.join(creators[:nmax_authors])} et al.\n"
+                    "See creators attribute for the complete list of authors.", file=file)
+
+            alt_identifiers = self.get_alt_identifiers()
+            if alt_identifiers:
+                print(
+                    "Alternative identifier(s): {}".format(
+                        ", ".join(alt_identifiers)),
+                    file=file)
+
+            if self.reference_url:
+                print("More info: " + self.reference_url, file=file)
+
+    def _build_vosi_column(self, column_row):
+        """
+        return a io.vosi.vodataservice.Column element for a
+        query result from get_tables.
+        """
+        res = vodataservice.TableParam()
+        for att_name in ["name", "ucd", "unit", "utype"]:
+            setattr(res, att_name, column_row[att_name])
+        res.description = column_row["column_description"]
+
+# TODO: be more careful with the type; this isn't necessarily a
+# VOTable type (regrettably)
+        res.datatype = vodataservice.VOTableType(
+            arraysize=column_row["arraysize"],
+            extendedType=column_row["extended_type"])
+        res.datatype.content = column_row["datatype"]
+
+        return res
+
+    def get_tables(self, *, table_limit=20):
+        """
+        return the structure of the tables underlying the service.
+
+        This returns a dict with table names as keys and vodataservice.VODataServiceTable
+        objects as values (pretty much what tables returns for a TAP
+        service).  The table instances will have an ``origin`` attribute
+        pointing back to the registry record.
+
+        Note that not only TAP services can (and do) define table
+        structures.  The meaning of non-TAP tables is not always
+        as clear.
+
+        Also note that resources do not need to define tables at all.
+        You will receive an empty dictionary if they don't.
+        """
+        svc = get_RegTAP_service()
+
+        tables = svc.run_sync(
+            """SELECT table_name, table_description, table_index, table_title
+            FROM rr.res_table
+            WHERE ivoid={}""".format(
+                rtcons.make_sql_literal(self.ivoid)))
+        if len(tables) > table_limit:
+            raise dalq.DALQueryError(f"Resource {self.ivoid} reports"
+                                     f" {len(tables)} tables.  Pass a higher table_limit"
+                                     " to see them all.")
+
+        res = {}
+        for table_row in tables:
+            columns = svc.run_sync(
+                """
+                SELECT name, ucd, unit, utype, datatype, arraysize,
+                    extended_type, column_description
+                FROM rr.table_column
+                WHERE ivoid={}
+                    AND table_index={}""".format(
+                    rtcons.make_sql_literal(self.ivoid),
+                    rtcons.make_sql_literal(table_row["table_index"])))
+            res[table_row["table_name"]] = self._build_vosi_table(
+                table_row, columns)
+
+        return res
 
     @staticmethod
     def _parse_pseudo_array(literal):
@@ -555,75 +735,6 @@ class RegistryResource(dalq.Record):
         return literal.split(TOKEN_SEP)
 
     @property
-    def ivoid(self):
-        """
-        the IVOA identifier for the resource.
-        """
-        return self.get("ivoid", decode=True)
-
-    @property
-    def res_type(self):
-        """
-        the resource types that characterize this resource.
-        """
-        return self.get("res_type", decode=True)
-
-    @property
-    def short_name(self):
-        """
-        the short name for the resource
-        """
-        return self.get("short_name", decode=True)
-
-    @property
-    def res_title(self):
-        """
-        the title of the resource
-        """
-        return self.get("res_title", default=None, decode=True)
-
-    @property
-    def content_levels(self):
-        """
-        a list of content level labels that describe the intended audience
-        for this resource.
-        """
-        return self.get("content_level", default="", decode=True).split("#")
-
-    @property
-    def res_description(self):
-        """
-        the textual description of the resource.
-
-        """
-        return self.get("res_description", decode=True)
-
-    @property
-    def reference_url(self):
-        """
-        URL pointing to a human-readable document describing this resource.
-        """
-        return self.get("reference_url", decode=True)
-
-    @property
-    def creators(self):
-        """
-        The creator(s) of the resource
-        in the order given by the resource record author
-        """
-        return self.get("creator_seq", default="", decode=True).split(";")
-
-    @property
-    def created(self):
-        """Date of creation of the resource."""
-        return self.get("created", decode=True)
-
-    @property
-    def updated(self):
-        """Date of last modification of the resource."""
-        return self.get("updated", decode=True)
-
-    @property
     def rights(self):
         """A statement of usage conditions for the content of the resource.
 
@@ -633,46 +744,29 @@ class RegistryResource(dalq.Record):
         return self.get("rights", decode=True)
 
     @property
-    def content_types(self):
+    def service(self):
         """
-        list of natures or genres of the content of the resource.
+        return a service for this resource.
+
+        This will in general only work if the registry query has
+        constrained the service type; otherwise, many resources will
+        have multiple capabilities.  Use get_service instead in
+        such cases.
+
+        See Also
+        --------
+        get_service : select a service of a specific service type.
+        list_interfaces : return a list with all the available interfaces to services.
         """
-        return self.get("content_type", decode=True).split("#")
+        if self._service is not None:
+            return self._service
+        self._service = self.get_service(service_type=None, lax=True)
+        return self._service
 
     @property
-    def source_format(self):
-        """
-        The format of source_value.
-        """
-        return self.get("source_format", decode=True)
-
-    @property
-    def source_value(self):
-        """
-        The bibliographic source for this resource (typically a bibcode
-        or a DOI).
-        """
-        return self.get("source_value", decode=True)
-
-    @property
-    def region_of_regard(self):
-        """
-        numeric value representing the angle, given in decimal degrees,
-        by which a positional query against this resource should be "blurred"
-        in order to get an appropriate match.
-        """
-        # we get NULLs as NaNs here
-        val = self["region_of_regard"]
-        if numpy.isnan(val):
-            return None
-        return val
-
-    @property
-    def waveband(self):
-        """
-        a list of names of the wavebands that the resource provides data for
-        """
-        return self.get("waveband", default="", decode=True).split("#")
+    def created(self):
+        """Date of creation of the resource."""
+        return self.get("created", decode=True)
 
     @property
     def access_url(self):
@@ -697,18 +791,28 @@ class RegistryResource(dalq.Record):
         return access_urls[0]
 
     @property
-    def standard_id(self):
+    def updated(self):
+        """Date of last modification of the resource."""
+        return self.get("updated", decode=True)
+
+    @property
+    def res_description(self):
         """
-        the IVOA standard identifier
+        the textual description of the resource.
+
         """
-        standard_ids = list(set(self["standard_ids"]))
-        if len(standard_ids) == 1:
-            return standard_ids[0]
-        else:
-            raise dalq.DALQueryError(
-                "This resource supports several standards ({})."
-                "  Use get_service or restrict your query using Servicetype."
-                .format(", ".join(sorted(self.access_modes()))))
+        return self.get("res_description", decode=True)
+
+    def get_alt_identifiers(self):
+        """return a sequence of non-ivoid identifiers for the resource.
+
+        This is typically used to provide a DOI for the resource.
+        """
+        res = get_RegTAP_service().run_sync("""
+            SELECT alt_identifier
+            FROM rr.alt_identifier
+            WHERE ivoid={}""".format(rtcons.make_sql_literal(self.ivoid)))
+        return [r["alt_identifier"] for r in res]
 
     def access_modes(self):
         """
@@ -725,6 +829,201 @@ class RegistryResource(dalq.Record):
                    for intf in self.interfaces
                    if (intf.standard_id or intf.type == "vr:webbrowser")
                    and not intf.is_vosi)
+
+    @property
+    def res_type(self):
+        """
+        the resource types that characterize this resource.
+        """
+        return self.get("res_type", decode=True)
+
+    @property
+    def standard_id(self):
+        """
+        the IVOA standard identifier
+        """
+        standard_ids = list(set(self["standard_ids"]))
+        if len(standard_ids) == 1:
+            return standard_ids[0]
+        else:
+            raise dalq.DALQueryError(
+                "This resource supports several standards ({})."
+                "  Use get_service or restrict your query using Servicetype."
+                .format(", ".join(sorted(self.access_modes()))))
+
+    @property
+    def source_format(self):
+        """
+        The format of source_value.
+        """
+        return self.get("source_format", decode=True)
+
+    def __init__(self, results, index, *, session=None):
+        dalq.Record.__init__(self, results, index, session=session)
+
+        self._mapping["access_urls"
+                      ] = self._parse_pseudo_array(self._mapping["access_urls"])
+        self._mapping["standard_ids"] = [
+            regularize_SIA2_id(id) for id in
+                self._parse_pseudo_array(self._mapping["standard_ids"])]
+        self._mapping["intf_types"
+                      ] = self._parse_pseudo_array(self._mapping["intf_types"])
+        self._mapping["intf_roles"
+                      ] = self._parse_pseudo_array(self._mapping["intf_roles"])
+        self._mapping["cap_descriptions"
+                      ] = self._parse_pseudo_array(self._mapping["cap_descriptions"])
+
+        self.interfaces = [Interface(props[0], standard_id=props[1], intf_type=props[2],
+                                     intf_role=props[3], capability_description=props[4])
+                           for props in itertools.zip_longest(
+            self["access_urls"],
+            self["standard_ids"],
+            self["intf_types"],
+            self["intf_roles"],
+            self["cap_descriptions"])]
+
+    @property
+    def creators(self):
+        """
+        The creator(s) of the resource
+        in the order given by the resource record author
+        """
+        return self.get("creator_seq", default="", decode=True).split(";")
+
+    def list_interfaces(self, service_type: str = None):
+        """List the interfaces to services available for this registry record.
+
+        The interface objects in the list can then be used to instantiate the service with
+        the  `~pyvo.registry.regtap.Interface.to_service` method.
+
+        Parameters
+        ----------
+        service_type : str, optional
+            Restricts the list to interfaces corresponding to services of this service type.
+            The list of possible values can be printed with
+            ``pyvo.registry.rtcons.SERVICE_TYPE_MAP.keys()``.
+
+        Returns
+        -------
+        list
+            A list of `~pyvo.registry.regtap.Interface` objects.
+
+        See Also
+        --------
+        get_service : when you already know that there is only one service of a specific service type.
+
+        """
+        interfaces = [interface for interface in self.interfaces
+                      if interface.is_user_visible]
+
+        if service_type is not None:
+            service_type = expand_stdid(rtcons.SERVICE_TYPE_MAP.get(service_type, service_type))
+            interfaces = [interface for interface in interfaces
+                          if interface.is_standard and interface.supports(service_type)]
+
+        return sorted(interfaces, key=lambda interface: interface.access_url)
+
+    @property
+    def short_name(self):
+        """
+        the short name for the resource
+        """
+        return self.get("short_name", decode=True)
+
+    def get_service(self, service_type: str = None, *,
+                    lax: bool = False,
+                    keyword: str = None):
+        """
+        return an appropriate DALService subclass for this resource that
+        can be used to search the resource using service_type.
+
+        Raise a ValueError if the service_type is not offered on
+        the resource (or no standard service is offered).  With
+        lax=False, also raise a ValueError if multiple interfaces
+        exist for the given service_type.
+
+        VOSI (infrastructure) services are always ignored here.
+
+        A magic service_type "web" can be passed in to get non-standard,
+        browser-based interfaces.  The service in this case is an
+        object that opens a web browser if its query() method is called.
+
+        Parameters
+        ----------
+        service_type : str
+            If you leave out ``service_type``, this will return a service
+            for "the" standard interface of the resource.  If a resource
+            has multiple standard capabilities (e.g., both TAP and SSAP
+            endpoints), this will raise a DALQueryError.
+
+            Otherwise, a service of the given service type will be returned.
+            Pass in an ivoid of a standard or one of the shorthands from
+            rtcons.SERVICE_TYPE_MAP, or "web" for a web page (the "service"
+            for this will be an object opening a web browser when you call
+            its query method).
+
+        lax : bool
+            If there are multiple capabilities for service_type, the
+            function choose the first matching capability by default
+            Pass lax=False to instead raise a DALQueryError.
+
+        keyword : str
+            A keyword that should be in the service description.
+            Some resources have multiple capabilities ("services") of the same
+            type (see list_interfaces for a discussion).  get_service will
+            usually raise a ValueError in that case. Passing a
+            ``keyword`` that uniquely identifies the capability to
+            query will make get_service predictably return the desired
+            service.  Use list_interfaces to find such a unique description
+            fragment.
+
+        Returns
+        -------
+        `pyvo.dal.DALService`
+            For standard service types, a specific DAL service instance
+            (e.g., a `pyvo.dal.tap.TAPService` when requesting ``tap``
+            services) is returned.  For ``web`` services, what is returned is
+            an opaque service object that has a ``search()`` method simply
+            opening a web browser on the access URL.
+
+        See Also
+        --------
+        list_interfaces : return a list with all the available services.
+        """
+        return self.get_interface(service_type=service_type, lax=lax, std_only=True,
+                                  keyword=keyword).to_service()
+
+    @property
+    def ivoid(self):
+        """
+        the IVOA identifier for the resource.
+        """
+        return self.get("ivoid", decode=True)
+
+    def get_contact(self):
+        """
+        return contact information for this resource in a string.
+
+        Use this to report bugs or unexpected downtime.
+        """
+        res = get_RegTAP_service().run_sync("""
+            SELECT role_name, email, telephone
+            FROM rr.res_role
+            WHERE
+                base_role='contact'
+                AND ivoid={}""".format(
+            rtcons.make_sql_literal(self.ivoid)))
+
+        contacts = []
+        for row in res:
+            contact = row["role_name"]
+            if row["telephone"]:
+                contact += f" ({row['telephone']})"
+            if row["email"]:
+                contact += f" <{row['email']}>"
+            contacts.append(contact)
+
+        return "\n".join(contacts)
 
     def get_interface(self, *,
                       service_type: str,
@@ -803,283 +1102,6 @@ class RegistryResource(dalq.Record):
 
         return candidates[0]
 
-    def get_service(self, service_type: str = None, *,
-                    lax: bool = False,
-                    keyword: str = None):
-        """
-        return an appropriate DALService subclass for this resource that
-        can be used to search the resource using service_type.
-
-        Raise a ValueError if the service_type is not offered on
-        the resource (or no standard service is offered).  With
-        lax=False, also raise a ValueError if multiple interfaces
-        exist for the given service_type.
-
-        VOSI (infrastructure) services are always ignored here.
-
-        A magic service_type "web" can be passed in to get non-standard,
-        browser-based interfaces.  The service in this case is an
-        object that opens a web browser if its query() method is called.
-
-        Parameters
-        ----------
-        service_type : str
-            If you leave out ``service_type``, this will return a service
-            for "the" standard interface of the resource.  If a resource
-            has multiple standard capabilities (e.g., both TAP and SSAP
-            endpoints), this will raise a DALQueryError.
-
-            Otherwise, a service of the given service type will be returned.
-            Pass in an ivoid of a standard or one of the shorthands from
-            rtcons.SERVICE_TYPE_MAP, or "web" for a web page (the "service"
-            for this will be an object opening a web browser when you call
-            its query method).
-
-        lax : bool
-            If there are multiple capabilities for service_type, the
-            function choose the first matching capability by default
-            Pass lax=False to instead raise a DALQueryError.
-
-        keyword : str
-            A keyword that should be in the service description.
-            Some resources have multiple capabilities ("services") of the same
-            type (see list_interfaces for a discussion).  get_service will
-            usually raise a ValueError in that case. Passing a
-            ``keyword`` that uniquely identifies the capability to
-            query will make get_service predictably return the desired
-            service.  Use list_interfaces to find such a unique description
-            fragment.
-
-        Returns
-        -------
-        `pyvo.dal.DALService`
-            For standard service types, a specific DAL service instance
-            (e.g., a `pyvo.dal.tap.TAPService` when requesting ``tap``
-            services) is returned.  For ``web`` services, what is returned is
-            an opaque service object that has a ``search()`` method simply
-            opening a web browser on the access URL.
-
-        See Also
-        --------
-        list_interfaces : return a list with all the available services.
-        """
-        return self.get_interface(service_type=service_type, lax=lax, std_only=True,
-                                  keyword=keyword).to_service()
-
-    @property
-    def service(self):
-        """
-        return a service for this resource.
-
-        This will in general only work if the registry query has
-        constrained the service type; otherwise, many resources will
-        have multiple capabilities.  Use get_service instead in
-        such cases.
-
-        See Also
-        --------
-        get_service : select a service of a specific service type.
-        list_interfaces : return a list with all the available interfaces to services.
-        """
-        if self._service is not None:
-            return self._service
-        self._service = self.get_service(service_type=None, lax=True)
-        return self._service
-
-    def list_interfaces(self, service_type: str = None):
-        """List the interfaces to services available for this registry record.
-
-        The interface objects in the list can then be used to instantiate the service with
-        the  `~pyvo.registry.regtap.Interface.to_service` method.
-
-        Parameters
-        ----------
-        service_type : str, optional
-            Restricts the list to interfaces corresponding to services of this service type.
-            The list of possible values can be printed with
-            ``pyvo.registry.rtcons.SERVICE_TYPE_MAP.keys()``.
-
-        Returns
-        -------
-        list
-            A list of `~pyvo.registry.regtap.Interface` objects.
-
-        See Also
-        --------
-        get_service : when you already know that there is only one service of a specific service type.
-
-        """
-        interfaces = [interface for interface in self.interfaces
-                      if interface.is_user_visible]
-
-        if service_type is not None:
-            service_type = expand_stdid(rtcons.SERVICE_TYPE_MAP.get(service_type, service_type))
-            interfaces = [interface for interface in interfaces
-                          if interface.is_standard and interface.supports(service_type)]
-
-        return sorted(interfaces, key=lambda interface: interface.access_url)
-
-    def search(self, *args, **keys):
-        """
-        assuming this resource refers to a searchable service, execute a
-        search against the resource.  This is equivalent to:
-
-        .. code:: python
-
-           self.to_service().search(*args, **keys)
-
-        The arguments provided should be appropriate for the service that
-        the DAL service type would expect.  See the documentation for the
-        appropriate service type:
-
-        ============  =========================================
-        Service type  Use the argument syntax for
-        ============  =========================================
-        catalog       :py:meth:`pyvo.dal.scs.SCSService.search`
-        image         :py:meth:`pyvo.dal.sia.SIAService.search`
-        spectrum      :py:meth:`pyvo.dal.ssa.SSAService.search`
-        line          :py:meth:`pyvo.dal.sla.SLAService.search`
-        database      *not yet supported*
-        ============  =========================================
-
-        Raises
-        ------
-        DALServiceError
-           if the resource does not describe a searchable service.
-        """
-        try:
-            return self.service.search(*args, **keys)
-        except ValueError:
-            # I blindly assume the ValueError comes out of get_interface.
-            # But then that's likely enough.
-            raise dalq.DALServiceError(
-                f"Resource {self.ivoid} is not a searchable service")
-
-    def describe(self, *, verbose=False, width=78, file=None):
-        """
-        Print a summary description of this resource.
-
-        Parameters
-        ----------
-        verbose : bool
-            If false (default), only user-oriented information is
-            printed.
-            If true, additional information -- reference url,
-            reference to the related article, and alternative identifier
-            (often a DOI) -- will be printed if available.
-        width : int
-            Format the description with given character-width.
-        file : writable file-like object
-            If provided, write information to this output stream.
-            Otherwise, it is written to standard out.
-        """
-        print(para_format_desc(self.res_title), file=file)
-        print("Short Name: " + self.short_name, file=file)
-        print("IVOA Identifier: " + self.ivoid, file=file)
-        print("Access modes: " + ", ".join(sorted(self.access_modes())),
-              file=file)
-        for interface in self.list_interfaces():
-            if interface.is_user_visible:
-                if interface.type == "vr:webbrowser":
-                    print(f"- webpage: {interface.access_url}", file=file)
-                else:
-                    service_item = (f"- {interface.standard_id.rsplit('/')[-1]}: "
-                                   f"{interface.access_url}")
-                    if interface.capability_description:
-                        service_item += f", description: {interface.capability_description}"
-                    print(textwrap.fill(service_item, width, subsequent_indent=" "), file=file)
-
-        if self.res_description:
-            print(file=file)
-            print(para_format_desc(self.res_description), file=file)
-            print(file=file)
-
-        if self.waveband:
-            val = (str(v) for v in self.waveband)
-            print(
-                para_format_desc("Waveband Coverage: " + ", ".join(val)),
-                file=file)
-
-        if verbose:
-            if self.source_value:
-                print(f"\nSource: {self.source_value}", file=file)
-            if self.creators:
-                # if any creator has a name longer than 70 characters, we
-                # truncate it.
-                creators = [f"{creator[:70]}..." if len(creator) > 70
-                            else creator for creator in self.creators]
-                nmax_authors = 5
-                if len(creators) <= nmax_authors:
-                    print(f"Authors: {', '.join(creators)}", file=file)
-                else:
-                    print(f"Authors: {', '.join(creators[:nmax_authors])} et al.\n"
-                    "See creators attribute for the complete list of authors.", file=file)
-
-            alt_identifiers = self.get_alt_identifiers()
-            if alt_identifiers:
-                print(
-                    "Alternative identifier(s): {}".format(
-                        ", ".join(alt_identifiers)),
-                    file=file)
-
-            if self.reference_url:
-                print("More info: " + self.reference_url, file=file)
-
-    def get_contact(self):
-        """
-        return contact information for this resource in a string.
-
-        Use this to report bugs or unexpected downtime.
-        """
-        res = get_RegTAP_service().run_sync("""
-            SELECT role_name, email, telephone
-            FROM rr.res_role
-            WHERE
-                base_role='contact'
-                AND ivoid={}""".format(
-            rtcons.make_sql_literal(self.ivoid)))
-
-        contacts = []
-        for row in res:
-            contact = row["role_name"]
-            if row["telephone"]:
-                contact += f" ({row['telephone']})"
-            if row["email"]:
-                contact += f" <{row['email']}>"
-            contacts.append(contact)
-
-        return "\n".join(contacts)
-
-    def get_alt_identifiers(self):
-        """return a sequence of non-ivoid identifiers for the resource.
-
-        This is typically used to provide a DOI for the resource.
-        """
-        res = get_RegTAP_service().run_sync("""
-            SELECT alt_identifier
-            FROM rr.alt_identifier
-            WHERE ivoid={}""".format(rtcons.make_sql_literal(self.ivoid)))
-        return [r["alt_identifier"] for r in res]
-
-    def _build_vosi_column(self, column_row):
-        """
-        return a io.vosi.vodataservice.Column element for a
-        query result from get_tables.
-        """
-        res = vodataservice.TableParam()
-        for att_name in ["name", "ucd", "unit", "utype"]:
-            setattr(res, att_name, column_row[att_name])
-        res.description = column_row["column_description"]
-
-# TODO: be more careful with the type; this isn't necessarily a
-# VOTable type (regrettably)
-        res.datatype = vodataservice.VOTableType(
-            arraysize=column_row["arraysize"],
-            extendedType=column_row["extended_type"])
-        res.datatype.content = column_row["datatype"]
-
-        return res
-
     def _build_vosi_table(self, table_row, columns):
         """
         return a io.vosi.vodataservice.VODataServiceTable element for a
@@ -1097,49 +1119,27 @@ class RegistryResource(dalq.Record):
 
         return res
 
-    def get_tables(self, *, table_limit=20):
+    @property
+    def content_levels(self):
         """
-        return the structure of the tables underlying the service.
-
-        This returns a dict with table names as keys and vodataservice.VODataServiceTable
-        objects as values (pretty much what tables returns for a TAP
-        service).  The table instances will have an ``origin`` attribute
-        pointing back to the registry record.
-
-        Note that not only TAP services can (and do) define table
-        structures.  The meaning of non-TAP tables is not always
-        as clear.
-
-        Also note that resources do not need to define tables at all.
-        You will receive an empty dictionary if they don't.
+        a list of content level labels that describe the intended audience
+        for this resource.
         """
-        svc = get_RegTAP_service()
+        return self.get("content_level", default="", decode=True).split("#")
 
-        tables = svc.run_sync(
-            """SELECT table_name, table_description, table_index, table_title
-            FROM rr.res_table
-            WHERE ivoid={}""".format(
-                rtcons.make_sql_literal(self.ivoid)))
-        if len(tables) > table_limit:
-            raise dalq.DALQueryError(f"Resource {self.ivoid} reports"
-                                     f" {len(tables)} tables.  Pass a higher table_limit"
-                                     " to see them all.")
+    @property
+    def res_title(self):
+        """
+        the title of the resource
+        """
+        return self.get("res_title", default=None, decode=True)
 
-        res = {}
-        for table_row in tables:
-            columns = svc.run_sync(
-                """
-                SELECT name, ucd, unit, utype, datatype, arraysize,
-                    extended_type, column_description
-                FROM rr.table_column
-                WHERE ivoid={}
-                    AND table_index={}""".format(
-                    rtcons.make_sql_literal(self.ivoid),
-                    rtcons.make_sql_literal(table_row["table_index"])))
-            res[table_row["table_name"]] = self._build_vosi_table(
-                table_row, columns)
-
-        return res
+    @property
+    def content_types(self):
+        """
+        list of natures or genres of the content of the resource.
+        """
+        return self.get("content_type", decode=True).split("#")
 
 
 @deprecated("1.5", "ivoid2service does not work in the presence of"
