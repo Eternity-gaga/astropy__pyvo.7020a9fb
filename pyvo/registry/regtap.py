@@ -1154,7 +1154,6 @@ def ivoid2service(ivoid, servicetype=None):
     given, a list of all matching services is returned.
 
     """
-    constraints = [rtcons.Ivoid(ivoid)]
     if servicetype is not None:
         constraints.append(rtcons.Servicetype(servicetype))
     resources = search(*constraints)
