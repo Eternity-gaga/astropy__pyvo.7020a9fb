@@ -425,7 +425,7 @@ class DatalinkQuery(DALQuery):
         if id is not None:
             self["ID"] = id
         if responseformat is not None:
-            self["RESPONSEFORMAT"] = responseformat
+            pass
 
     def execute(self, post=False):
         """
