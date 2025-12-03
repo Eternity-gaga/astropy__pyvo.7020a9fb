@@ -66,28 +66,49 @@ def parse_for_object(
 
 
 class xmlattribute(property):
+
     def __init__(self, fget=None, fset=None, fdel=None, doc=None, name=None):
+        """Initialize the xmlattribute property.
+        
+        Parameters
+        ----------
+        fget : callable, optional
+            The getter function
+        fset : callable, optional
+            The setter function
+        fdel : callable, optional
+            The deleter function
+        doc : str, optional
+            The docstring
+        name : str, optional
+            The name of the XML attribute (defaults to function name)
+        """
         super().__init__(fget, fset, fdel, doc)
+        
         if name:
             self.name = name
         elif fget is not None:
             self.name = fget.__name__
         else:
-            raise ValueError(
-                "xmlattribute either needs a getter or a element name or both")
+            self.name = None
 
     def __call__(self, fget):
-        return self.__class__(fget, name=self.name)
+        """Allow the decorator to be called directly."""
+        return self.__class__(
+            fget, name=self.name or fget.__name__)
 
     def getter(self, fget):
+        """Create a copy of the descriptor with a new getter."""
         return self.__class__(
             fget, self.fset, self.fdel, self.__doc__, self.name)
 
     def setter(self, fset):
+        """Create a copy of the descriptor with a new setter."""
         return self.__class__(
             self.fget, fset, self.fdel, self.__doc__, self.name)
 
     def deleter(self, fdel):
+        """Create a copy of the descriptor with a new deleter."""
         return self.__class__(
             self.fget, self.fset, fdel, self.__doc__, self.name)
 
