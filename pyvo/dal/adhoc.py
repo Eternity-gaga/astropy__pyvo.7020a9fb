@@ -833,9 +833,8 @@ class AxisParamMixin():
     @property
     def band(self):
         if not hasattr(self, '_band'):
-            self._band = IntervalQueryParam(unit=u.meter,
-                                            equivalencies=u.spectral())
-            self['BAND'] = self.band.dal
+            self._band = IntervalQueryParam()
+            self['BAND'] = self._band.dal
         return self._band
 
     @property
