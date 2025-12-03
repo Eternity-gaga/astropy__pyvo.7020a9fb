@@ -506,10 +506,9 @@ class Datamodel(Constraint):
              'ivo://ivoa.net/std/epntap#table-2.%'])
 
     def _make_regtap_constraint(self):
-        self._extra_tables = ["rr.res_detail"]
-        regtap_pat = 'ivo://ivoa.net/std/RegTAP#1.%'
-        return ("detail_xpath = '/capability/dataModel/@ivo-id'"
-                f" AND 1 = ivo_nocasematch(detail_value, '{regtap_pat}')")
+        """Returns a SQL condition that matches resources supporting the RegTAP data model"""
+        self._extra_tables = ["rr.capability"]
+        return ("standard_id LIKE 'ivo://ivoa.net/std/RegTAP%'")
 
 
 class Ivoid(Constraint):
