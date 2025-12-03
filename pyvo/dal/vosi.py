@@ -170,18 +170,6 @@ class VOSITables:
 
         table = self._vosi_tables.get_table_by_name(name)
 
-        if not table.columns and not table.foreignkeys:
-            tables_url = '{}/{}'.format(self._endpoint_url, name)
-            response = self._get_table_file(tables_url)
-
-            try:
-                response.raise_for_status()
-            except requests.RequestException as ex:
-                raise DALServiceError.from_except(ex, tables_url)
-
-            table = vosi.parse_tables(response.raw.read).get_first_table()
-            self._cache[name] = table
-
         return table
 
     @response_decode_content
