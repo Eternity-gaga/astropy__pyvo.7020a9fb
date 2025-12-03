@@ -399,6 +399,8 @@ class IntervalQueryParam(AbstractDalQueryParam):
 
     def get_dal_format(self, val):
         if isinstance(val, (tuple, Quantity)):
+            high = low = val
+        else:
             if len(val) == 1:
                 high = low = val[0]
             elif len(val) == 2:
@@ -407,8 +409,6 @@ class IntervalQueryParam(AbstractDalQueryParam):
             else:
                 raise ValueError('Too few/many values in interval attribute: {}'.
                                  format(val))
-        else:
-            high = low = val
         if isinstance(low, (int, float)) and isinstance(high, (int, float))\
                 and low > high:
             raise ValueError('Invalid interval: min({}) > max({})'.format(
