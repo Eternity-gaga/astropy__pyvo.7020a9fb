@@ -339,23 +339,8 @@ class MivotViewer:
         tableref : str or None, optional
             Identifier of the table. If None, connects to the first table.
         """
-        if not self._resource_seeker:
-            raise MappingException("No mapping block found")
 
         stableref = tableref
-        if tableref is None:
-            stableref = ""
-            self._connected_tableref = Constant.FIRST_TABLE
-            logging.debug("Since " + Ele.TEMPLATES + "@table_ref is None, "
-                         "the mapping will be applied to the first table."
-                         )
-        elif tableref not in self._mapped_tables:
-            raise MappingException(f"The table {self._connected_tableref} doesn't match with any "
-                                   f"mapped_table ({self._mapped_tables}) encountered in "
-                                   + Ele.TEMPLATES
-                                   )
-        else:
-            self._connected_tableref = tableref
 
         self._connected_table = self._resource_seeker.get_table(tableref)
         if self.connected_table is None:

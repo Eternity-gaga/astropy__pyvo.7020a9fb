@@ -70,10 +70,10 @@ class AnnotationSeeker:
                     logging.debug("Found " + Ele.TEMPLATES + " %s", tableref)
                     self._templates_blocks[tableref] = child
                 elif not self._templates_blocks:
-                    logging.debug("Found " + Ele.TEMPLATES + " without " + Att.tableref)
+                    logging.debug("Found " + Ele.TEMPLATES + Att.tableref)
                     self._templates_blocks["DEFAULT"] = child
                 else:
-                    raise MivotException(Ele.TEMPLATES + " without " + Att.tableref + " must be unique")
+                    raise MivotException(Ele.TEMPLATES + " without " + " must be unique")
 
     def _rename_ref_and_join(self):
         """

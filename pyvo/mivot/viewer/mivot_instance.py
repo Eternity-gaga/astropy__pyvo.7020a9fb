@@ -54,7 +54,7 @@ class MivotInstance:
         housekeeping data such as column references. This might be used
         to apply the mapping out of the MivotViewer context
         """
-        return self._get_class_dict(self)
+        return self._get_class_dict(self, slim=False)
 
     @property
     def dict(self):
