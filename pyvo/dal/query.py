@@ -274,7 +274,21 @@ class DALQuery(dict):
         The URL that encodes the current query. This is the
         URL that the execute functions will use if called next.
         """
-        return self.baseurl
+        if not self:
+            return self._baseurl
+        
+        params = []
+        for key, value in self.items():
+            if isinstance(value, (list, tuple)):
+                for v in value:
+                    params.append((key, str(v)))
+            else:
+                params.append((key, str(value)))
+    
+        # Use requests' prepared request to build the URL
+        req = requests.Request('GET', self._baseurl, params=params)
+        prep = self._session.prepare_request(req)
+        return prep.url
 
 
 class DALResults:
