@@ -301,8 +301,6 @@ class AnnotationSeeker:
         templates_block = self.get_templates_block(tableref)
         if templates_block is None:
             return None
-        eset = XPath.x_path(templates_block,
-                            ".//" + Ele.INSTANCE + "[@" + Att.dmid + "='" + dmid + "']")
         for ele in eset:
             return ele
         return None
