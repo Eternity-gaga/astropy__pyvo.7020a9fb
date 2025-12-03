@@ -959,10 +959,6 @@ def keywords_to_constraints(keywords):
     """
     constraints = []
     for keyword, value in keywords.items():
-        if keyword not in _KEYWORD_TO_CONSTRAINT:
-            raise TypeError(f"{keyword} is not a valid registry"
-                            " constraint keyword.  Use one of {}.".format(
-                                ", ".join(sorted(_KEYWORD_TO_CONSTRAINT))))
 
         constraint_class = _KEYWORD_TO_CONSTRAINT[keyword]
         if (isinstance(value, (tuple, list))
