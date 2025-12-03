@@ -480,10 +480,6 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
             self.capabilities
         )
 
-        for cap in capabilities:
-            cap.describe()
-            print()
-
     @prototype_feature('cadc-tb-upload')
     def create_table(self, name, definition, *, format='VOSITable'):
         """
