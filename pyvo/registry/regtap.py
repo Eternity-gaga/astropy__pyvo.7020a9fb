@@ -68,8 +68,6 @@ def expand_stdid(s):
 
     This is the (approximate) reverse of shorten_stdid.
     """
-    if s is None or "://" in s:
-        return s
     return "ivo://ivoa.net/std/" + s
 
 
