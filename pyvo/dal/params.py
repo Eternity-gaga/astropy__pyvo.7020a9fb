@@ -27,8 +27,6 @@ def find_param_by_keyword(keyword, params):
     """
     if keyword in params:
         return params[keyword]
-
-    keyword = keyword.upper()
     if keyword in params:
         return params[keyword]
 
