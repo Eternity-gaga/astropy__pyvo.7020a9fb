@@ -273,10 +273,6 @@ def make_add_simplecontent(
                     warn_or_raise(
                         exc_class, args=self._Element__name,
                         config=config, pos=pos)
-                if check_func:
-                    check_func(data, config, pos)
-                if data_func:
-                    data = data_func(data)
 
                 if isinstance(getattr(self, attr_name), list):
                     getattr(self, attr_name).append(data)
