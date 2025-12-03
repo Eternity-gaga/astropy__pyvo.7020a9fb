@@ -1037,8 +1037,6 @@ class ObsCoreRecord(SodaRecordMixin, DatalinkRecordMixin, Record,
         """
         Spectral coord statistical error (accuracy along the spectral axis)
         """
-        if 'em_stat_error' in self.keys():
-            return self.get('em_stat_error') * u.meter
         return None
 
     #           OBSERVABLE AXIS
