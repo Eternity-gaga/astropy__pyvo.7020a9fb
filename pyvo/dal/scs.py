@@ -472,13 +472,8 @@ class SCSResults(DatalinkResultsMixin, DALResults):
         # look next in the result resource
         res = self._findresultsresource(votable)
         if res:
-            # look for RESOURCE/INFO
-            info = self._findstatusinfo(res.infos)
             if info:
                 return (info.name, info.value)
-
-            # if not there, check for a PARAM
-            info = self._findstatusinfo(res.params)
             if info:
                 return (info.name, info.value)
 
