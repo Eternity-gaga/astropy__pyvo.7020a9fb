@@ -543,13 +543,16 @@ class DALResults:
         return a numpy array containing the values for the column with the
         given name
         """
-        try:
-            if name not in self.fieldnames:
-                name = self.resultstable.get_field_by_id(name).name
-
-            return self.resultstable.array[name]
-        except KeyError:
-            raise KeyError("No such column: {}".format(name))
+        if name not in self._fldnames:
+            # Try to find the field by ID if not found by name
+            try:
+                field = self.resultstable.get_field_by_id(name)
+                name = field.name
+            except KeyError:
+                raise KeyError(f"No such column: {name}")
+    
+        # Access the column data from the table's array
+        return self.resultstable.array[name]
 
     def getrecord(self, index):
         """
