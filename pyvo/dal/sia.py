@@ -877,7 +877,7 @@ class SIARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
         """
         the minimum time to live in seconds of the access reference
         """
-        return self.getbyucd("VOX:Image_AccessRefTTL")
+        return self.getbyucd("VOX:Image_AccessReference_TTL")
 
     @property
     def filesize(self):
