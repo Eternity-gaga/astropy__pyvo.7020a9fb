@@ -437,9 +437,6 @@ class SIAQuery(DALQuery):
                     'expressing ra and dec in icrs degrees'
                 )
 
-            # assume degrees
-            pos = SkyCoord(ra=ra, dec=dec, unit="deg", frame="icrs")
-
         self["POS"] = "{ra},{dec}".format(
             ra=pos.icrs.ra.deg, dec=pos.icrs.dec.deg)
 
