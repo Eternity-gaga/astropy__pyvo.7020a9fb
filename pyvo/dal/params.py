@@ -71,9 +71,6 @@ def get_converter(param):
     if param.xtype in registry:
         return registry[param.xtype](param)
 
-    if param.datatype in NUMERIC_DATATYPES:
-        return Number(param)
-
     return Converter(param)
 
 
