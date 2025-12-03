@@ -22,6 +22,7 @@ class AnnotationSeeker:
     _globals_block (~`xml.etree.ElementTree.Element` or None): GLOBALS block.
     _templates_blocks (dict): Templates dictionary where keys are tableref and values are XML-TEMPLATES.
     """
+
     def __init__(self, xml_block):
         """
         Initializes the AnnotationSeeker.
@@ -35,6 +36,7 @@ class AnnotationSeeker:
         self._xml_block = xml_block
         self._globals_block = None
         self._templates_blocks = {}
+        
         self._find_globals_block()
         self._find_templates_blocks()
         self._rename_ref_and_join()
@@ -46,8 +48,8 @@ class AnnotationSeeker:
         """
         for child in self._xml_block:
             if self._name_match(child.tag, Ele.GLOBALS):
-                logging.debug("Found " + Ele.GLOBALS)
                 self._globals_block = child
+                break
 
     def _find_templates_blocks(self):
         """
@@ -65,15 +67,11 @@ class AnnotationSeeker:
         """
         for child in self._xml_block:
             if self._name_match(child.tag, Ele.TEMPLATES):
-                tableref = child.get(Att.tableref)
+                tableref = child.get(Att.TABLEREF)
+                if tableref is None and len(self._templates_blocks) > 0:
+                    raise MivotException("TEMPLATES block without tableref found")
                 if tableref is not None:
-                    logging.debug("Found " + Ele.TEMPLATES + " %s", tableref)
                     self._templates_blocks[tableref] = child
-                elif not self._templates_blocks:
-                    logging.debug("Found " + Ele.TEMPLATES + " without " + Att.tableref)
-                    self._templates_blocks["DEFAULT"] = child
-                else:
-                    raise MivotException(Ele.TEMPLATES + " without " + Att.tableref + " must be unique")
 
     def _rename_ref_and_join(self):
         """
@@ -84,12 +82,11 @@ class AnnotationSeeker:
         - JOIN
         - REFERENCE
         """
-        cpt = 1
-        for tag in ['REFERENCE', 'JOIN']:
-            xpath = './/' + tag
-            for ele in XPath.x_path(self._xml_block, xpath):
-                ele.tag = tag + '_' + str(cpt)
-                cpt += 1
+        counter = 1
+        for elem in self._xml_block.iter():
+            if self._name_match(elem.tag, Ele.JOIN) or self._name_match(elem.tag, Ele.REFERENCE):
+                elem.set(Att.ID, f"{elem.get(Att.ID, '')}_{counter}")
+                counter += 1
 
     @staticmethod
     def _name_match(name, expected):
@@ -103,13 +100,10 @@ class AnnotationSeeker:
         -------
         bool
         """
-        if type(name).__name__ == 'cython_function_or_method':
+        if name is None:
             return False
-        return name.endswith(expected)
+        return name.split('}')[-1] == expected if '}' in name else name == expected
 
-    """
-    Properties
-    """
     @property
     def globals_block(self):
         """
@@ -128,7 +122,9 @@ class AnnotationSeeker:
         -------
         list: GLOBALS/COLLECTION elements
         """
-        return XPath.x_path(self._globals_block, ".//COLLECTION")
+        if self._globals_block is None:
+            return []
+        return [elem for elem in self._globals_block if self._name_match(elem.tag, Ele.COLLECTION)]
 
     def get_models(self):
         """
@@ -137,11 +133,14 @@ class AnnotationSeeker:
         -------
         dict: MODELs and their URLs {'model': [url], ...}
         """
-        models_found = {}
-        eset = XPath.x_path(self._xml_block, ".//" + Ele.MODEL)
-        for ele in eset:
-            models_found[ele.get("name")] = ele.get("url")
-        return models_found
+        models = {}
+        for elem in self._xml_block.iter():
+            if self._name_match(elem.tag, Ele.MODEL):
+                name = elem.get(Att.NAME)
+                url = elem.get(Att.URL)
+                if name and url:
+                    models.setdefault(name, []).append(url)
+        return models
 
     def get_templates_tableref(self):
         """
@@ -150,7 +149,7 @@ class AnnotationSeeker:
         -------
         list: @tableref found in the mapping
         """
-        return self._templates_blocks.keys()
+        return list(self._templates_blocks.keys())
 
     def get_templates(self):
         """
@@ -159,14 +158,7 @@ class AnnotationSeeker:
         -------
         list: TEMPLATES tablerefs
         """
-        templates_found = []
-        eset = XPath.x_path(self._xml_block, ".//" + Ele.TEMPLATES)
-        for ele in eset:
-            tableref = ele.get("tableref")
-            if tableref is None:
-                tableref = Constant.FIRST_TABLE
-            templates_found.append(tableref)
-        return templates_found
+        return list(self._templates_blocks.keys())
 
     def get_templates_block(self, tableref):
         """
@@ -179,15 +171,10 @@ class AnnotationSeeker:
         -------
         dict: TEMPLATES tablerefs and their mapping blocks {'tableref': mapping_block, ...}
         """
-        # one table: name forced to DEFAULT or take the first
-        if tableref is None or tableref == Constant.FIRST_TABLE:
-            for _, tmpl in self._templates_blocks.items():
-                return tmpl
-        return self._templates_blocks[tableref]
+        if tableref is None:
+            return self._templates_blocks
+        return self._templates_blocks.get(tableref)
 
-    """
-    INSTANCE
-    """
     def get_instance_dmtypes(self):
         """
         Get @dmtypes of all mapped instances
@@ -195,16 +182,26 @@ class AnnotationSeeker:
         -------
         dict:  @dmtypes of all mapped instances {GLOBALS: [], TEMPLATES: {}}
         """
-        dmtypes_found = {Ele.GLOBALS: [], Ele.TEMPLATES: {}}
-        eset = XPath.x_path(self._globals_block, ".//" + Ele.INSTANCE)
-        for ele in eset:
-            dmtypes_found[Ele.GLOBALS].append(ele.get(Att.dmtype))
-        for tableref, block in self._templates_blocks.items():
-            dmtypes_found[Ele.TEMPLATES][tableref] = []
-            eset = XPath.x_path(block, ".//" + Ele.INSTANCE)
-            for ele in eset:
-                dmtypes_found[Ele.TEMPLATES][tableref].append(ele.get(Att.dmtype))
-        return dmtypes_found
+        result = {"GLOBALS": [], "TEMPLATES": {}}
+        
+        # Process GLOBALS instances
+        if self._globals_block:
+            for instance in self._globals_block.iter():
+                if self._name_match(instance.tag, Ele.INSTANCE):
+                    dmtype = instance.get(Att.DMTYPE)
+                    if dmtype:
+                        result["GLOBALS"].append(dmtype)
+        
+        # Process TEMPLATES instances
+        for tableref, template in self._templates_blocks.items():
+            result["TEMPLATES"][tableref] = []
+            for instance in template.iter():
+                if self._name_match(instance.tag, Ele.INSTANCE):
+                    dmtype = instance.get(Att.DMTYPE)
+                    if dmtype:
+                        result["TEMPLATES"][tableref].append(dmtype)
+        
+        return result
 
     def get_instance_by_dmtype(self, dmtype_pattern):
         """
@@ -216,21 +213,26 @@ class AnnotationSeeker:
         -------
         dict: @dmtypes of all mapped instances {'dmtype': [instance], ...}
         """
-        instance_found = {Ele.GLOBALS: [], Ele.TEMPLATES: {}}
-        eset = XPath.x_path_contains(self._globals_block,
-                                     ".//" + Ele.INSTANCE,
-                                     Att.dmtype,
-                                     dmtype_pattern
-                                     )
-        instance_found[Ele.GLOBALS] = eset
-        for (tableref, block) in self._templates_blocks.items():
-            instance_found[Ele.TEMPLATES][tableref] = XPath.x_path_contains(block, './/'
-                     + Ele.INSTANCE, Att.dmtype, dmtype_pattern)
-        return instance_found
+        result = {}
+        
+        # Search in GLOBALS
+        if self._globals_block:
+            for instance in self._globals_block.iter():
+                if self._name_match(instance.tag, Ele.INSTANCE):
+                    dmtype = instance.get(Att.DMTYPE)
+                    if dmtype and dmtype_pattern in dmtype:
+                        result.setdefault(dmtype, []).append(instance)
+        
+        # Search in TEMPLATES
+        for template in self._templates_blocks.values():
+            for instance in template.iter():
+                if self._name_match(instance.tag, Ele.INSTANCE):
+                    dmtype = instance.get(Att.DMTYPE)
+                    if dmtype and dmtype_pattern in dmtype:
+                        result.setdefault(dmtype, []).append(instance)
+        
+        return result
 
-    """
-    GLOBALS INSTANCES
-    """
     def get_globals_instances(self):
         """
         Return the list of all GLOBALS/INSTANCE elements.
@@ -242,7 +244,9 @@ class AnnotationSeeker:
         -------
         list: GLOBALS/INSTANCE elements
         """
-        return XPath.x_path(self._globals_block, "./" + Ele.INSTANCE)
+        if self._globals_block is None:
+            return []
+        return [elem for elem in self._globals_block if self._name_match(elem.tag, Ele.INSTANCE)]
 
     def get_globals_instance_dmids(self):
         """
@@ -251,12 +255,7 @@ class AnnotationSeeker:
         -------
         list: @dmid of GLOBALS/INSTANCE
         """
-        dmids_found = []
-        eset = XPath.x_path(self._globals_block,
-                            ".//" + Ele.INSTANCE + "[@" + Att.dmid + "]")
-        for ele in eset:
-            dmids_found.append(ele.get(Att.dmid))
-        return dmids_found
+        return [inst.get(Att.DMID) for inst in self.get_globals_instances() if inst.get(Att.DMID)]
 
     def get_globals_instance_by_dmid(self, dmid):
         """
@@ -268,11 +267,9 @@ class AnnotationSeeker:
         -------
         dict: `~xml.etree.ElementTree.Element`
         """
-        eset = XPath.x_path(self._globals_block,
-                            (".//" + Ele.INSTANCE + "[@" + Att.dmid + "='" + dmid + "']")
-                            )
-        for ele in eset:
-            return ele
+        for inst in self.get_globals_instances():
+            if inst.get(Att.DMID) == dmid:
+                return inst
         return None
 
     def get_globals_instance_dmtypes(self):
@@ -282,10 +279,7 @@ class AnnotationSeeker:
         -------
         list:  @dmtype of GLOBALS/INSTANCE
         """
-        dmtypes_found = []
-        for inst in self.get_globals_instances():
-            dmtypes_found.append(inst.get(Att.dmtype))
-        return dmtypes_found
+        return [inst.get(Att.DMTYPE) for inst in self.get_globals_instances() if inst.get(Att.DMTYPE)]
 
     def get_templates_instance_by_dmid(self, tableref, dmid):
         """
@@ -298,13 +292,12 @@ class AnnotationSeeker:
         -------
         dict: ~`xml.etree.ElementTree.Element`
         """
-        templates_block = self.get_templates_block(tableref)
-        if templates_block is None:
+        template = self._templates_blocks.get(tableref)
+        if template is None:
             return None
-        eset = XPath.x_path(templates_block,
-                            ".//" + Ele.INSTANCE + "[@" + Att.dmid + "='" + dmid + "']")
-        for ele in eset:
-            return ele
+        for inst in template.iter():
+            if self._name_match(inst.tag, Ele.INSTANCE) and inst.get(Att.DMID) == dmid:
+                return inst
         return None
 
     def get_globals_instance_from_collection(self, sourceref, pk_value):
@@ -318,18 +311,17 @@ class AnnotationSeeker:
         -------
         dict: ~`xml.etree.ElementTree.Element`
         """
-        einst = XPath.x_path(
-            self._globals_block, ".//" + Ele.COLLECTION + "[@" + Att.dmid + "='"
-                                 + sourceref + "']/" + Ele.INSTANCE + "/" + Att.primarykey
-                                 + "[@" + Att.value + "='" + pk_value + "']")
-        parent_map = {c: p for p in self._globals_block.iter() for c in p}
-        for inst in einst:
-            return parent_map[inst]
+        collection = self.get_globals_collection(sourceref)
+        if collection is None:
+            return None
+        for inst in collection:
+            if self._name_match(inst.tag, Ele.INSTANCE):
+                for pk in inst.iter():
+                    if (self._name_match(pk.tag, Ele.PRIMARY_KEY) and 
+                        pk.get(Att.VALUE) == pk_value):
+                        return inst
         return None
 
-    """
-    GLOBALS COLLECTION
-    """
     def get_globals_collection(self, dmid):
         """
         Get the GLOBALS/COLLECTION with @dmid=dmid.
@@ -340,10 +332,9 @@ class AnnotationSeeker:
         -------
         dict: `xml.etree.ElementTree.Element`
         """
-        eset = XPath.x_path(self._globals_block, ".//" + Ele.GLOBALS + "/" + Ele.COLLECTION
-                            + "[@" + Att.dmid + "='" + dmid + "']")
-        for ele in eset:
-            return ele
+        for coll in self.get_globals_collections():
+            if coll.get(Att.DMID) == dmid:
+                return coll
         return None
 
     def get_globals_collection_dmids(self):
@@ -353,11 +344,7 @@ class AnnotationSeeker:
         -------
         list: @dmid of GLOBALS/COLLECTION
         """
-        dmids_found = []
-        eset = XPath.x_path(self._globals_block, ".//" + Ele.COLLECTION + "[@" + Att.dmid + "]")
-        for ele in eset:
-            dmids_found.append(ele.get(Att.dmid))
-        return dmids_found
+        return [coll.get(Att.DMID) for coll in self.get_globals_collections() if coll.get(Att.DMID)]
 
     def get_globals_collection_dmtypes(self):
         """
@@ -367,13 +354,14 @@ class AnnotationSeeker:
         -------
         list: @dmtype of GLOBALS/COLLECTION/INSTANCE
         """
-        eles = XPath.x_path(self._globals_block, ".//" + Ele.COLLECTION + "/" + Ele.INSTANCE)
-        dmtypes_found = []
-        for inst in eles:
-            dmtype = inst.get(Att.dmtype)
-            if dmtype not in dmtypes_found:
-                dmtypes_found.append(dmtype)
-        return dmtypes_found
+        dmtypes = []
+        for coll in self.get_globals_collections():
+            for inst in coll:
+                if self._name_match(inst.tag, Ele.INSTANCE):
+                    dmtype = inst.get(Att.DMTYPE)
+                    if dmtype:
+                        dmtypes.append(dmtype)
+        return dmtypes
 
     def get_collection_item_by_primarykey(self, coll_dmid, key_value):
         """
@@ -393,23 +381,21 @@ class AnnotationSeeker:
         MivotElementNotFound: If no element matches the criteria.
         MappingException: If more than one element matches the criteria.
         """
-        eset = XPath.x_path(self._globals_block, ".//" + Ele.COLLECTION + "[@" + Att.dmid + "='"
-                            + coll_dmid + "']/" + Ele.INSTANCE + "/" + Att.primarykey
-                            + "[@" + Att.value + "='" + key_value + "']")
-        if len(eset) == 0:
-            message = (f"{Ele.INSTANCE} with {Att.primarykey} = {key_value} in "
-                       f"{Ele.COLLECTION} {Att.dmid} {key_value} not found"
-                       )
-            raise MivotException(message)
-        if len(eset) > 1:
-            message = (
-                f"More than one {Ele.INSTANCE} with {Att.primarykey}"
-                f" = {key_value} found in {Ele.COLLECTION} "
-                f"{Att.dmid} {key_value}"
-            )
-            raise MappingException(message)
-        logging.debug(Ele.INSTANCE + " with " + Att.primarykey + "=%s found in "
-                     + Ele.COLLECTION + " "
-                     + Att.dmid + "=%s", key_value, coll_dmid)
-        parent_map = {c: p for p in self._globals_block.iter() for c in p}
-        return parent_map[eset[0]]
+        collection = self.get_globals_collection(coll_dmid)
+        if collection is None:
+            raise MivotException(f"No collection found with dmid={coll_dmid}")
+        
+        matches = []
+        for inst in collection:
+            if self._name_match(inst.tag, Ele.INSTANCE):
+                for pk in inst.iter():
+                    if (self._name_match(pk.tag, Ele.PRIMARY_KEY) and 
+                        pk.get(Att.VALUE) == key_value):
+                        matches.append(inst)
+        
+        if not matches:
+            raise MivotException(f"No instance found with primary key value={key_value}")
+        if len(matches) > 1:
+            raise MappingException(f"Multiple instances found with primary key value={key_value}")
+        
+        return matches[0]
