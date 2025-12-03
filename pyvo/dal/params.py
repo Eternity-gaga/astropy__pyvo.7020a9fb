@@ -98,19 +98,29 @@ class Converter:
 
 
 class Number(Converter):
-    def __init__(self, param):
-        if param.datatype not in {'short', 'int', 'long', 'float', 'double'}:
-            pass
 
+    def __init__(self, param):
+        """Initialize the Number converter with the given parameter"""
         super().__init__(param)
 
     @unify_value
     def serialize(self, value):
         """
         Serialize for use in DAL Queries
+        
+        Parameters
+        ----------
+        value : number or array-like
+            The numeric value(s) to be serialized
+            
+        Returns
+        -------
+        str or list of str
+            The string representation of the number(s)
         """
-        return get_votable_converter(self._param).output(
-            value, np.zeros_like(value))
+        if isinstance(value, (list, np.ndarray)):
+            return [str(float(v)) for v in value]
+        return str(float(value))
 
 
 @xtype('timestamp')
