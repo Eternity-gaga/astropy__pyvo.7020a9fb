@@ -19,18 +19,6 @@ class XMLViewer:
     def __init__(self, xml_view):
         self._xml_view = xml_view
 
-    @property
-    def view(self):
-        """
-        getter returning the XML model view
-
-        returns
-        -------
-            XML model view to be parsed
-            by different methods
-        """
-        return self._xml_view
-
     def get_instance_by_role(self, dmrole, all_instances=False):
         """
         If all_instances is False, return the first INSTANCE matching with @dmrole.
