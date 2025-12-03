@@ -301,11 +301,6 @@ class Element:
         self._config = config
         self._pos = pos
 
-        self.__name = _name
-        self.__ns = _ns
-
-        self._tag_mapping = {}
-
     def _add_unknown_tag(self, iterator, tag, data, config, pos):
         if tag != 'xml':
             warn_or_raise(
