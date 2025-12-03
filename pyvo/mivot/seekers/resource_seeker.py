@@ -109,10 +109,4 @@ class ResourceSeeker:
         table = self.get_table(table_name)
         for field in table.fields:
             unit = field.unit
-            if field.ID is not None:
-                unit_index[field.ID] = unit
-            elif field.name is not None:
-                unit_index[field.name] = unit
-            elif field.ref is not None:
-                unit_index[field.ref] = unit
         return unit_index
