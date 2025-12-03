@@ -126,8 +126,7 @@ class DALFormatError(DALProtocolError):
            a message describing the cause of the error
         """
         if cause and not reason:
-            reason = "{}: {}".format(
-                DALAccessError._typeName(cause), str(cause))
+            pass
 
         super().__init__(reason, cause, url)
 
