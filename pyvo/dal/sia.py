@@ -521,6 +521,7 @@ class SIAQuery(DALQuery):
 
     @format.deleter
     def format(self):
+        """Remove the format constraint from the query"""
         delattr(self, "_format")
         del self["FORMAT"]
 
