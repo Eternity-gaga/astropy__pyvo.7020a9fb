@@ -31,6 +31,29 @@ class MivotInstance:
     "key" : "value"      means key is an element of ATTRIBUTE
     "key" : []           means key is the dmtype of a COLLECTION
     """
+
+    def _is_leaf(self, **kwargs):
+        """
+        Check if the dictionary is an ATTRIBUTE.
+
+        Parameters
+        ----------
+        **kwargs (dict): The dictionary to check.
+        Returns
+        -------
+        bool: True if the dictionary is an ATTRIBUTE, False otherwise.
+        """
+        if isinstance(kwargs, dict):
+            for _, value in kwargs.items():
+                if isinstance(value, dict):
+                    return False
+        return True
+
+    def __repr__(self):
+        """
+        return  a human readable (json) representation of object
+        """
+        return DictUtils._get_pretty_json(self.dict)
     def __init__(self, **instance_dict):
         """
         Constructor of the MIVOT class.
@@ -40,28 +63,6 @@ class MivotInstance:
         kwargs (dict): Dictionary of the XML object.
         """
         self._create_class(**instance_dict)
-
-    def __repr__(self):
-        """
-        return  a human readable (json) representation of object
-        """
-        return DictUtils._get_pretty_json(self.dict)
-
-    @property
-    def hk_dict(self):
-        """
-        return a human readable (dict) representation of object with a few
-        housekeeping data such as column references. This might be used
-        to apply the mapping out of the MivotViewer context
-        """
-        return self._get_class_dict(self)
-
-    @property
-    def dict(self):
-        """
-        return a human readable (dict) representation of object
-        """
-        return self._get_class_dict(self, slim=True)
 
     def _create_class(self, **kwargs):
         """
@@ -123,53 +124,6 @@ class MivotInstance:
                     setattr(self, self._remove_model_name(key),
                             MivotUtils.cast_type_value(row[ref], getattr(self, 'dmtype')))
 
-    @staticmethod
-    def _remove_model_name(value, role_instance=False):
-        """
-        Remove the model name before each colon ":" as well as the type of the object before each point ".".
-        If it is an INSTANCE of INSTANCEs, the dmrole represented as the key needs to keep his type object.
-        In this case (`role_instance=True`), we just replace the point "." With an underscore "_".
-        - if role_instance: a:b.c -> b_c else c
-
-        Parameters
-        ----------
-        value (str): The string to process.
-        role_instance (bool, optional): If True, keeps the type object for dmroles representing
-                                        an INSTANCE of INSTANCEs. Default is False.
-        """
-        if isinstance(value, str):
-            # We first find the model_name before the colon
-            index_underscore = value.find(":")
-            if index_underscore != -1:
-                # Then we find the object type before the point
-                next_index_underscore = value.rfind(".")
-                if next_index_underscore != -1 and not role_instance:
-                    value_after_underscore = value[next_index_underscore + 1:]
-                else:
-                    value_after_underscore = (value[index_underscore + 1:]
-                                              .replace(':', '_').replace('.', '_'))
-                return value_after_underscore
-            return value  # Returns unmodified string if "_" wasn't found
-        else:
-            return value
-
-    def _is_leaf(self, **kwargs):
-        """
-        Check if the dictionary is an ATTRIBUTE.
-
-        Parameters
-        ----------
-        **kwargs (dict): The dictionary to check.
-        Returns
-        -------
-        bool: True if the dictionary is an ATTRIBUTE, False otherwise.
-        """
-        if isinstance(kwargs, dict):
-            for _, value in kwargs.items():
-                if isinstance(value, dict):
-                    return False
-        return True
-
     def _get_class_dict(self, obj, classkey=None, slim=False):
         """
         Recursively displays a serializable dictionary.
@@ -217,3 +171,49 @@ class MivotInstance:
             return data
         else:
             return obj
+
+    @property
+    def hk_dict(self):
+        """
+        return a human readable (dict) representation of object with a few
+        housekeeping data such as column references. This might be used
+        to apply the mapping out of the MivotViewer context
+        """
+        return self._get_class_dict(self)
+
+    @property
+    def dict(self):
+        """
+        return a human readable (dict) representation of object
+        """
+        return self._get_class_dict(self, slim=True)
+
+    @staticmethod
+    def _remove_model_name(value, role_instance=False):
+        """
+        Remove the model name before each colon ":" as well as the type of the object before each point ".".
+        If it is an INSTANCE of INSTANCEs, the dmrole represented as the key needs to keep his type object.
+        In this case (`role_instance=True`), we just replace the point "." With an underscore "_".
+        - if role_instance: a:b.c -> b_c else c
+
+        Parameters
+        ----------
+        value (str): The string to process.
+        role_instance (bool, optional): If True, keeps the type object for dmroles representing
+                                        an INSTANCE of INSTANCEs. Default is False.
+        """
+        if isinstance(value, str):
+            # We first find the model_name before the colon
+            index_underscore = value.find(":")
+            if index_underscore != -1:
+                # Then we find the object type before the point
+                next_index_underscore = value.rfind(".")
+                if next_index_underscore != -1 and not role_instance:
+                    value_after_underscore = value[next_index_underscore + 1:]
+                else:
+                    value_after_underscore = (value[index_underscore + 1:]
+                                              .replace(':', '_').replace('.', '_'))
+                return value_after_underscore
+            return value  # Returns unmodified string if "_" wasn't found
+        else:
+            return value

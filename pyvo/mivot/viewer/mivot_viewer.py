@@ -212,8 +212,6 @@ class MivotViewer:
         """
         Return a list of the table located just below self._resource.
         """
-        if self.resource_seeker is None:
-            return None
         return self.resource_seeker.get_table_ids()
 
     def get_globals_models(self):
