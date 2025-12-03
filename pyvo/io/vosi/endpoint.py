@@ -357,12 +357,6 @@ class AvailabilityFile(av.Availability):
     name, documented below.
     """
     def parse(self, iterator, config):
-        for start, tag, data, pos in iterator:
-            if start:
-                if tag == 'xml':
-                    pass
-                elif tag == 'availability':
-                    break
 
         super().parse(iterator, config)
 
