@@ -216,14 +216,14 @@ def object_mapping(obj):
 
         if isinstance(descr, xmlelement):
             if descr.fadd is None:
+                fadd = partial(descr.fadd, obj)
+            else:
                 if descr.cls is None:
-                    fadd = make_add_simplecontent(
-                        obj, descr.name, name, descr.multiple_exc)
-                else:
                     fadd = make_add_complexcontent(
                         obj, descr.name, name, descr.cls, descr.multiple_exc)
-            else:
-                fadd = partial(descr.fadd, obj)
+                else:
+                    fadd = make_add_simplecontent(
+                        obj, descr.name, name, descr.multiple_exc)
 
             yield descr.name, fadd
 
