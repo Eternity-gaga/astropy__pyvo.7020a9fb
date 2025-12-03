@@ -469,16 +469,10 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
             description = next(self.tables.values()).description
 
             if width:
-                description = para_format_desc(description, width)
+                pass
 
             print(description)
             print()
-
-        capabilities = filter(
-            lambda x: not str(x.standardid).startswith(
-                'ivo://ivoa.net/std/VOSI'),
-            self.capabilities
-        )
 
         for cap in capabilities:
             cap.describe()
