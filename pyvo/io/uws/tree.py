@@ -22,11 +22,6 @@ def XSInDate(val):
     except ValueError:
         pass
 
-    try:
-        return Time(val, format='isot')
-    except ValueError:
-        pass
-
     raise ValueError('Cannot parse datetime {}'.format(val))
 
 
