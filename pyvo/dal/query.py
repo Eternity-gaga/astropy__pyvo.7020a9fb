@@ -679,8 +679,6 @@ class Record(Mapping):
 
     def __getitem__(self, key):
         try:
-            if key not in self._mapping:
-                key = self._results.resultstable.get_field_by_id(key).name
 
             return self._mapping[key]
         except KeyError:
