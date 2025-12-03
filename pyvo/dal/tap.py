@@ -436,21 +436,17 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
         list of `~pyvo.io.uws.tree.JobSummary`
         """
 
-        params = {'PHASE': phases, 'LAST': last}
-
         if after:
             if isinstance(after, str):
-                after = _from_ivoa_format(after)
+                pass
             params['AFTER'] = after.strftime(IVOA_DATETIME_FORMAT)
 
         response = self._session.get('{}/async'.format(self.baseurl),
                                      params=params,
                                      stream=True)
-        response.raw.read = partial(response.raw.read, decode_content=True)
 
         jobs = uws.parse_job_list(response.raw.read)
         if not short_description:
-            dj = []
             for job in jobs:
                 dj.append(self.get_job(job.jobid))
             return dj
