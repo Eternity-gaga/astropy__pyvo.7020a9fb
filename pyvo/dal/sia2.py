@@ -541,7 +541,10 @@ class SIA2Results(DatalinkResultsMixin, DALResults):
         --------
         Record
         """
-        return ObsCoreRecord(self, index, session=self._session)
+        if index < 0 or index >= len(self):
+            raise IndexError(f"index {index} out of range")
+    
+        return ObsCoreRecord(self, index)
 
 
 class ObsCoreRecord(SodaRecordMixin, DatalinkRecordMixin, Record,
