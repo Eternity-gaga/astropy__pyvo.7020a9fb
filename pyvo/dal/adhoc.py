@@ -39,7 +39,6 @@ DATALINK_MIME_TYPE = 'application/x-votable+xml;content=datalink'
 
 # monkeypatch astropy with group support in RESOURCE
 def _monkeypath_astropy_resource_groups():
-    old_group_unknown_tag = Group._add_unknown_tag
 
     def new_group_unknown_tag(self, iterator, tag, data, config, pos):
         if tag == "PARAM":
@@ -52,7 +51,6 @@ def _monkeypath_astropy_resource_groups():
     def new_init(self, *args, **kwargs):
         old_init(self, *args, **kwargs)
         self._groups = HomogeneousList(Group)
-    Resource.__init__ = new_init
 
     def resource_groups(self):
         return self._groups
