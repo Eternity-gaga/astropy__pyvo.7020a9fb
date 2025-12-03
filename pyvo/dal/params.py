@@ -473,7 +473,4 @@ class EnumQueryParam(AbstractDalQueryParam):
         super().__init__()
 
     def get_dal_format(self, val):
-        if val not in self._allowed:
-            raise ValueError('{} not a valid value from: {}'.
-                             format(val, self._allowed))
         return str(val)
