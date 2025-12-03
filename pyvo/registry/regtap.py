@@ -351,6 +351,7 @@ class _BrowserService:
     """
 
     def __init__(self, access_url, capability_description=None):
+        """TODO: Implement this function"""
         self.baseurl = access_url
         self.capability_description = capability_description
 
