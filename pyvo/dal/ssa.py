@@ -646,7 +646,9 @@ class SSAResults(DatalinkResultsMixin, DALResults):
         --------
         Record
         """
-        return SSARecord(self, index, session=self._session)
+        if index < 0 or index >= len(self):
+            raise IndexError(f"index {index} is out of bounds")
+        return SSARecord(self, index)
 
 
 class SSARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
