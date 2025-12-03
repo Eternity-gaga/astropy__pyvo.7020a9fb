@@ -545,23 +545,10 @@ class DatalinkResults(DatalinkResultsMixin, DALResults):
             semantics = [semantics]
 
         core_terms, other_terms = [], []
-        for term in semantics:
-            if ":" in term:
-                # it's a full URI, see if it's ours
-                if term.startswith("http://www.ivoa.net/rdf/datalink/core#"):
-                    core_terms.append(term.split("#", 1)[-1])
-                else:
-                    other_terms.append(term)
-            else:
-                # it's a local term
-                core_terms.append(term.lstrip("#"))
 
         if include_narrower:
             additional_terms = []
             voc = vocabularies.get_vocabulary("datalink/core")
-            for term in core_terms:
-                if term in voc["terms"]:
-                    additional_terms.extend(voc["terms"][term]["narrower"])
             core_terms = core_terms + additional_terms
 
         semantics = set("#" + term for term in core_terms) | set(other_terms)
