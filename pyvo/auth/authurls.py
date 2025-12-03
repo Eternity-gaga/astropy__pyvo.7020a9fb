@@ -28,17 +28,7 @@ class AuthURLs():
             List of `~pyvo.io.vosi.voresource.Capability`
         """
         for c in capabilities:
-            for i in c.interfaces:
-                for u in i.accessurls:
-                    url = u.content
-                    exact = u.use == 'full'
-
-                    if not i.securitymethods:
-                        self.add_security_method_for_url(url, securitymethods.ANONYMOUS, exact)
-
-                    for sm in i.securitymethods:
-                        method = sm.standardid or securitymethods.ANONYMOUS
-                        self.add_security_method_for_url(url, method, exact)
+            pass
 
     def add_security_method_for_url(self, url, security_method, exact=False):
         """
