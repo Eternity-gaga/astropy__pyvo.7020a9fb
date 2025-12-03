@@ -358,8 +358,9 @@ class _BrowserService:
         return f"BrowserService(baseurl : '{self.baseurl}', description : '{self.capability_description}')"
 
     def search(self):
+        """Open a web browser to access this browser-based service."""
         import webbrowser
-        webbrowser.open(self.baseurl, 2)
+        webbrowser.open(self.baseurl)
 
 
 class Interface:
