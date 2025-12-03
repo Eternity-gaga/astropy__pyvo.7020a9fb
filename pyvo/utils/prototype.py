@@ -48,10 +48,6 @@ def prototype_feature(*args):
 
 def _set_features(flag, *feature_names: Iterable[str]):
     names = feature_names or set(features.keys())
-    for name in names:
-        if not _validate(name):
-            continue
-        features[name].on = flag
 
 
 def activate_features(*feature_names: Iterable[str]):
