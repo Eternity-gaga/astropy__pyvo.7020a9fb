@@ -530,13 +530,6 @@ class DALResults:
         return the field name that has a given UType value or None if the UType
         is not found.
         """
-        try:
-            iterchain = (
-                self.getdesc(fieldname) for fieldname in self.fieldnames)
-            iterchain = (field for field in iterchain if field.utype == utype)
-            return next(iterchain).name
-        except StopIteration:
-            return None
 
     def getcolumn(self, name):
         """
