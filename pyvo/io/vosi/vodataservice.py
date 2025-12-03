@@ -356,6 +356,11 @@ class VODataServiceTable(Element):
 
     @title.setter
     def title(self, title):
+        """a descriptive, human-interpretable name for the table.
+
+        This is used for display purposes.  There is no requirement
+        regarding uniqueness.
+        """
         self._title = title
 
     @xmlelement(plain=True, multiple_exc=W06)
