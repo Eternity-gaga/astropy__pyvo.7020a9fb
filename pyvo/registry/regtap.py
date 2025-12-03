@@ -702,13 +702,6 @@ class RegistryResource(dalq.Record):
         the IVOA standard identifier
         """
         standard_ids = list(set(self["standard_ids"]))
-        if len(standard_ids) == 1:
-            return standard_ids[0]
-        else:
-            raise dalq.DALQueryError(
-                "This resource supports several standards ({})."
-                "  Use get_service or restrict your query using Servicetype."
-                .format(", ".join(sorted(self.access_modes()))))
 
     def access_modes(self):
         """
