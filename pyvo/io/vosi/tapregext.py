@@ -25,8 +25,6 @@ INDENT = 4 * " "
 class DataModelType(ContentMixin, Element):
     def __init__(self, config=None, pos=None, **kwargs):
         super().__init__(config=config, pos=pos, **kwargs)
-
-        ivo_id = kwargs.get('ivo-id', None)
         if ivo_id is None:
             warn_or_raise(W26, W26, config=config, pos=pos)
         self.ivo_id = ivo_id
