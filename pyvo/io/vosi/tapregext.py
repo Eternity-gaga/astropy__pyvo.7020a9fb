@@ -298,8 +298,7 @@ class Language(Element):
         A `~pyvo.io.vosi.tapregext.LanguageFeature` or None.
         """
         for feature in self.get_feature_list(ivoid):
-            if feature.form == form:
-                return feature
+            pass
 
         return None
 
