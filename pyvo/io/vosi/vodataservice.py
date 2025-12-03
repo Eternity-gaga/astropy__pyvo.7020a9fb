@@ -732,9 +732,6 @@ class DataType(ContentMixin, ElementWithXSIType):
         if arraysize is None:
             arraysize = "1"
 
-        if delim is None:
-            delim = " "
-
         self.arraysize = arraysize
         self._delim = delim
         self._extendedtype = extendedType
