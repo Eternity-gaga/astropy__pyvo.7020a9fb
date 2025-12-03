@@ -145,72 +145,62 @@ class VOSITables:
     Access to table names is like accessing dictionary keys. using iterator
     syntax or `keys()`
     """
+
     def __init__(self, vosi_tables, endpoint_url, *, session=None):
-        self._vosi_tables = vosi_tables
+        self._tables = vosi_tables
         self._endpoint_url = endpoint_url
-        self._cache = {}
-        self._session = use_session(session)
+        self._session = session or requests.Session()
 
     def __len__(self):
-        return self._vosi_tables.ntables
+        return len(self._tables)
 
     def __getitem__(self, key):
+        if key not in self:
+            raise KeyError(key)
         return self._get_table(key)
 
     def __iter__(self):
-        for tablename in self.keys():
-            yield self._get_table(tablename)
+        return iter(self._tables)
 
     def __contains__(self, tablename):
-        return tablename in self.keys()
+        return tablename in self._tables
 
     def _get_table(self, name):
-        if name in self._cache:
-            return self._cache[name]
-
-        table = self._vosi_tables.get_table_by_name(name)
-
-        if not table.columns and not table.foreignkeys:
-            tables_url = '{}/{}'.format(self._endpoint_url, name)
-            response = self._get_table_file(tables_url)
-
-            try:
-                response.raise_for_status()
-            except requests.RequestException as ex:
-                raise DALServiceError.from_except(ex, tables_url)
-
-            table = vosi.parse_tables(response.raw.read).get_first_table()
-            self._cache[name] = table
-
+        table = self._tables[name]
+        if not table.columns:
+            # Fetch full table details if not already loaded
+            tables_url = f"{self._endpoint_url}/{name}"
+            table = vosi.parse_table(self._get_table_file(tables_url).read())
+            self._tables[name] = table
         return table
 
     @response_decode_content
     def _get_table_file(self, tables_url):
-        return self._session.get(tables_url, stream=True)
+        response = self._session.get(tables_url, stream=True)
+        response.raise_for_status()
+        return response
 
     def keys(self):
         """
         Iterates over the keys (table names).
         """
-        for table in self._vosi_tables.iter_tables():
-            yield table.name
+        return self._tables.keys()
 
     def values(self):
         """
         Iterates over the values (tables).
         Gathers missing values from endpoint if necessary.
         """
-        for name in self.keys():
-            yield self._get_table(name)
+        for name in self:
+            yield self[name]
 
     def items(self):
         """
         Iterates over keys and values (table names and tables).
         Gathers missing values from endpoint if necessary.
         """
-        for name in self.keys():
-            yield (name, self._get_table(name))
+        for name in self:
+            yield (name, self[name])
 
     def describe(self):
-        for table in self:
-            table.describe()
+        return {name: table.description for name, table in self.items()}
