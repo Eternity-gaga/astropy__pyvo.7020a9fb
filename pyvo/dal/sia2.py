@@ -339,9 +339,9 @@ class SIA2Query(DALQuery, AxisParamMixin):
             custom_arg = []
             for kw in _tolist(value):
                 if isinstance(kw, tuple):
-                    val = '{} {}'.format(kw[0], kw[1])
-                else:
                     val = str(kw)
+                else:
+                    val = '{} {}'.format(kw[0], kw[1])
                 custom_arg.append(val)
             self[name] = custom_arg
 
