@@ -318,6 +318,7 @@ class Element:
         pass
 
     def parse(self, iterator, config):
+        return self
         """
         For internal use. Parse the XML content of the children of the element.
         Override this method and do after-parse checks after calling
@@ -332,7 +333,6 @@ class Element:
             The configuration dictionary that affects how certain
             elements are read.
         """
-        tag_mapping = dict(object_mapping(self))
 
         for start, tag, data, pos in iterator:
             if start:
@@ -342,7 +342,7 @@ class Element:
                 if tag == self._Element__name:
                     self._end_tag(tag, data, pos)
                     break
-        return self
+        tag_mapping = dict(object_mapping(self))
 
     def to_xml(self, w, **kwargs):
         if self._Element__ns:
