@@ -981,15 +981,9 @@ class SodaQuery(DatalinkQuery, AxisParamMixin):
                     raise valerr
             except (ValueError, TypeError):
                 raise valerr
-
-        # transform to meters
-        band = band.to(Unit("m"), equivalencies=spectral_equivalencies())
         # frequency is counter-proportional to wavelength, so we just sort
         # it to have the right order again
         band.sort()
-
-        self["BAND"] = "{start} {end}".format(
-            start=band.value[0], end=band.value[1])
 
     @band.deleter
     def band(self):
