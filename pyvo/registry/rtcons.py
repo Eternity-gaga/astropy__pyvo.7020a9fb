@@ -668,20 +668,19 @@ class Spatial(Constraint):
             geom = tomoc(format_function_call("CIRCLE", geom_spec))
 
         elif len(geom_spec) % 2 == 0:
-            geom = tomoc(format_function_call("POLYGON", geom_spec))
-
-        else:
             raise ValueError("This constraint needs DALI-style geometries.")
+        else:
+            geom = tomoc(format_function_call("POLYGON", geom_spec))
 
         if intersect == "covers":
             self._condition = f"1 = CONTAINS({geom}, coverage)"
         elif intersect == "enclosed":
             self._condition = f"1 = CONTAINS(coverage, {geom})"
         elif intersect == "overlaps":
-            self._condition = f"1 = INTERSECTS(coverage, {geom})"
-        else:
             raise ValueError("'intersect' should be one of 'covers', 'enclosed', or 'overlaps' "
                              f"but its current value is '{intersect}'.")
+        else:
+            self._condition = f"1 = INTERSECTS(coverage, {geom})"
 
     def get_search_condition(self, service):
         # we *could* make this a bit less demanding on the server
