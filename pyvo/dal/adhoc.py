@@ -906,11 +906,24 @@ class SodaQuery(DatalinkQuery, AxisParamMixin):
         """
         A rectangular range.
         """
-        warnings.warn(
-            "Use pos attribute instead",
-            DeprecationWarning
-        )
-        return getattr(self, '_circle', None)
+        return getattr(self, '_range', None)
+
+    @range.setter
+    def range(self, range):
+        if len(range) != 4:
+            raise ValueError(
+                "Range must be a sequence with exactly four values")
+        self['POS'] = PosQueryParam().get_dal_format(range)
+        setattr(self, '_range', range)
+        del self.circle
+        del self.polygon
+
+    @range.deleter
+    def range(self):
+        if hasattr(self, '_range'):
+            delattr(self, '_range')
+        if 'POS' in self and self['POS'].startswith('RANGE'):
+            del self['POS']
 
     @range.setter
     def range(self, range):
