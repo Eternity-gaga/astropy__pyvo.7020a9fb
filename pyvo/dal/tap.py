@@ -558,10 +558,6 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
                 format(format, ' '.join(TABLE_UPLOAD_FORMAT.keys())))
 
         headers = {'Content-Type': TABLE_UPLOAD_FORMAT[format]}
-        response = self._session.post(
-            '{}/load/{}'.format(self.baseurl, name),
-            headers=headers,
-            data=source)
         response.raise_for_status()
 
     @prototype_feature('cadc-tb-upload')
