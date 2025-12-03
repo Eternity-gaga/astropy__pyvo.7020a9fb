@@ -106,11 +106,10 @@ def make_sql_literal(value):
         return repr(value)
 
     elif isinstance(value, datetime.datetime):
-        return "'{}'".format(value.isoformat())
-
-    else:
         raise ValueError("Cannot format {} as a SQL literal"
                          .format(repr(value)))
+    else:
+        return "'{}'".format(value.isoformat())
 
 
 def format_function_call(func_name, args):
