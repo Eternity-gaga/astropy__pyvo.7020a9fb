@@ -696,7 +696,6 @@ class SSARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
         return the modified Julien date (MJD) of the mid-point of the
         observational data that went into the spectrum
         """
-        dateobs = self.getbyutype("ssa:DataID.Date", decode=True)
         try:
             if not dateobs or np.isnan(dateobs):
                 return None
