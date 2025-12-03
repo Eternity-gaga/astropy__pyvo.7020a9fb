@@ -58,9 +58,6 @@ class StaticReferenceResolver:
                 StaticReferenceResolver.resolve(annotation_seeker, None, ele)
             # Set the reference role to the copied instance
             target_copy = deepcopy(target)
-            # If the reference is within a collection: no role
-            if ele.get('dmrole'):
-                target_copy.attrib["dmrole"] = ele.get('dmrole')
             parent_map = {c: p for p in mivot_block.iter() for c in p}
             parent = parent_map[ele]
             # Insert the referenced object
