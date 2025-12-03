@@ -384,19 +384,6 @@ class IntervalQueryParam(AbstractDalQueryParam):
     Representation of an interval DAL parameter.
     """
 
-    def __init__(self, unit=None, equivalencies=None):
-        """
-        Parameters
-        ----------
-        unit : `astropy.unit`
-            Unit this paramter is represented in DAL format
-        equivalencies: list
-            List of equivalencies for unit conversion
-        """
-        self._unit = unit
-        self._equivalencies = equivalencies
-        super().__init__()
-
     def get_dal_format(self, val):
         if isinstance(val, (tuple, Quantity)):
             if len(val) == 1:
