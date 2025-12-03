@@ -348,31 +348,6 @@ class Servicetype(Constraint):
     """
     _keyword = "servicetype"
 
-    def __init__(self, *stds):
-        """
-
-        Parameters
-        ----------
-        *stds : tuple of str
-            one or more standards identifiers.  The constraint will
-            match records that have any of them.
-        """
-        self.stdids = set()
-        self.extra_fragments = []
-
-        for std in stds:
-            if std in SERVICE_TYPE_MAP:
-                self.stdids.add(SERVICE_TYPE_MAP[std])
-            elif "://" in std:
-                self.stdids.add(std)
-            elif std == 'sia2':
-                self.extra_fragments.append(
-                    "standard_id like 'ivo://ivoa.net/std/sia#query-2.%'")
-            else:
-                raise dalq.DALQueryError("Service type {} is neither a full"
-                                         " standard URI nor one of the bespoke identifiers"
-                                         " {}, sia2".format(std, ", ".join(SERVICE_TYPE_MAP)))
-
     def clone(self):
         """returns a copy of this servicetype constraint.
         """
@@ -391,20 +366,6 @@ class Servicetype(Constraint):
             fragments.append(f"standard_id IN ({std_ids})")
 
         return " OR ".join(fragments + self.extra_fragments)
-
-    def include_auxiliary_services(self):
-        """returns a Servicetype constraint that has self's
-        service types but includes the associated auxiliary services.
-
-        This is a convenience to maintain registry.search's signature.
-        """
-        expanded = self.clone()
-        expanded.stdids |= set(
-            std + '#aux' for std in expanded.stdids)
-        if "standard_id like 'ivo://ivoa.net/std/sia#query-2.%'" in expanded.extra_fragments:
-            expanded.extra_fragments.append(
-                "standard_id like 'ivo://ivoa.net/std/sia#query-aux-2.%'")
-        return expanded
 
 
 class Waveband(Constraint):
