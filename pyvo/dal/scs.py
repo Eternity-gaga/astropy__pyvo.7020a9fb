@@ -253,7 +253,7 @@ class SCSService(DALService):
             max_lines=-1, max_width=-1, show_unit=False, show_dtype=False)
 
 
-class SCSQuery(DALQuery):
+class SCSQuery():
     """
     a class for preparing an query to a Cone Search service.  Query constraints
     are added via its service type-specific methods.  The various execute()
