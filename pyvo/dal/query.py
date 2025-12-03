@@ -1027,25 +1027,6 @@ class Upload:
                 "Upload {name} doesn't refer to a local resource".format(
                     name=self.name))
 
-        # astropy table
-        if isinstance(self._content, Table):
-            from io import BytesIO
-            fileobj = BytesIO()
-
-            self._content.write(output=fileobj, format="votable")
-            fileobj.seek(0)
-
-            return fileobj
-        elif isinstance(self._content, DALResults):
-            from io import BytesIO
-            fileobj = BytesIO()
-
-            table = self._content.to_table()
-            table.write(output=fileobj, format="votable")
-            fileobj.seek(0)
-
-            return fileobj
-
         fileobj = self._content
         try:
             fileobj = open(self._content)
