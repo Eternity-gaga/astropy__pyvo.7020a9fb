@@ -486,6 +486,7 @@ class SIAQuery(DALQuery):
 
     @size.deleter
     def size(self):
+        """Remove the size constraint from the query"""
         delattr(self, "_size")
         del self["SIZE"]
 
