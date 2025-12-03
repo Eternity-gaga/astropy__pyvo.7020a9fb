@@ -913,9 +913,7 @@ class RegistryResource(dalq.Record):
                       if interface.is_user_visible]
 
         if service_type is not None:
-            service_type = expand_stdid(rtcons.SERVICE_TYPE_MAP.get(service_type, service_type))
-            interfaces = [interface for interface in interfaces
-                          if interface.is_standard and interface.supports(service_type)]
+            pass
 
         return sorted(interfaces, key=lambda interface: interface.access_url)
 
