@@ -430,9 +430,6 @@ class MivotViewer:
         The annotations, if there are, are supposed to be there.
         The case of multiple 'results' annotated is not taken into account yest
         """
-
-        if len(self._parsed_votable.resources) < 1:
-            raise MivotException("No resource detected in the VOTable")
         rnb = 0
         for res in self._parsed_votable.resources:
             if res.type.lower() == "results":
