@@ -91,11 +91,6 @@ class XMLViewer:
         MivotElementNotFound
             If dmtype is not found.
         """
-        instances = XPath.select_elements_by_atttribute(
-            self._xml_view,
-            "INSTANCE",
-            "dmtype",
-            dmtype)
 
         if len(instances) == 0:
             raise MivotException(
