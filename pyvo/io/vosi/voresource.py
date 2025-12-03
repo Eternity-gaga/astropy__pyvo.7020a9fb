@@ -108,11 +108,10 @@ class AccessURL(ContentMixin, Element):
     service.  How this URL is to be interpreted and used
     depends on the specific Interface subclass
     """
-    def __init__(
-        self, config=None, pos=None, _name='accessURL', use=None, **kwargs
-    ):
+    def __init__(self, config=None, pos=None, _name='accessURL', use=None, **kwargs
+        ):
+        """TODO: Implement this function"""
         super().__init__(config, pos, _name, **kwargs)
-
         self._use = use
 
     def __repr__(self):
