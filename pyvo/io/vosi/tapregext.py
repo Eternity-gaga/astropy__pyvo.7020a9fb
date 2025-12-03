@@ -240,19 +240,6 @@ class Language(Element):
         """
         print("Language {}".format(self.name))
 
-        for languagefeaturelist in self.languagefeaturelists:
-            print(indent(languagefeaturelist.type, INDENT))
-
-            for feature in languagefeaturelist:
-                print(indent(feature.form, 2 * INDENT))
-
-                if feature.description:
-                    print(indent(feature.description, 3 * INDENT))
-
-                print()
-
-            print()
-
     def get_feature_list(self, ivoid):
         """
         returns a list of features groupd with the features id ivoid.
