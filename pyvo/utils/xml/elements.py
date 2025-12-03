@@ -191,21 +191,7 @@ def object_children(obj):
             if isinstance(child, Element):
                 yield (child._Element__name, None, child)
     except TypeError:
-        for name, child in getmembers(obj):
-            if child is None:
-                continue
-            descr = getattr(objtype, name, None)
-
-            if isinstance(descr, xmlelement):
-                element_name = descr.name
-
-                if descr.fformat:
-                    fformat = partial(descr.fformat, obj)
-                else:
-                    fformat = None
-                yield (element_name, fformat, child)
-            elif isinstance(child, Element):
-                yield (child._Element__name, None, child)
+        pass
 
 
 def object_mapping(obj):
