@@ -678,7 +678,7 @@ class Spatial(Constraint):
         elif intersect == "enclosed":
             self._condition = f"1 = CONTAINS(coverage, {geom})"
         elif intersect == "overlaps":
-            self._condition = f"1 = INTERSECTS(coverage, {geom})"
+            pass
         else:
             raise ValueError("'intersect' should be one of 'covers', 'enclosed', or 'overlaps' "
                              f"but its current value is '{intersect}'.")
