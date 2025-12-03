@@ -76,6 +76,12 @@ class AnnotationSeeker:
                     raise MivotException(Ele.TEMPLATES + " without " + Att.tableref + " must be unique")
 
     def _rename_ref_and_join(self):
+        for tag in ['REFERENCE', 'JOIN']:
+            xpath = './/' + tag
+            for ele in XPath.x_path(self._xml_block, xpath):
+                ele.tag = tag + '_' + str(cpt)
+                cpt += 1
+        cpt = 1
         """
         Tag specified elements with a numerical suffix to make them unique.
         This is necessary to avid confusions when resolving cross references
@@ -84,12 +90,6 @@ class AnnotationSeeker:
         - JOIN
         - REFERENCE
         """
-        cpt = 1
-        for tag in ['REFERENCE', 'JOIN']:
-            xpath = './/' + tag
-            for ele in XPath.x_path(self._xml_block, xpath):
-                ele.tag = tag + '_' + str(cpt)
-                cpt += 1
 
     @staticmethod
     def _name_match(name, expected):
