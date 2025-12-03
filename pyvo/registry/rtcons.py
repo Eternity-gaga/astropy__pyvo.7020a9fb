@@ -348,6 +348,14 @@ class Servicetype(Constraint):
     """
     _keyword = "servicetype"
 
+    def clone(self):
+        """returns a copy of this servicetype constraint.
+        """
+        new_constraint = Servicetype()
+        new_constraint.stdids = set(self.stdids)
+        new_constraint.extra_fragments = self.extra_fragments[:]
+        return new_constraint
+
     def __init__(self, *stds):
         """
 
@@ -373,25 +381,6 @@ class Servicetype(Constraint):
                                          " standard URI nor one of the bespoke identifiers"
                                          " {}, sia2".format(std, ", ".join(SERVICE_TYPE_MAP)))
 
-    def clone(self):
-        """returns a copy of this servicetype constraint.
-        """
-        new_constraint = Servicetype()
-        new_constraint.stdids = set(self.stdids)
-        new_constraint.extra_fragments = self.extra_fragments[:]
-        return new_constraint
-
-    def get_search_condition(self, service):
-        # we sort the stdids to make it easy for tests (and it's
-        # virtually free for the small sets we have here).
-        fragments = []
-        std_ids = ", ".join(make_sql_literal(s)
-            for s in sorted(self.stdids))
-        if std_ids:
-            fragments.append(f"standard_id IN ({std_ids})")
-
-        return " OR ".join(fragments + self.extra_fragments)
-
     def include_auxiliary_services(self):
         """returns a Servicetype constraint that has self's
         service types but includes the associated auxiliary services.
@@ -405,6 +394,17 @@ class Servicetype(Constraint):
             expanded.extra_fragments.append(
                 "standard_id like 'ivo://ivoa.net/std/sia#query-aux-2.%'")
         return expanded
+
+    def get_search_condition(self, service):
+        # we sort the stdids to make it easy for tests (and it's
+        # virtually free for the small sets we have here).
+        fragments = []
+        std_ids = ", ".join(make_sql_literal(s)
+            for s in sorted(self.stdids))
+        if std_ids:
+            fragments.append(f"standard_id IN ({std_ids})")
+
+        return " OR ".join(fragments + self.extra_fragments)
 
 
 class Waveband(Constraint):
