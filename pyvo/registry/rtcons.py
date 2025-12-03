@@ -565,7 +565,7 @@ class UCD(Constraint):
                              for index, pattern in enumerate(patterns))
 
 
-class Spatial(Constraint):
+class Spatial():
     """
     A RegTAP constraint selecting resources covering a geometry in
     space.
