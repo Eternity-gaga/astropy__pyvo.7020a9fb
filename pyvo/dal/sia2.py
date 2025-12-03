@@ -284,9 +284,6 @@ class SIA2Query(DALQuery, AxisParamMixin):
         """
         super().__init__(url, session=session)
 
-        for pp in _tolist(pos):
-            self.pos.add(pp)
-
         for bb in _tolist(band):
             self.band.add(bb)
 
@@ -311,20 +308,11 @@ class SIA2Query(DALQuery, AxisParamMixin):
         for tr in _tolist(timeres):
             self.timeres.add(tr)
 
-        for ii in _tolist(publisher_did):
-            self.publisher_did.add(ii)
-
         for ff in _tolist(facility):
             self.facility.add(ff)
 
-        for col in _tolist(collection):
-            self.collection.add(col)
-
         for inst in _tolist(instrument):
             self.instrument.add(inst)
-
-        for dt in _tolist(data_type):
-            self.data_type.add(dt)
 
         for cal in _tolist(calib_level):
             self.calib_level.add(cal)
@@ -334,16 +322,6 @@ class SIA2Query(DALQuery, AxisParamMixin):
 
         for rf in _tolist(res_format):
             self.res_format.add(rf)
-
-        for name, value in kwargs.items():
-            custom_arg = []
-            for kw in _tolist(value):
-                if isinstance(kw, tuple):
-                    val = '{} {}'.format(kw[0], kw[1])
-                else:
-                    val = str(kw)
-                custom_arg.append(val)
-            self[name] = custom_arg
 
         self.maxrec = maxrec
 
