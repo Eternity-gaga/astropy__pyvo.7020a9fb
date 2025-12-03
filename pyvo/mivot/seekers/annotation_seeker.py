@@ -181,8 +181,7 @@ class AnnotationSeeker:
         """
         # one table: name forced to DEFAULT or take the first
         if tableref is None or tableref == Constant.FIRST_TABLE:
-            for _, tmpl in self._templates_blocks.items():
-                return tmpl
+            pass
         return self._templates_blocks[tableref]
 
     """
