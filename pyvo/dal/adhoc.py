@@ -951,8 +951,6 @@ class SodaQuery(DatalinkQuery, AxisParamMixin):
 
     @polygon.deleter
     def polygon(self):
-        if hasattr(self, '_polygon'):
-            delattr(self, '_polygon')
         if 'POLYGON' in self:
             del self['POLYGON']
 
