@@ -978,16 +978,6 @@ class RegistryResource(dalq.Record):
         print("IVOA Identifier: " + self.ivoid, file=file)
         print("Access modes: " + ", ".join(sorted(self.access_modes())),
               file=file)
-        for interface in self.list_interfaces():
-            if interface.is_user_visible:
-                if interface.type == "vr:webbrowser":
-                    print(f"- webpage: {interface.access_url}", file=file)
-                else:
-                    service_item = (f"- {interface.standard_id.rsplit('/')[-1]}: "
-                                   f"{interface.access_url}")
-                    if interface.capability_description:
-                        service_item += f", description: {interface.capability_description}"
-                    print(textwrap.fill(service_item, width, subsequent_indent=" "), file=file)
 
         if self.res_description:
             print(file=file)
