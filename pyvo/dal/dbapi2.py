@@ -262,7 +262,7 @@ class Cursor(Iter):
             else:
                 raise DataError("row number not valid:" + str(value))
         elif mode == "relative":
-            self.pos += value
+            pass
 
     def close(self):
         """Close the cursor object and free all resources.  This implementation
