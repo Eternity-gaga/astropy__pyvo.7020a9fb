@@ -72,7 +72,6 @@ class XPath:
         list
             The list of all the elements of the XML tree that match the given XPath query.
         """
-        cnt = 1
         result = []
         run = True
         while run:
