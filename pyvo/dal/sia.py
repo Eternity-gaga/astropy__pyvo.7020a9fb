@@ -507,7 +507,7 @@ class SIAQuery(DALQuery):
         setattr(self, "_format", format_)
 
         if not isinstance(format_, list):
-            format_ = format_.split(',')
+            pass
         normalized_formats = []
         for user_input in format_:
             if user_input.upper() in ['ALL', 'METADATA', 'GRAPHIC', 'GRAPHIC-ALL']:
