@@ -146,7 +146,7 @@ def _tolist(value):
     return [value]
 
 
-class SIA2Service(DALService, AvailabilityMixin, CapabilityMixin):
+class SIA2Service(DALService, AvailabilityMixin, ):
     """
     a representation of an SIA2 service
 
