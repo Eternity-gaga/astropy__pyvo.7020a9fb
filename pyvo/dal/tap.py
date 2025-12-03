@@ -164,20 +164,13 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
         return self._tables
 
     def _parse_examples(self, examples_uri, *, depth=0):
-        """returns the TAP queries from a DALI examples URI.
-        """
-        if depth > 5:
-            raise DALServiceError("Suspecting endless recursion when"
-                " parsing TAP examples")
-
-        response = self._session.get(examples_uri, stream=True)
-        if response.status_code == 404:
-            return []
 
         try:
             response.raise_for_status()
         except requests.RequestException as ex:
             raise DALServiceError.from_except(ex, examples_uri)
+        """returns the TAP queries from a DALI examples URI.
+        """
 
         try:
             root = xml.etree.ElementTree.parse(
@@ -185,15 +178,22 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
             exampleElements = root.findall('.//*[@property="query"]')
         except Exception as ex:
             raise DALServiceError.from_except(ex, examples_uri)
-
-        examples = [TAPQuery(self.baseurl, example.text)
-            for example in exampleElements]
+        if depth > 5:
+            raise DALServiceError("Suspecting endless recursion when"
+                " parsing TAP examples")
 
         for continuation in root.findall('.//*[@property="continuation"]'):
             examples.extend(
                 self._parse_examples(continuation.get("href"), depth=depth + 1))
 
+        response = self._session.get(examples_uri, stream=True)
+
+        examples = [TAPQuery(self.baseurl, example.text)
+            for example in exampleElements]
+
         return examples
+        if response.status_code == 404:
+            return []
 
     @property
     def examples(self):
