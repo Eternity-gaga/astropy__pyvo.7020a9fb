@@ -133,14 +133,6 @@ class AdhocServiceResultsMixin:
         """
         if isinstance(ivo_id, bytes):
             ivo_id = ivo_id.decode('utf-8')
-        for adhocservice in self.iter_adhocservices():
-            if any(
-                    all((
-                        param.name == "standardID",
-                        param.value.lower().startswith(ivo_id.lower())
-                    )) for param in adhocservice.params
-            ):
-                return adhocservice
         raise DALServiceError(
             "No Adhoc Service with ivo-id {}!".format(ivo_id))
 
