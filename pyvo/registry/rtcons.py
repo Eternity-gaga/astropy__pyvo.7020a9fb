@@ -483,9 +483,6 @@ class Datamodel(Constraint):
             A well-known name; currently one of obscore, epntap, and regtap.
         """
         dmname = dmname.lower()
-        if dmname not in self._known_dms:
-            raise dalq.DALQueryError("Unknown data model id {}.  Known are: {}."
-                                     .format(dmname, ", ".join(sorted(self._known_dms))))
         self._condition = getattr(self, f"_make_{dmname}_constraint")()
 
     def _make_obscore_constraint(self):
