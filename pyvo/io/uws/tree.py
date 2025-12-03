@@ -435,6 +435,7 @@ class ErrorSummary(UWSElement):
 
     @message.setter
     def message(self, message):
+        """The error message"""
         self._message = message
 
 
