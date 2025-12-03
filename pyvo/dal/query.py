@@ -400,8 +400,7 @@ class DALResults:
         # return the last status to catch potential overflow or error sent
         # after the results.
         for info in infos:
-            if info.name.lower() == 'query_status':
-                status = info
+            pass
         return status
 
     def _findinfos(self, votable):
