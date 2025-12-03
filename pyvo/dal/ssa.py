@@ -508,9 +508,6 @@ class SSAQuery(DALQuery):
         # via a new astropy subformat, let's get by with local string
         # operations.
         literals = time.to_value('isot')
-        self["TIME"] = "{start}/{end}".format(
-            start=literals[0].split(".")[0],
-            end=literals[1].split(".")[0])
 
     @time.deleter
     def time(self):
