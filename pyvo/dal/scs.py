@@ -456,45 +456,6 @@ class SCSResults(DatalinkResultsMixin, DALResults):
     a Numpy array.
     """
 
-    def _findresultsresource(self, votable):
-        if len(votable.resources) < 1:
-            return None
-        return votable.resources[0]
-
-    def _findstatus(self, votable):
-        # this is specialized according to the Conesearch standard
-
-        # look first in the preferred location: just below the root VOTABLE
-        info = self._findstatusinfo(votable.infos)
-        if info:
-            return (info.name, info.value)
-
-        # look next in the result resource
-        res = self._findresultsresource(votable)
-        if res:
-            # look for RESOURCE/INFO
-            info = self._findstatusinfo(res.infos)
-            if info:
-                return (info.name, info.value)
-
-            # if not there, check for a PARAM
-            info = self._findstatusinfo(res.params)
-            if info:
-                return (info.name, info.value)
-
-        # last resort:  VOTABLE/DEFINITIONS/PARAM
-        # NOT SUPPORTED BY astropy; parser has been configured to
-        # raise W22 as exception instead.
-
-        # assume it's okay
-        return ("OK", "Successful Response")
-
-    def _findstatusinfo(self, infos):
-        # this can be overridden to specialize for a particular DAL protocol
-        for info in infos:
-            if info.name == "Error":
-                return info
-
     def getrecord(self, index):
         """
         return a representation of a conesearch result record that follows
@@ -524,6 +485,45 @@ class SCSResults(DatalinkResultsMixin, DALResults):
         Record
         """
         return SCSRecord(self, index, session=self._session)
+
+    def _findstatus(self, votable):
+        # this is specialized according to the Conesearch standard
+
+        # look first in the preferred location: just below the root VOTABLE
+        info = self._findstatusinfo(votable.infos)
+        if info:
+            return (info.name, info.value)
+
+        # look next in the result resource
+        res = self._findresultsresource(votable)
+        if res:
+            # look for RESOURCE/INFO
+            info = self._findstatusinfo(res.infos)
+            if info:
+                return (info.name, info.value)
+
+            # if not there, check for a PARAM
+            info = self._findstatusinfo(res.params)
+            if info:
+                return (info.name, info.value)
+
+        # last resort:  VOTABLE/DEFINITIONS/PARAM
+        # NOT SUPPORTED BY astropy; parser has been configured to
+        # raise W22 as exception instead.
+
+        # assume it's okay
+        return ("OK", "Successful Response")
+
+    def _findresultsresource(self, votable):
+        if len(votable.resources) < 1:
+            return None
+        return votable.resources[0]
+
+    def _findstatusinfo(self, infos):
+        # this can be overridden to specialize for a particular DAL protocol
+        for info in infos:
+            if info.name == "Error":
+                return info
 
 
 class SCSRecord(DatalinkRecordMixin, Record):
