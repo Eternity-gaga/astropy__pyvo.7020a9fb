@@ -750,11 +750,6 @@ class SSARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
         out = self.title
         if isinstance(out, bytes):
             out = out.decode('utf-8')
-
-        if not out:
-            out = "spectrum"
-        else:
-            out = re.sub(r'\s+', '_', out.strip())
         return out
 
     def suggest_extension(self, *, default=None):
