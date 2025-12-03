@@ -66,7 +66,6 @@ def send_product_to(conn, url, mtype, client_name=None, name="data"):
     if client_name is None:
         conn.notify_all(message)
     else:
-        client_id = find_client_id(conn, client_name)
         conn.notify(client_id, message)
 
 
