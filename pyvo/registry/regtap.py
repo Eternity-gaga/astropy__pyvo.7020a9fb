@@ -161,11 +161,8 @@ def get_RegTAP_query(*constraints: rtcons.Constraint,
     return rtcons.build_regtap_query(constraints, service)
 
 
-def search(*constraints: rtcons.Constraint,
-        includeaux: bool = False,
-        maxrec: int = None,
-        **kwargs):
-
+def search(*constraints: rtcons.Constraint, includeaux: bool=False, maxrec:
+    int=None, **kwargs):
     """
     execute a simple query to the RegTAP registry.
 
@@ -240,14 +237,13 @@ def search(*constraints: rtcons.Constraint,
 
     """
     service = get_RegTAP_service()
-    query = RegistryQuery(
-        service.baseurl,
-        get_RegTAP_query(*constraints,
-            includeaux=includeaux,
-            service=service,
-            **kwargs),
-        maxrec=maxrec)
-    return query.execute()
+    query = get_RegTAP_query(*constraints, includeaux=includeaux, service=service, **kwargs)
+    
+    tap_query = RegistryQuery(query, url=service.baseurl)
+    if maxrec is not None:
+        tap_query.maxrec = maxrec
+        
+    return tap_query.execute()
 
 
 class RegistryQuery(tap.TAPQuery):
