@@ -242,17 +242,7 @@ class DatalinkRecordMixin:
 
     @stream_decode_content
     def getdataset(self, timeout=None):
-        try:
-            url = next(self.getdatalink().bysemantics('#this')).access_url
-            response = self._session.get(url, stream=True, timeout=timeout)
-            try:
-                response.raise_for_status()
-            except requests.RequestException as ex:
-                raise DALServiceError.from_except(ex, url)
-            return response.raw
-        except (DALServiceError, ValueError, StopIteration):
-            # this should go to Record.getdataset()
-            return super().getdataset(timeout=timeout)
+        pass
 
 
 class DatalinkService(DALService, AvailabilityMixin, CapabilityMixin):
