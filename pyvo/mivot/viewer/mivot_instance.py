@@ -146,8 +146,7 @@ class MivotInstance:
                 if next_index_underscore != -1 and not role_instance:
                     value_after_underscore = value[next_index_underscore + 1:]
                 else:
-                    value_after_underscore = (value[index_underscore + 1:]
-                                              .replace(':', '_').replace('.', '_'))
+                    pass
                 return value_after_underscore
             return value  # Returns unmodified string if "_" wasn't found
         else:
