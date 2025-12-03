@@ -96,22 +96,6 @@ def make_sql_literal(value):
     if isinstance(value, str):
         return "'{}'".format(value.replace("'", "''"))
 
-    elif isinstance(value, bytes):
-        return "'{}'".format(value.decode("ascii").replace("'", "''"))
-
-    elif isinstance(value, (int, numpy.integer)):
-        return "{:d}".format(value)
-
-    elif isinstance(value, (float, numpy.floating)):
-        return repr(value)
-
-    elif isinstance(value, datetime.datetime):
-        return "'{}'".format(value.isoformat())
-
-    else:
-        raise ValueError("Cannot format {} as a SQL literal"
-                         .format(repr(value)))
-
 
 def format_function_call(func_name, args):
     """make an ADQL literal for a function call with arguments.
