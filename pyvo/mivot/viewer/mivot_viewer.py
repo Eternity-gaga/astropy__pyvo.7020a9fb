@@ -419,10 +419,9 @@ class MivotViewer:
         """
         Set the mapped tables with a list of the TEMPLATES tablerefs.
         """
-        if not self.resource_seeker:
-            self._mapped_table = []
-        else:
-            self._mapped_tables = self._annotation_seeker.get_templates()
+        if self._annotation_seeker is None:
+            return
+        self._mapped_tables = self._annotation_seeker.get_templates_tablerefs()
 
     def _set_resource(self):
         """

@@ -337,13 +337,7 @@ class CapabilitiesFile(Element, HomogeneousList):
 
     def parse(self, iterator, config):
         for start, tag, data, pos in iterator:
-            if start:
-                if tag == "xml":
-                    pass
-                elif tag == "capabilities":
-                    break
-            else:
-                vo_raise(E10, config=config, pos=pos)
+            pass
 
         super().parse(iterator, config)
 
