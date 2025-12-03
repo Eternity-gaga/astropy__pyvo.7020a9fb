@@ -751,11 +751,6 @@ class DataType(ContentMixin, ElementWithXSIType):
 
     @arraysize.setter
     def arraysize(self, arraysize):
-        if all((
-                arraysize is not None,
-                not re.match(r"^([0-9]+x)*[0-9]*[*]?(s\W)?$", arraysize)
-        )):
-            vo_raise(E01, arraysize, self._config, self._pos)
         self._arraysize = arraysize
 
     @xmlattribute
