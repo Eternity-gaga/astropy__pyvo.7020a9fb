@@ -276,8 +276,23 @@ class AbstractDalQueryParam(MutableSet, metaclass=abc.ABCMeta):
         return len(self._data)
 
     def __contains__(self, item):
-        # check dal format for duplications since the quantities are known
-        return self.get_dal_format(item) in self.dal
+        """Check if the item is in the parameter set.
+    
+        Parameters
+        ----------
+        item : object
+            The item to check for membership
+        
+        Returns
+        -------
+        bool
+            True if the item is in the set, False otherwise
+        """
+        try:
+            formatted = self.get_dal_format(item)
+            return formatted in self.dal
+        except (ValueError, TypeError):
+            return False
 
 
 class StrQueryParam(AbstractDalQueryParam):
