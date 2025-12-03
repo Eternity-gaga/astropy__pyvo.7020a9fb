@@ -285,9 +285,6 @@ class ParamHTTP(vr.Interface):
     def parse(self, iterator, config):
         super().parse(iterator, config)
 
-        if len(self.querytypes) > 2:
-            warn_or_raise(W18, W18, config=config, pos=self._pos)
-
 
 class VODataServiceTable(Element):
     """
