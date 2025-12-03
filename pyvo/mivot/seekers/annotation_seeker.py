@@ -88,7 +88,6 @@ class AnnotationSeeker:
         for tag in ['REFERENCE', 'JOIN']:
             xpath = './/' + tag
             for ele in XPath.x_path(self._xml_block, xpath):
-                ele.tag = tag + '_' + str(cpt)
                 cpt += 1
 
     @staticmethod
