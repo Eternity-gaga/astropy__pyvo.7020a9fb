@@ -116,10 +116,11 @@ class SCSService(DALService):
         the service description.
         """
         self._get_metadata()
-        try:
-            return getattr(self, '_metadata').description
-        except AttributeError:
-            return None
+        if hasattr(self, '_metadata'):
+            for info in self._metadata.infos:
+                if info.name.lower() == 'description':
+                    return info.value
+        return None
 
     @property
     def columns(self):
