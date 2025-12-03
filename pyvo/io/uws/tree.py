@@ -417,6 +417,7 @@ class ErrorSummary(UWSElement):
 
     @type_.setter
     def type_(self, type_):
+        """TODO: Implement this function"""
         self._type = type_
 
     @xmlattribute
