@@ -530,12 +530,13 @@ class SSAQuery(DALQuery):
 
     @format.setter
     def format(self, val):
+        """Set the image format(s) of interest. "all" indicates all available formats;
+        "graphic" indicates graphical images (e.g. jpeg, png, gif; not FITS);
+        "metadata" indicates that no images should be returned--only an empty table
+        with complete metadata.
+        """
         setattr(self, "_format", val)
-
-        if isinstance(val, (str, bytes)):
-            val = [val]
-
-        self["FORMAT"] = ",".join(val)
+        self["FORMAT"] = val
 
     @format.deleter
     def format(self):
